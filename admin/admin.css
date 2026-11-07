@@ -334,6 +334,16 @@ td.col-obs { max-width: 230px; }
 .modif-estado.origen-sync { color: #5b5bd6; }
 /* Plazo de validación del comprobante vencido */
 .modif-estado.vencida { color: #b91c1c; font-weight: 700; }
+/* Leyenda de plazo de validación vencido: chip rojo para forzar la revisión
+   (solo el <div> de validación; el <span> "vencida" de arriba conserva su estilo) */
+div.modif-estado.vencida {
+  color: #7f1d1d;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: 4px;
+  padding: 2px 6px;
+  white-space: normal;
+}
 
 .error { color: #b3261e; font-size: 14px; }
 .cargando { color: #5a6b7c; font-style: italic; }

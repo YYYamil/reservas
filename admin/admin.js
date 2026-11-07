@@ -441,9 +441,13 @@
         }
         var avisoValidacion = '';
         if (est === 'Comprobar' && r.validacion_vence_txt) {
-          avisoValidacion = '<div class="modif-estado' + (r.validacion_vencida ? ' vencida' : '') +
-            '" title="Plazo para aprobar o rechazar el comprobante desde el panel">validar antes del ' +
-            esc(r.validacion_vence_txt) + '</div>';
+          // Plazo vencido: la reserva sigue ocupando cupo sin confirmar, se
+          // avisa en rojo con instrucción directa para forzar la revisión.
+          avisoValidacion = r.validacion_vencida
+            ? '<div class="modif-estado vencida" title="Se pasó el plazo de revisión y la reserva sigue sin confirmar. Aprobar o rechazar el comprobante desde el panel, o anular la reserva.">PLAZO VENCIDO (' +
+              esc(r.validacion_vence_txt) + ') &mdash; aprobar o rechazar ahora</div>'
+            : '<div class="modif-estado" title="Plazo para aprobar o rechazar el comprobante desde el panel">validar antes del ' +
+              esc(r.validacion_vence_txt) + '</div>';
         }
         return '<tr>' +
           '<td>' + esc(r.codigo_publico || r.id_reserva) + '</td>' +
