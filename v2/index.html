@@ -27,7 +27,7 @@
     />
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
-    <link rel="stylesheet" href="assets/css/components.css?v=20261106a" />
+    <link rel="stylesheet" href="assets/css/components.css?v=20261205a" />
     <link rel="stylesheet" href="assets/css/hero.css" />
     <link rel="stylesheet" href="assets/css/motion.css?v=20261106b" />
   </head>
@@ -86,6 +86,12 @@
       <symbol id="i-mail" viewBox="0 0 24 24">
         <rect width="20" height="16" x="2" y="4" rx="2" />
         <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </symbol>
+      <symbol id="i-share" viewBox="0 0 24 24">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
       </symbol>
       <symbol id="i-search-x" viewBox="0 0 24 24">
         <path d="m13.5 8.5-5 5" />
@@ -686,10 +692,16 @@
           <div class="modal__panel">
             <header class="modal__head">
               <h2 class="modal__title" id="modal-maestro-title">Maestro José Fierro</h2>
-              <a class="modal__close" href="#albergue-maestro">
-                <span class="visually-hidden">Cerrar la ficha</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-              </a>
+              <div class="modal__head-actions">
+                <button class="modal__share" type="button" data-compartir-albergue="maestro">
+                  <span class="visually-hidden">Compartir la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
+                </button>
+                <a class="modal__close" href="#albergue-maestro">
+                  <span class="visually-hidden">Cerrar la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                </a>
+              </div>
             </header>
             <div class="modal__galeria">
               <div class="modal__media">
@@ -800,10 +812,16 @@
           <div class="modal__panel">
             <header class="modal__head">
               <h2 class="modal__title" id="modal-tinku-title">Tinku Huasi</h2>
-              <a class="modal__close" href="#albergue-tinku">
-                <span class="visually-hidden">Cerrar la ficha</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-              </a>
+              <div class="modal__head-actions">
+                <button class="modal__share" type="button" data-compartir-albergue="tinku">
+                  <span class="visually-hidden">Compartir la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
+                </button>
+                <a class="modal__close" href="#albergue-tinku">
+                  <span class="visually-hidden">Cerrar la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                </a>
+              </div>
             </header>
             <div class="modal__galeria">
               <div class="modal__media">
@@ -907,10 +925,16 @@
           <div class="modal__panel">
             <header class="modal__head">
               <h2 class="modal__title" id="modal-aquilina-title">Aquilina Soldati</h2>
-              <a class="modal__close" href="#albergue-aquilina">
-                <span class="visually-hidden">Cerrar la ficha</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-              </a>
+              <div class="modal__head-actions">
+                <button class="modal__share" type="button" data-compartir-albergue="aquilina">
+                  <span class="visually-hidden">Compartir la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
+                </button>
+                <a class="modal__close" href="#albergue-aquilina">
+                  <span class="visually-hidden">Cerrar la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                </a>
+              </div>
             </header>
             <div class="modal__galeria">
               <div class="modal__media">
@@ -1014,10 +1038,16 @@
           <div class="modal__panel">
             <header class="modal__head">
               <h2 class="modal__title" id="modal-altoverde-title">Alto Verde</h2>
-              <a class="modal__close" href="#albergue-altoverde">
-                <span class="visually-hidden">Cerrar la ficha</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-              </a>
+              <div class="modal__head-actions">
+                <button class="modal__share" type="button" data-compartir-albergue="altoverde">
+                  <span class="visually-hidden">Compartir la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
+                </button>
+                <a class="modal__close" href="#albergue-altoverde">
+                  <span class="visually-hidden">Cerrar la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                </a>
+              </div>
             </header>
             <div class="modal__galeria">
               <div class="modal__media">
@@ -1115,10 +1145,16 @@
           <div class="modal__panel">
             <header class="modal__head">
               <h2 class="modal__title" id="modal-albergue-unt-title">Quinta Agronomica</h2>
-              <a class="modal__close" href="#albergue-albergue-unt">
-                <span class="visually-hidden">Cerrar la ficha</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-              </a>
+              <div class="modal__head-actions">
+                <button class="modal__share" type="button" data-compartir-albergue="albergue-unt">
+                  <span class="visually-hidden">Compartir la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
+                </button>
+                <a class="modal__close" href="#albergue-albergue-unt">
+                  <span class="visually-hidden">Cerrar la ficha</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                </a>
+              </div>
             </header>
             <div class="modal__galeria">
               <div class="modal__media">
@@ -1573,7 +1609,7 @@
     </footer>
 
     <script src="assets/js/app.js"></script>
-    <script src="assets/js/index.js?v=20261106b"></script>
+    <script src="assets/js/index.js?v=20261205a"></script>
     <script src="assets/js/overlays.js?v=20261106a"></script>
   </body>
 </html>

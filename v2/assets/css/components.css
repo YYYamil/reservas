@@ -1743,12 +1743,24 @@ input.stepper__value:focus-visible {
   border-bottom: var(--bw) solid var(--c-border);
 }
 
+.modal__head-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.modal__share {
+  cursor: pointer;
+}
+
 .modal__title {
   font-size: var(--fs-500);
   line-height: var(--lh-snug);
 }
 
-.modal__close {
+.modal__close,
+.modal__share {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -1762,7 +1774,8 @@ input.stepper__value:focus-visible {
   text-decoration: none;
 }
 
-.modal__close:hover {
+.modal__close:hover,
+.modal__share:hover {
   background-color: var(--c-surface-sunken);
 }
 

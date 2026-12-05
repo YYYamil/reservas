@@ -95,6 +95,14 @@
         <rect width="20" height="16" x="2" y="4" rx="2" />
         <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
       </symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24">
+        <path
+          d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 21l1.9-4.9A8.5 8.5 0 1 1 20.5 11.6Z"
+        />
+        <path
+          d="M8.7 8.2c.2-.3.4-.3.6-.3h.5c.2 0 .3 0 .5.4l.6 1.4c.1.2 0 .4-.1.5l-.4.5c-.1.2-.2.3-.1.5.4.8 1 1.4 1.8 1.8.2.1.3 0 .5-.1l.5-.4c.1-.2.3-.2.5-.1l1.4.6c.2.1.4.2.4.5v.5c0 .2 0 .4-.3.6-.4.2-.8.4-1.3.4-2.3 0-5-2.4-5-5 0-.4.1-.9.3-1.3Z"
+        />
+      </symbol>
     </svg>
 
     <header class="nav">
@@ -153,13 +161,16 @@
 
     <!--
       MI RESERVA
-      Alcance real del backend: solo cancelación. No hay endpoint público para
-      consultar el estado de una reserva, así que la página no muestra estado,
-      ni historial, ni fechas de pago: solo el resultado de cancelar.
+      El backend expone consultarReserva (código público + DNI): la página
+      muestra los datos de la reserva, permite cargar el comprobante, cancelar
+      y compartir un enlace que la abre precargada. El enlace de compartir usa
+      ?codigo=R-000000#dni=12345678: el DNI va en el fragmento para que no viaje
+      al servidor en la petición.
 
       Contrato (no renombrar): data-accion="consultar" en el botón que valida
-      código + DNI, data-accion="cancelar" en el que confirma la cancelación y
-      data-accion="pagar" en el acceso de comprobante. Los campos van con
+      código + DNI, data-accion="cancelar" en el que confirma la cancelación,
+      data-accion="pagar" en el acceso de comprobante y data-accion="compartir"
+      en el botón que arma el mensaje de WhatsApp. Los campos van con
       name="codigo" y data-campo="dni" (el DNI es el mismo dato del paso 4).
 
       Los cuatro desenlaces están en la página aunque se vea uno por vez: sin
@@ -302,6 +313,10 @@
                 <a class="btn btn--secondary" href="#confirmar-cancelacion" id="consulta-cancelar-link" data-accion="cancelar">
                   Revisar cancelación
                 </a>
+                <button class="btn btn--secondary" type="button" id="reserva-compartir" data-accion="compartir" hidden>
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-whatsapp"></use></svg>
+                  <span class="btn__label">Compartir por WhatsApp</span>
+                </button>
               </div>
               <p class="estado__help">Cancelar es una acción separada y requiere una confirmación.</p>
             </section>
@@ -552,6 +567,6 @@
 
     <script src="assets/js/app.js"></script>
     <script src="assets/js/validacion.js"></script>
-    <script src="assets/js/mi-reserva.js"></script>
+    <script src="assets/js/mi-reserva.js?v=20261205a"></script>
   </body>
 </html>

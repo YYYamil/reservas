@@ -120,6 +120,57 @@
     });
   }
 
+  /* ------------------------------------------------------- compartir ficha */
+  /*
+    El botón de la ficha comparte el enlace directo al modal (#modal-<clave>),
+    el mismo hash que usa :target para abrirlo. Si el navegador tiene Web Share
+    (móvil), abre la hoja del sistema; si no, cae en WhatsApp.
+  */
+  function urlDeFicha(clave) {
+    const url = new URL('index.html', window.location.href);
+    url.search = '';
+    url.hash = `modal-${clave}`;
+    return url.href;
+  }
+
+  async function compartirFicha(boton) {
+    const clave = boton.getAttribute('data-compartir-albergue');
+    if (!clave) return;
+
+    const titulo = document.getElementById(`modal-${clave}-title`);
+    const nombre = titulo ? titulo.textContent.trim() : 'Albergue';
+    const url = urlDeFicha(clave);
+    const datos = {
+      title: `${nombre} — Albergues recreativos`,
+      text: `Mirá la ficha de ${nombre} en Albergues recreativos.`,
+      url
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(datos);
+        return;
+      } catch (error) {
+        // Cancelar la hoja del sistema es una decisión del usuario.
+        if (error && error.name === 'AbortError') return;
+      }
+    }
+
+    const enlace = `https://wa.me/?text=${encodeURIComponent(`${datos.text}\n${url}`)}`;
+    const ventana = window.open(enlace, '_blank');
+    if (ventana) ventana.opener = null;
+    else window.location.href = enlace;
+  }
+
+  function conectarCompartir() {
+    document.addEventListener('click', (evento) => {
+      const boton = evento.target.closest('[data-compartir-albergue]');
+      if (!boton) return;
+      evento.preventDefault();
+      compartirFicha(boton);
+    });
+  }
+
   /* ------------------------------------------------------ estado de carga */
 
   function ponerCargando(activo) {
@@ -429,6 +480,7 @@
     avisoDeEntrada();
     sincronizarCtas();
     iniciarFranja();
+    conectarCompartir();
     iniciar();
   });
 })();

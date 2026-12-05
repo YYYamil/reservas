@@ -24,7 +24,9 @@
   el contenedor lleva tabindex="-1" (el navegador le da el foco al abrirse, así
   se anuncia el diálogo) y el cierre es un enlace real, alcanzable con Tab.
 
-  Íconos: usa el sprite de la página (i-close, i-check, i-file, i-arrow-right).
+  Íconos: usa el sprite de la página (i-close, i-share, i-check, i-file,
+  i-arrow-right). El botón de compartir lleva data-compartir-albergue="<clave>";
+  index.js arma el enlace al hash de la ficha y usa Web Share o WhatsApp.
 -->
 <div
   class="modal"
@@ -39,10 +41,16 @@
   <div class="modal__panel">
     <header class="modal__head">
       <h2 class="modal__title" id="modal-maestro-title">Maestro José Fierro</h2>
-      <a class="modal__close" href="#albergue-maestro">
-        <span class="visually-hidden">Cerrar la ficha</span>
-        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-      </a>
+      <div class="modal__head-actions">
+        <button class="modal__share" type="button" data-compartir-albergue="maestro">
+          <span class="visually-hidden">Compartir la ficha</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
+        </button>
+        <a class="modal__close" href="#albergue-maestro">
+          <span class="visually-hidden">Cerrar la ficha</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </a>
+      </div>
     </header>
 
     <!-- Galería: la portada es imagenes[0] y la tira repite el resto del array,

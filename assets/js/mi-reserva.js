@@ -1,14 +1,14 @@
 /* ==========================================================================
-   mi-reserva.js — búsqueda y cancelación (mi-reserva.html)
+   mi-reserva.js — consulta, comprobante, cancelación y enlace compartible
    --------------------------------------------------------------------------
-   El backend no tiene un endpoint público para consultar el estado de una
-   reserva. Por eso "buscar" solo valida el formato de los datos y abre la
-   confirmación; la reserva se valida de verdad al cancelar, con:
+   "Buscar" consulta la reserva con action=consultarReserva, usando el código
+   público y el DNI del responsable. La cancelación usa:
 
      action=cancelarReserva, idReserva=<código>, dni=<DNI>
 
-   La respuesta trae { success, message } y nada más: la página muestra el
-   mensaje de la API, sin inventar montos de devolución.
+   El enlace de compartir lleva el código en la query y el DNI en el fragmento.
+   Al abrirlo, la página completa el formulario y consulta sola la reserva.
+   El fragmento no viaja al servidor, así que el DNI no queda en sus registros.
    ========================================================================== */
 (function () {
   'use strict';
@@ -23,12 +23,14 @@
   const alertaTexto = document.getElementById('consulta-alerta-texto');
   const comprobante = document.getElementById('comprobante-link');
   const pagoConsulta = document.getElementById('consulta-pago-link');
+  const compartir = document.getElementById('reserva-compartir');
   const confirmarCodigo = document.getElementById('confirmar-codigo');
   const confirmarDni = document.getElementById('confirmar-dni');
 
   let codigo = '';
   let dni = '';
   let enviando = false;
+  let ultimaReserva = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -73,17 +75,31 @@
     return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : String(iso);
   }
 
+  function fechasDeReserva(reserva) {
+    if (!reserva) return '—';
+    if (reserva.modalidad === 'alojamiento') {
+      return String(reserva.rangoFechas || '').split(',').map(fechaLegible).join(' al ') || '—';
+    }
+    return `${fechaLegible(reserva.fechaIngreso)} · ${reserva.horaIngreso || '—'} a ${reserva.horaEgreso || '—'}`;
+  }
+
+  function cantidadDeReserva(reserva) {
+    if (!reserva) return '—';
+    const unidad = reserva.modalidad === 'alojamiento' ? 'cama(s)' : 'persona(s)';
+    return `${reserva.cantidad || 0} ${unidad}`;
+  }
+
   function mostrarReserva(reserva) {
     const modalidad = reserva.modalidad === 'alojamiento' ? 'Alojamiento' : 'Visita';
-    const fechas = reserva.modalidad === 'alojamiento'
-      ? String(reserva.rangoFechas || '').split(',').map(fechaLegible).join(' al ')
-      : `${fechaLegible(reserva.fechaIngreso)} · ${reserva.horaIngreso || '—'} a ${reserva.horaEgreso || '—'}`;
+    const fechas = fechasDeReserva(reserva);
     texto('reserva-albergue', reserva.albergue || '—');
     texto('reserva-modalidad', modalidad);
-    texto('reserva-fechas', fechas || '—');
-    texto('reserva-cantidad', `${reserva.cantidad || 0} ${reserva.modalidad === 'alojamiento' ? 'cama(s)' : 'persona(s)'}`);
+    texto('reserva-fechas', fechas);
+    texto('reserva-cantidad', cantidadDeReserva(reserva));
     texto('reserva-monto', V2.dinero(reserva.montoTotal));
     texto('reserva-estado', reserva.estado || '—');
+    ultimaReserva = reserva;
+    if (compartir) compartir.hidden = false;
     if (pagoConsulta) {
       pagoConsulta.href = `pago.html?codigo=${encodeURIComponent(codigo)}`;
       const habilitado = reserva.estado === 'Pre-Reserva';
@@ -92,6 +108,44 @@
       pagoConsulta.querySelector('.btn__label').textContent = habilitado ? 'Subir comprobante' : 'Comprobante no disponible';
       if (!habilitado) pagoConsulta.href = '#reserva-encontrada';
     }
+  }
+
+  /* ------------------------------------------------------------ compartir */
+
+  function urlDeLaReserva() {
+    const url = new URL('mi-reserva.html', window.location.href);
+    url.search = '';
+    url.hash = '';
+    if (codigo) url.searchParams.set('codigo', codigo);
+    // El DNI va en el fragmento: el servidor no lo recibe en la petición, pero
+    // el enlace compartido lo precarga junto con el código.
+    if (dniValido(dni)) url.hash = `dni=${dni}`;
+    return url.href;
+  }
+
+  function mensajeCompartir(reserva) {
+    if (!reserva) return '';
+    const modalidad = reserva.modalidad === 'alojamiento' ? 'Alojamiento' : 'Visita';
+    return [
+      'Reserva en Albergues recreativos',
+      `Código: ${reserva.codigo || codigo}`,
+      `Albergue: ${reserva.albergue || '—'}`,
+      `Modalidad: ${modalidad}`,
+      `Fechas: ${fechasDeReserva(reserva)}`,
+      `Cantidad: ${cantidadDeReserva(reserva)}`,
+      `Importe total: ${V2.dinero(reserva.montoTotal)}`,
+      `Estado: ${reserva.estado || '—'}`,
+      '',
+      `Ver la reserva: ${urlDeLaReserva()}`
+    ].join('\n');
+  }
+
+  function compartirPorWhatsApp() {
+    if (!ultimaReserva) return;
+    const enlace = `https://wa.me/?text=${encodeURIComponent(mensajeCompartir(ultimaReserva))}`;
+    const ventana = window.open(enlace, '_blank');
+    if (ventana) ventana.opener = null;
+    else window.location.href = enlace;
   }
 
   function leerFormulario() {
@@ -214,6 +268,7 @@
   }
 
   if (cancelar) cancelar.addEventListener('click', enviarCancelacion);
+  if (compartir) compartir.addEventListener('click', compartirPorWhatsApp);
   if (pagoConsulta) pagoConsulta.addEventListener('click', (evento) => {
     if (pagoConsulta.getAttribute('aria-disabled') === 'true') evento.preventDefault();
   });
@@ -245,7 +300,21 @@
       actualizarEnlaces();
     }
 
-    const hash = window.location.hash.replace('#', '');
+    // Enlace compartido: código en la query y DNI en el fragmento. Si están los
+    // dos, se completa el formulario y se consulta sola la reserva.
+    const numero = (valor) => (window.V2 ? V2.soloDigitos(valor) : String(valor || '').replace(/\D/g, ''));
+    const dniDeQuery = numero(params.get('dni'));
+    const hashCrudo = window.location.hash.replace(/^#/, '');
+    const dniDeHash = numero(new URLSearchParams(hashCrudo).get('dni') || '');
+    const dniCompartido = dniDeQuery || dniDeHash;
+    if (deUrl && dniValido(dniCompartido)) {
+      if (dniInput) dniInput.value = dniCompartido;
+      dni = dniCompartido;
+      confirmarBusqueda();
+      return;
+    }
+
+    const hash = hashCrudo;
     const estados = ['buscar-reserva', 'reserva-encontrada', 'confirmar-cancelacion', 'reserva-cancelada', 'cancelacion-rechazada'];
     if (estados.includes(hash) && hash !== 'buscar-reserva') {
       // Un enlace directo a un estado posterior sin datos vuelve a la búsqueda.
