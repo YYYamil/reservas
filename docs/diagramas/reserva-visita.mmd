@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor Usuario
+    participant Home as index.html + index.js
+    participant Reserva as reservar.html + reservar.js
+    participant API as api/index.php
+    participant DB as PostgreSQL
+    participant Mail as notificaciones/SMTP
+
+    Usuario->>Home: Elige albergue, modalidad y cantidad
+    Home->>Reserva: reservar.html con parámetros
+    Reserva->>API: obtenerDisponibilidadDia
+    API->>DB: Lee cupo y reservas activas
+    DB-->>API: capacidad, ocupados, disponibles
+    API-->>Reserva: Disponibilidad
+    Usuario->>Reserva: Selecciona fecha, horarios y datos
+    Reserva->>API: POST crearReserva
+    API->>DB: Transacción, bloqueo y revalidación
+    API->>DB: Inserta Pre-Reserva y notificación
+    DB-->>API: Código público y monto
+    API->>Mail: Envío inmediato o cola outbox
+    API-->>Reserva: Código, monto y vencimiento
+    Reserva-->>Usuario: Confirmación y enlace de pago

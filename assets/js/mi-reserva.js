@@ -1,0 +1,259 @@
+/* ==========================================================================
+   mi-reserva.js — búsqueda y cancelación (mi-reserva.html)
+   --------------------------------------------------------------------------
+   El backend no tiene un endpoint público para consultar el estado de una
+   reserva. Por eso "buscar" solo valida el formato de los datos y abre la
+   confirmación; la reserva se valida de verdad al cancelar, con:
+
+     action=cancelarReserva, idReserva=<código>, dni=<DNI>
+
+   La respuesta trae { success, message } y nada más: la página muestra el
+   mensaje de la API, sin inventar montos de devolución.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const form = document.getElementById('cancelForm');
+  const codigoInput = document.getElementById('cancel-id');
+  const dniInput = document.getElementById('cancel-dni');
+  const buscar = document.querySelector('#buscar-reserva [data-accion="consultar"]');
+  const cancelar = document.getElementById('btn-cancelar-enviar');
+  const volver = document.getElementById('btn-volver-buscar');
+  const alerta = document.getElementById('consulta-alerta');
+  const alertaTexto = document.getElementById('consulta-alerta-texto');
+  const comprobante = document.getElementById('comprobante-link');
+  const pagoConsulta = document.getElementById('consulta-pago-link');
+  const confirmarCodigo = document.getElementById('confirmar-codigo');
+  const confirmarDni = document.getElementById('confirmar-dni');
+
+  let codigo = '';
+  let dni = '';
+  let enviando = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  function texto(id, valor) {
+    const nodo = $(id);
+    if (nodo) nodo.textContent = valor;
+  }
+
+  function mostrarAlerta(mensaje) {
+    if (!alerta || !alertaTexto) return;
+    alertaTexto.textContent = mensaje;
+    alerta.removeAttribute('hidden');
+  }
+
+  function limpiarAlerta() {
+    if (alerta) alerta.setAttribute('hidden', '');
+  }
+
+  function normalizarCodigo(valor) {
+    return String(valor || '').trim().toUpperCase();
+  }
+
+  function dniValido(valor) {
+    return /^\d{7,8}$/.test(String(valor || ''));
+  }
+
+  function actualizarEnlaces() {
+    if (!codigo) return;
+    if (comprobante) comprobante.href = `pago.html?codigo=${encodeURIComponent(codigo)}`;
+  }
+
+  function actualizarResumen() {
+    if (confirmarCodigo) confirmarCodigo.textContent = codigo || '—';
+    if (confirmarDni) {
+      confirmarDni.textContent = dni.length > 4 ? `••••${dni.slice(-4)}` : '—';
+    }
+  }
+
+  function fechaLegible(iso) {
+    if (!iso) return '—';
+    const partes = String(iso).slice(0, 10).split('-');
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : String(iso);
+  }
+
+  function mostrarReserva(reserva) {
+    const modalidad = reserva.modalidad === 'alojamiento' ? 'Alojamiento' : 'Visita';
+    const fechas = reserva.modalidad === 'alojamiento'
+      ? String(reserva.rangoFechas || '').split(',').map(fechaLegible).join(' al ')
+      : `${fechaLegible(reserva.fechaIngreso)} · ${reserva.horaIngreso || '—'} a ${reserva.horaEgreso || '—'}`;
+    texto('reserva-albergue', reserva.albergue || '—');
+    texto('reserva-modalidad', modalidad);
+    texto('reserva-fechas', fechas || '—');
+    texto('reserva-cantidad', `${reserva.cantidad || 0} ${reserva.modalidad === 'alojamiento' ? 'cama(s)' : 'persona(s)'}`);
+    texto('reserva-monto', V2.dinero(reserva.montoTotal));
+    texto('reserva-estado', reserva.estado || '—');
+    if (pagoConsulta) {
+      pagoConsulta.href = `pago.html?codigo=${encodeURIComponent(codigo)}`;
+      const habilitado = reserva.estado === 'Pre-Reserva';
+      pagoConsulta.classList.toggle('is-disabled', !habilitado);
+      pagoConsulta.setAttribute('aria-disabled', habilitado ? 'false' : 'true');
+      pagoConsulta.querySelector('.btn__label').textContent = habilitado ? 'Subir comprobante' : 'Comprobante no disponible';
+      if (!habilitado) pagoConsulta.href = '#reserva-encontrada';
+    }
+  }
+
+  function leerFormulario() {
+    codigo = normalizarCodigo(codigoInput ? codigoInput.value : '');
+    dni = window.V2 ? V2.soloDigitos(dniInput ? dniInput.value : '') : String((dniInput || {}).value || '');
+    if (dniInput) dniInput.value = dni;
+    if (codigoInput) codigoInput.value = codigo;
+  }
+
+  function irA(id) {
+    if (window.location.hash === `#${id}`) {
+      // Fuerza el repintado de :target cuando se repite el mismo estado.
+      window.location.hash = '';
+      window.requestAnimationFrame(() => { window.location.hash = id; });
+      return;
+    }
+    window.location.hash = id;
+  }
+
+  /* --------------------------------------------------------------- buscar */
+
+  async function confirmarBusqueda(evento) {
+    if (evento) evento.preventDefault();
+
+    // Código y DNI: obligatorios, formato y largo (assets/js/validacion.js).
+    if (window.V2Validacion && !V2Validacion.revisar(form)) return;
+
+    leerFormulario();
+    limpiarAlerta();
+
+    if (!codigo) {
+      mostrarAlerta('Ingresá el código de reserva.');
+      if (codigoInput) codigoInput.focus();
+      return;
+    }
+    if (!dniValido(dni)) {
+      mostrarAlerta('El DNI del responsable tiene que tener 7 u 8 números.');
+      if (dniInput) dniInput.focus();
+      return;
+    }
+
+    try {
+      const json = await V2.apiPost('consultarReserva', { idReserva: codigo, dni });
+      if (!json.success || !json.reserva) throw new Error(json.message || 'No encontramos una reserva con esos datos.');
+      actualizarResumen();
+      mostrarReserva(json.reserva);
+      actualizarEnlaces();
+      irA('reserva-encontrada');
+    } catch (error) {
+      mostrarAlerta(error.message || 'No encontramos una reserva con esos datos.');
+    }
+  }
+
+  /* -------------------------------------------------------------- cancelar */
+
+  function ponerBotonCargando(boton, cargando) {
+    if (!boton) return;
+    const etiqueta = boton.querySelector('.btn__label');
+    if (etiqueta && !etiqueta.dataset.original) etiqueta.dataset.original = etiqueta.textContent;
+    // is-loading es el estado del sistema: muestra el anillo del botón.
+    boton.classList.toggle('is-loading', cargando);
+    boton.disabled = cargando;
+    if (cargando) boton.setAttribute('aria-busy', 'true');
+    else boton.removeAttribute('aria-busy');
+    if (etiqueta) {
+      etiqueta.textContent = cargando ? 'Cancelando…' : (etiqueta.dataset.original || 'Cancelar la reserva');
+    }
+  }
+
+  async function enviarCancelacion() {
+    if (enviando) return;
+    leerFormulario();
+
+    if (!codigo || !dniValido(dni)) {
+      // Si alguien llegó al hash sin los datos, vuelve al paso 1.
+      irA('buscar-reserva');
+      mostrarAlerta('Completá el código y el DNI antes de cancelar.');
+      return;
+    }
+
+    enviando = true;
+    ponerBotonCargando(cancelar, true);
+    limpiarAlerta();
+
+    try {
+      const json = await V2.apiPost('cancelarReserva', {
+        idReserva: codigo,
+        dni
+      });
+
+      if (!json.success) {
+        throw new Error(json.message || 'No se pudo cancelar la reserva.');
+      }
+
+      const mensaje = json.message || 'Reserva cancelada correctamente.';
+      texto(
+        'cancelada-texto',
+        `${mensaje} La reserva ${codigo} ya no ocupa cupo y el código no sirve para cargar el comprobante.`
+      );
+      texto('cancelada-aviso', mensaje);
+      irA('reserva-cancelada');
+    } catch (error) {
+      texto(
+        'rechazada-texto',
+        error.message || 'No se pudo cancelar la reserva. Revisá el código y el DNI.'
+      );
+      irA('cancelacion-rechazada');
+    } finally {
+      enviando = false;
+      ponerBotonCargando(cancelar, false);
+    }
+  }
+
+  /* --------------------------------------------------------------- eventos */
+
+  if (form) form.addEventListener('submit', confirmarBusqueda);
+  if (buscar && buscar.tagName !== 'BUTTON') {
+    // Sin JS el enlace es la forma de navegar; con JS lo interceptamos.
+    buscar.addEventListener('click', confirmarBusqueda);
+  }
+
+  if (cancelar) cancelar.addEventListener('click', enviarCancelacion);
+  if (pagoConsulta) pagoConsulta.addEventListener('click', (evento) => {
+    if (pagoConsulta.getAttribute('aria-disabled') === 'true') evento.preventDefault();
+  });
+
+  if (volver) {
+    volver.addEventListener('click', () => {
+      if (dniInput) dniInput.value = '';
+      dni = '';
+      limpiarAlerta();
+    });
+  }
+
+  /* Las mayúsculas del código y los dígitos del DNI los filtra validacion.js
+     (data-regla="codigo" y data-regla="dni"), así que acá solo queda limpiar el
+     aviso anterior mientras se escribe. */
+  [codigoInput, dniInput].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', limpiarAlerta);
+  });
+
+  /* ------------------------------------------------------------- arranque */
+
+  function iniciar() {
+    const params = new URLSearchParams(window.location.search);
+    const deUrl = normalizarCodigo(params.get('codigo'));
+    if (deUrl && codigoInput) {
+      codigoInput.value = deUrl;
+      codigo = deUrl;
+      actualizarEnlaces();
+    }
+
+    const hash = window.location.hash.replace('#', '');
+    const estados = ['buscar-reserva', 'reserva-encontrada', 'confirmar-cancelacion', 'reserva-cancelada', 'cancelacion-rechazada'];
+    if (estados.includes(hash) && hash !== 'buscar-reserva') {
+      // Un enlace directo a un estado posterior sin datos vuelve a la búsqueda.
+      if (!codigo || !dniValido(dni)) {
+        irA('buscar-reserva');
+      }
+    }
+  }
+
+  iniciar();
+})();

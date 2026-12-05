@@ -194,7 +194,8 @@
               <div class="estado__head">
                 <h2 class="estado__title" id="buscar-titulo">Buscar la reserva</h2>
                 <p class="estado__lead">
-                  Hacen falta los dos datos: el código solo no alcanza.
+                  Completá los dos datos para revisar qué vas a cancelar. En este
+                  paso todavía no se cancela nada.
                 </p>
               </div>
 
@@ -269,13 +270,44 @@
                   <svg class="icon icon--sm" aria-hidden="true">
                     <use href="#i-search"></use>
                   </svg>
-                  <span class="btn__label">Buscar reserva</span>
+                  <span class="btn__label">Consultar reserva</span>
                 </button>
               </div>
             </section>
 
             <!-- ========================================================
-                 ESTADO 2 — Confirmar la cancelación
+                 ESTADO 2 — Reserva encontrada
+                 ======================================================== -->
+            <section class="panel estado" id="reserva-encontrada" aria-labelledby="encontrada-titulo">
+              <div class="estado__head">
+                <span class="badge badge--success"><span class="badge__dot"></span>Reserva encontrada</span>
+                <h2 class="estado__title" id="encontrada-titulo">¿Qué querés hacer?</h2>
+                <p class="estado__lead">Estos son los datos de la reserva asociada al código y DNI ingresados.</p>
+              </div>
+
+              <dl class="reserva-detalle" aria-label="Datos de la reserva">
+                <div><dt>Albergue</dt><dd id="reserva-albergue">—</dd></div>
+                <div><dt>Modalidad</dt><dd id="reserva-modalidad">—</dd></div>
+                <div><dt>Fechas</dt><dd id="reserva-fechas">—</dd></div>
+                <div><dt>Cantidad</dt><dd id="reserva-cantidad">—</dd></div>
+                <div><dt>Importe total</dt><dd id="reserva-monto">—</dd></div>
+                <div><dt>Estado</dt><dd id="reserva-estado">—</dd></div>
+              </dl>
+
+              <div class="estado__actions">
+                <a class="btn btn--primary btn--lg" href="pago.html" id="consulta-pago-link" data-accion="pagar">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-upload"></use></svg>
+                  <span class="btn__label">Subir comprobante</span>
+                </a>
+                <a class="btn btn--secondary" href="#confirmar-cancelacion" id="consulta-cancelar-link" data-accion="cancelar">
+                  Revisar cancelación
+                </a>
+              </div>
+              <p class="estado__help">Cancelar es una acción separada y requiere una confirmación.</p>
+            </section>
+
+            <!-- ========================================================
+                 ESTADO 3 — Confirmar la cancelación
                  ======================================================== -->
             <section
               class="panel estado"
@@ -283,11 +315,22 @@
               aria-labelledby="confirmar-titulo"
             >
               <div class="estado__head">
-                <h2 class="estado__title" id="confirmar-titulo">Cancelar la reserva</h2>
+                <h2 class="estado__title" id="confirmar-titulo">Revisá antes de cancelar</h2>
                 <p class="estado__lead" id="confirmar-texto">
-                  Al confirmar, la reserva queda cancelada y las camas vuelven a
-                  estar disponibles para otro grupo.
+                  Estos son los datos que ingresaste. El botón de abajo sí cancela
+                  la reserva.
                 </p>
+              </div>
+
+              <div class="confirmacion__datos" aria-label="Datos ingresados para cancelar">
+                <div class="confirmacion__dato">
+                  <span class="confirmacion__etiqueta">Código de reserva</span>
+                  <strong class="confirmacion__valor" id="confirmar-codigo">—</strong>
+                </div>
+                <div class="confirmacion__dato">
+                  <span class="confirmacion__etiqueta">DNI del responsable</span>
+                  <strong class="confirmacion__valor" id="confirmar-dni">—</strong>
+                </div>
               </div>
 
               <div class="notice notice--warning" role="status">
@@ -295,10 +338,10 @@
                   <use href="#i-alert-triangle"></use>
                 </svg>
                 <div class="notice__body">
-                  <p class="notice__title">Cancelar no se puede deshacer</p>
-                  <p class="notice__text">
-                    El código deja de servir para cargar el comprobante y las
-                    camas vuelven a estar disponibles para otro grupo.
+                    <p class="notice__title">Estás por cancelar esta reserva</p>
+                    <p class="notice__text">
+                    La acción no se puede deshacer. El código dejará de servir
+                    para cargar el comprobante y el cupo volverá a estar disponible.
                   </p>
                 </div>
               </div>
@@ -315,7 +358,7 @@
             </section>
 
             <!-- ========================================================
-                 ESTADO 3 — Cancelada
+                 ESTADO 4 — Cancelada
                  ======================================================== -->
             <section class="panel estado" id="reserva-cancelada" aria-labelledby="cancelada-titulo">
               <div class="estado__head">
@@ -355,7 +398,7 @@
             </section>
 
             <!-- ========================================================
-                 ESTADO 4 — No se puede cancelar
+                 ESTADO 5 — No se puede cancelar
                  ======================================================== -->
             <section
               class="panel estado"

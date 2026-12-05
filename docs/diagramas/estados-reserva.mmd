@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> PreReserva: crearReserva
+    PreReserva --> Comprobar: comprobante válido
+    PreReserva --> Cancelado: cancelar sin pago
+    PreReserva --> Vencido: vence pago
+    Comprobar --> Confirmado: admin aprueba
+    Comprobar --> PreReserva: admin rechaza comprobante
+    Comprobar --> Devolver: cancelación paga
+    Confirmado --> Devolver: cancelación antes del ingreso
+    Confirmado --> Finalizado: pasa el ingreso/estadía
+    PreReserva --> Cancelado: admin anula
+    Comprobar --> Cancelado: admin anula
+    Devolver --> Cancelado: admin registra devolución
+    Cancelado --> [*]
+    Vencido --> [*]
+    Finalizado --> [*]

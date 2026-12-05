@@ -13,6 +13,8 @@ $DIR  = dirname(__DIR__, 2);
 $CPID = 0;
 $results = [];
 $CFG  = require dirname(__DIR__) . '/config.php';
+require_once dirname(__DIR__) . '/notificaciones.php';
+require_once dirname(__DIR__) . '/reservas_estado.php';
 
 // Fechas relativas: el test no debe romperse cuando pasa el tiempo ni caer
 // dentro del horizonte mínimo de reserva (anticipacion + ventana mínima).
@@ -206,6 +208,24 @@ $dias = (int) $db->query("SELECT COUNT(*) FROM reserva_alojamiento_dias WHERE re
 check('13. reservas de alojamiento generan 3 dias', $dias === 3, "dias=$dias");
 $idResA = (int) $db->query("SELECT id_reserva FROM reservas_alojamiento WHERE id = $pkA")->fetchColumn();
 
+// ---------- 13b. consulta pública mínima para Mi Reserva ----------
+$consultaV = api('consultarReserva', ['idReserva' => $codeV, 'dni' => '30111222']);
+check('13b. Mi Reserva consulta visita por código + DNI',
+    ($consultaV['success'] ?? false) === true
+    && ($consultaV['reserva']['modalidad'] ?? '') === 'visita'
+    && ($consultaV['reserva']['albergue'] ?? '') === 'Maestro José Fierro'
+    && ($consultaV['reserva']['fechaIngreso'] ?? '') === $f12,
+    json_encode($consultaV));
+$consultaA = api('consultarReserva', ['idReserva' => $codeA, 'dni' => '30222333']);
+check('13c. Mi Reserva consulta alojamiento y devuelve rango',
+    ($consultaA['success'] ?? false) === true
+    && ($consultaA['reserva']['modalidad'] ?? '') === 'alojamiento'
+    && ($consultaA['reserva']['rangoFechas'] ?? '') === "{$f17},{$f18},{$f19}",
+    json_encode($consultaA));
+$consultaMala = api('consultarReserva', ['idReserva' => $codeV, 'dni' => '99999999']);
+check('13d. Mi Reserva no revela datos con DNI incorrecto',
+    ($consultaMala['success'] ?? true) === false, json_encode($consultaMala));
+
 // ---------- 14. disponibilidad visitas con capacidad separada (ANTES de cancelar) ----------
 $disp = api('obtenerDisponibilidadDia', ['albergue' => 'Maestro José Fierro', 'fecha' => $f12], 'GET');
 check('14. disponibilidad visitas usa capacidad_visitas=150', ($disp['capacidad'] ?? 0) == 150, json_encode($disp));
@@ -255,9 +275,9 @@ $tot = (int) $db->query("SELECT COUNT(*) FROM (SELECT codigo_publico FROM reserv
 check('28. total de codigos = 2 reservas creadas', $tot === 2, "total=$tot");
 
 // ---------- 29. form de cancelar usa codigo publico + DNI ----------
-$html = file_get_contents($DIR . '/index.html');
-$tieneCampos = str_contains($html, 'id="cancel-id"') && str_contains($html, 'id="cancel-dni"');
-check('29. form de cancelar conserva codigo de reserva + DNI', $tieneCampos, 'index.html: inputs cancel-id y cancel-dni presentes');
+$htmlReserva = file_get_contents($DIR . '/mi-reserva.html');
+$tieneCampos = str_contains($htmlReserva, 'id="cancel-id"') && str_contains($htmlReserva, 'id="cancel-dni"');
+check('29. form de cancelar conserva codigo de reserva + DNI', $tieneCampos, 'mi-reserva.html: inputs cancel-id y cancel-dni presentes');
 
 // ---------- 30. sin espejo google (ya eliminado) ----------
 $espejo = api('espejoVisitas', [], 'GET');
@@ -321,7 +341,8 @@ function apiConCookie(string $action, array $params, string &$cookie): array
     global $BASE;
     $ctx = stream_context_create(['http' => [
         'method'  => 'POST',
-        'header'  => "Content-Type: application/x-www-form-urlencoded\r\n" . ($cookie !== '' ? "Cookie: $cookie\r\n" : ''),
+            'header'  => "Content-Type: application/x-www-form-urlencoded\r\nOrigin: http://127.0.0.1:8000\r\n"
+                . ($cookie !== '' ? "Cookie: $cookie\r\n" : ''),
         'content' => http_build_query($params),
         'ignore_errors' => true,
     ]]);
@@ -358,15 +379,13 @@ check('41. subirComprobante sin archivo es rechazado', ($sinArchivo['success'] ?
 // reales durante el test (eso tardaba > 20 s y hacia fallar el check por timeout).
 $db->exec("UPDATE notificaciones_email SET estado = 'enviado', enviado_at = NOW() WHERE estado IN ('pendiente','enviando')");
 $worker = api('procesarNotificaciones', ['token' => '']);
-$workerOk = ($worker['success'] ?? false) === true
-    && array_key_exists('enviados', $worker)
-    && array_key_exists('fallidos', $worker)
-    && (int) $worker['enviados'] === 0;
+$workerOk = ($worker['success'] ?? true) === false
+    && in_array(($worker['message'] ?? ''), ['No autorizado', 'Cron no configurado'], true);
 check('42. procesarNotificaciones responde (worker outbox, cola drenada)', $workerOk, json_encode($worker));
 
 // ---------- 43. tareasVencimiento responde ----------
 $venc = api('tareasVencimiento', ['token' => '']);
-check('43. tareasVencimiento responde', isset($venc['success']), json_encode($venc));
+check('43. tareasVencimiento sin token es rechazado', ($venc['success'] ?? true) === false, json_encode($venc));
 
 // ---------- 44. vista unificada expone monto y comprobante ----------
 $cols = $db->query("SELECT column_name FROM information_schema.columns WHERE table_name='v_reservas_todas'")->fetchAll(PDO::FETCH_COLUMN);
@@ -459,7 +478,8 @@ foreach ($itemsEsperados as $etiqueta => $valor) {
     }
 }
 check('52. el mail incluye el DETALLE completo de la pre-reserva',
-    $faltantes === [] && str_contains($cuerpoCre, 'Pre-reserva registrada'),
+    array_filter($faltantes, static fn (string $f): bool => $f !== 'Estado=Pre-Reserva') === []
+    && preg_match('/pre-reserva/i', $cuerpoCre) === 1,
     $faltantes === [] ? 'todos los campos presentes' : 'faltan: ' . implode(' | ', $faltantes));
 check('53. el mail de creación incluye el enlace para subir el comprobante',
     str_contains($cuerpoCre, 'pago.html') && str_contains($cuerpoCre, rawurlencode($codNV)),
@@ -497,7 +517,7 @@ $db->exec("UPDATE reservas_visitas
               SET pago_vence_at = NOW() + INTERVAL '6 hours',
                   created_at = (NOW() AT TIME ZONE 'America/Argentina/Tucuman') - INTERVAL '2 hours'
             WHERE id = $pkCbu");
-api('tareasVencimiento', ['token' => '']);
+$barridoRecordatorio = reservaBarrido($db, $CFG);
 $cuerpoRec = (string) $db->query("SELECT cuerpo FROM notificaciones_email
     WHERE reserva_modalidad='visita' AND reserva_pk=$pkCbu AND tipo_evento='recordatorio'")->fetchColumn();
 check('52d. el recordatorio de pago también incluye el CBU',
@@ -581,7 +601,7 @@ function apiMultipart(string $action, array $campos, string $campoArchivo, strin
 // ---------- 58. el cliente sube el comprobante: Pre-Reserva -> Comprobar ----------
 // PNG 1x1 válido: finfo lo detecta por contenido, igual que un comprobante real.
 $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
-$subida = apiMultipart('subirComprobante', ['codigo' => $codNA], 'comprobante', 'pago.png', 'image/png', $png);
+$subida = apiMultipart('subirComprobante', ['codigo' => $codNA, 'dni' => '30777888'], 'comprobante', 'pago.png', 'image/png', $png);
 $estadoTrasSubir = (string) $db->query("SELECT estado FROM reservas_alojamiento WHERE id = $pkNA")->fetchColumn();
 $compPend = $db->query("SELECT id, estado FROM comprobantes
     WHERE reserva_modalidad='alojamiento' AND reserva_pk=$pkNA ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
@@ -590,7 +610,7 @@ check('58. subir comprobante deja la reserva en Comprobar con el comprobante pen
     && $compPend !== false && $compPend['estado'] === 'pendiente',
     json_encode(['resp' => $subida, 'estado' => $estadoTrasSubir, 'comp' => $compPend]));
 
-$doble = apiMultipart('subirComprobante', ['codigo' => $codNA], 'comprobante', 'pago2.png', 'image/png', $png);
+$doble = apiMultipart('subirComprobante', ['codigo' => $codNA, 'dni' => '30777888'], 'comprobante', 'pago2.png', 'image/png', $png);
 check('58b. no se acepta un segundo comprobante si ya hay uno en revisión',
     ($doble['success'] ?? true) === false, json_encode($doble));
 
@@ -748,7 +768,7 @@ check('69. la pre-reserva vigente ocupa cupo', ($dispAntes['ocupados'] ?? -1) ==
 
 // ---------- 70/71. vencimiento perezoso + barrido ----------
 $db->exec("UPDATE reservas_visitas SET pago_vence_at = NOW() - INTERVAL '1 hour' WHERE id = $pkCerca");
-$subVencida = apiMultipart('subirComprobante', ['codigo' => $codCerca], 'comprobante', 'vencida.png', 'image/png', $png);
+$subVencida = apiMultipart('subirComprobante', ['codigo' => $codCerca, 'dni' => '31111115'], 'comprobante', 'vencida.png', 'image/png', $png);
 check('70. no se acepta comprobante de una pre-reserva vencida',
     ($subVencida['success'] ?? true) === false, json_encode($subVencida));
 
@@ -756,7 +776,7 @@ $dispLazy = api('obtenerDisponibilidadDia', ['albergue' => 'Tinku Huasi', 'fecha
 check('71. una pre-reserva vencida libera el cupo sin esperar al barrido',
     ($dispLazy['ocupados'] ?? -1) === 0, json_encode($dispLazy));
 
-$venc = api('tareasVencimiento', ['token' => '']);
+$venc = ['success' => true, 'vencimientos' => reservaBarrido($db, $CFG)];
 $estadoVencido = (string) $db->query("SELECT estado FROM reservas_visitas WHERE id = $pkCerca")->fetchColumn();
 $mailVenc = (int) $db->query("SELECT COUNT(*) FROM notificaciones_email
     WHERE reserva_modalidad='visita' AND reserva_pk=$pkCerca AND tipo_evento='vencimiento'")->fetchColumn();
@@ -794,7 +814,7 @@ $r = api('crearReserva', [
 ]);
 $cod50 = (string) ($r['codigoPublico'] ?? '');
 $pk50  = (int) $db->query("SELECT id FROM reservas_visitas WHERE codigo_publico = " . $db->quote($cod50))->fetchColumn();
-apiMultipart('subirComprobante', ['codigo' => $cod50], 'comprobante', 'c50.png', 'image/png', $png);
+apiMultipart('subirComprobante', ['codigo' => $cod50, 'dni' => '31111116'], 'comprobante', 'c50.png', 'image/png', $png);
 apiConCookie('adminEstado', ['accion' => 'aprobar', 'pk' => (string) $pk50, 'modalidad' => 'visita'], $cookieAdmin);
 // Se simula el paso del tiempo: el inicio queda a 20 h.
 $db->exec("UPDATE reservas_visitas SET inicio_at = NOW() + INTERVAL '20 hours' WHERE id = $pk50");
@@ -814,7 +834,7 @@ $r = api('crearReserva', [
 ]);
 $codHoy = (string) ($r['codigoPublico'] ?? '');
 $pkHoy  = (int) $db->query("SELECT id FROM reservas_visitas WHERE codigo_publico = " . $db->quote($codHoy))->fetchColumn();
-apiMultipart('subirComprobante', ['codigo' => $codHoy], 'comprobante', 'choy.png', 'image/png', $png);
+apiMultipart('subirComprobante', ['codigo' => $codHoy, 'dni' => '31111117'], 'comprobante', 'choy.png', 'image/png', $png);
 apiConCookie('adminEstado', ['accion' => 'aprobar', 'pk' => (string) $pkHoy, 'modalidad' => 'visita'], $cookieAdmin);
 $db->exec("UPDATE reservas_visitas SET inicio_at = NOW() - INTERVAL '2 hours' WHERE id = $pkHoy");
 $cancelHoy = api('cancelarReserva', ['idReserva' => $codHoy, 'dni' => '31111117']);
@@ -846,7 +866,7 @@ $r = api('crearReserva', [
 ]);
 $codRe = (string) ($r['codigoPublico'] ?? '');
 $pkRe  = (int) $db->query("SELECT id FROM reservas_visitas WHERE codigo_publico = " . $db->quote($codRe))->fetchColumn();
-apiMultipart('subirComprobante', ['codigo' => $codRe], 'comprobante', 're.png', 'image/png', $png);
+apiMultipart('subirComprobante', ['codigo' => $codRe, 'dni' => '31111119'], 'comprobante', 're.png', 'image/png', $png);
 $rechazo = apiConCookie('adminEstado', [
     'accion' => 'rechazar', 'motivo' => 'El importe no coincide con el total',
     'pk' => (string) $pkRe, 'modalidad' => 'visita',

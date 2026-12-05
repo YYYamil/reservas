@@ -8,3 +8,20 @@
         Deny from all
     </IfModule>
 </FilesMatch>
+
+# Nunca exponer secretos, backups, el checkout Git ni artefactos de pruebas.
+<FilesMatch "(^\.|\.bak$|\.prod\.bak$|^config(\..*)?$|^config\.local(\..*)?$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:\.git|api/(?:migrations|tests))(?:/|$) - [F,L,NC]
+    RewriteRule ^comprobantes(?:/|$) - [F,L,NC]
+</IfModule>

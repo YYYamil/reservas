@@ -22,6 +22,9 @@
   const alerta = document.getElementById('consulta-alerta');
   const alertaTexto = document.getElementById('consulta-alerta-texto');
   const comprobante = document.getElementById('comprobante-link');
+  const pagoConsulta = document.getElementById('consulta-pago-link');
+  const confirmarCodigo = document.getElementById('confirmar-codigo');
+  const confirmarDni = document.getElementById('confirmar-dni');
 
   let codigo = '';
   let dni = '';
@@ -57,6 +60,40 @@
     if (comprobante) comprobante.href = `pago.html?codigo=${encodeURIComponent(codigo)}`;
   }
 
+  function actualizarResumen() {
+    if (confirmarCodigo) confirmarCodigo.textContent = codigo || '—';
+    if (confirmarDni) {
+      confirmarDni.textContent = dni.length > 4 ? `••••${dni.slice(-4)}` : '—';
+    }
+  }
+
+  function fechaLegible(iso) {
+    if (!iso) return '—';
+    const partes = String(iso).slice(0, 10).split('-');
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : String(iso);
+  }
+
+  function mostrarReserva(reserva) {
+    const modalidad = reserva.modalidad === 'alojamiento' ? 'Alojamiento' : 'Visita';
+    const fechas = reserva.modalidad === 'alojamiento'
+      ? String(reserva.rangoFechas || '').split(',').map(fechaLegible).join(' al ')
+      : `${fechaLegible(reserva.fechaIngreso)} · ${reserva.horaIngreso || '—'} a ${reserva.horaEgreso || '—'}`;
+    texto('reserva-albergue', reserva.albergue || '—');
+    texto('reserva-modalidad', modalidad);
+    texto('reserva-fechas', fechas || '—');
+    texto('reserva-cantidad', `${reserva.cantidad || 0} ${reserva.modalidad === 'alojamiento' ? 'cama(s)' : 'persona(s)'}`);
+    texto('reserva-monto', V2.dinero(reserva.montoTotal));
+    texto('reserva-estado', reserva.estado || '—');
+    if (pagoConsulta) {
+      pagoConsulta.href = `pago.html?codigo=${encodeURIComponent(codigo)}`;
+      const habilitado = reserva.estado === 'Pre-Reserva';
+      pagoConsulta.classList.toggle('is-disabled', !habilitado);
+      pagoConsulta.setAttribute('aria-disabled', habilitado ? 'false' : 'true');
+      pagoConsulta.querySelector('.btn__label').textContent = habilitado ? 'Subir comprobante' : 'Comprobante no disponible';
+      if (!habilitado) pagoConsulta.href = '#reserva-encontrada';
+    }
+  }
+
   function leerFormulario() {
     codigo = normalizarCodigo(codigoInput ? codigoInput.value : '');
     dni = window.V2 ? V2.soloDigitos(dniInput ? dniInput.value : '') : String((dniInput || {}).value || '');
@@ -76,7 +113,7 @@
 
   /* --------------------------------------------------------------- buscar */
 
-  function confirmarBusqueda(evento) {
+  async function confirmarBusqueda(evento) {
     if (evento) evento.preventDefault();
 
     // Código y DNI: obligatorios, formato y largo (assets/js/validacion.js).
@@ -96,13 +133,16 @@
       return;
     }
 
-    const corto = dni.length > 4 ? `…${dni.slice(-4)}` : dni;
-    texto(
-      'confirmar-texto',
-      `Al confirmar, la reserva del código ${codigo} (DNI ${corto}) queda cancelada y el cupo vuelve a estar disponible para otro grupo.`
-    );
-    actualizarEnlaces();
-    irA('confirmar-cancelacion');
+    try {
+      const json = await V2.apiPost('consultarReserva', { idReserva: codigo, dni });
+      if (!json.success || !json.reserva) throw new Error(json.message || 'No encontramos una reserva con esos datos.');
+      actualizarResumen();
+      mostrarReserva(json.reserva);
+      actualizarEnlaces();
+      irA('reserva-encontrada');
+    } catch (error) {
+      mostrarAlerta(error.message || 'No encontramos una reserva con esos datos.');
+    }
   }
 
   /* -------------------------------------------------------------- cancelar */
@@ -174,6 +214,9 @@
   }
 
   if (cancelar) cancelar.addEventListener('click', enviarCancelacion);
+  if (pagoConsulta) pagoConsulta.addEventListener('click', (evento) => {
+    if (pagoConsulta.getAttribute('aria-disabled') === 'true') evento.preventDefault();
+  });
 
   if (volver) {
     volver.addEventListener('click', () => {
@@ -203,7 +246,7 @@
     }
 
     const hash = window.location.hash.replace('#', '');
-    const estados = ['buscar-reserva', 'confirmar-cancelacion', 'reserva-cancelada', 'cancelacion-rechazada'];
+    const estados = ['buscar-reserva', 'reserva-encontrada', 'confirmar-cancelacion', 'reserva-cancelada', 'cancelacion-rechazada'];
     if (estados.includes(hash) && hash !== 'buscar-reserva') {
       // Un enlace directo a un estado posterior sin datos vuelve a la búsqueda.
       if (!codigo || !dniValido(dni)) {

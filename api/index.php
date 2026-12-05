@@ -27,6 +27,9 @@ date_default_timezone_set($config['timezone']);
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+header('X-Frame-Options: DENY');
 
 function responder(array $data, int $status = 200): void
 {
@@ -47,6 +50,99 @@ function parametro(string $nombre, string $default = ''): string
         return (string) $_POST[$nombre];
     }
     return $default;
+}
+
+/**
+ * Acciones que cambian estado: nunca deben ejecutarse por GET.
+ */
+function exigePost(string $action): void
+{
+    $soloPost = [
+        'crearReserva', 'crearReservaAlojamiento', 'consultarReserva', 'cancelarReserva', 'subirComprobante',
+        'adminLogin', 'adminLogout', 'adminEstado', 'adminObservaciones',
+        'adminUsuarioCrear', 'adminUsuarioEditar', 'adminAlbergueCrear', 'adminAlbergueEditar',
+        'adminAlbergueSubirImagen', 'adminAlbergueSubirArchivo', 'adminConfigGuardar',
+        'adminConfiguracionEditar', 'procesarNotificaciones', 'tareasVencimiento',
+    ];
+    if (in_array($action, $soloPost, true) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        header('Allow: POST');
+        responder(['success' => false, 'message' => 'Método no permitido'], 405);
+    }
+}
+
+/**
+ * Límite pequeño por IP para frenar abuso accidental y enumeración básica.
+ * No agrega tablas ni cambia el esquema: usa un contador efímero del host.
+ */
+function limitaPublico(string $operacion, int $limite = 20, int $ventana = 900): void
+{
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    $archivo = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR
+        . 'med_albergues_rl_' . hash('sha256', $operacion . '|' . $ip) . '.json';
+    $ahora = time();
+    $marcas = [];
+    if (is_file($archivo)) {
+        $leido = json_decode((string) @file_get_contents($archivo), true);
+        if (is_array($leido)) {
+            $marcas = array_values(array_filter($leido, static fn ($t): bool => is_int($t) && $t > $ahora - $ventana));
+        }
+    }
+    if (count($marcas) >= $limite) {
+        header('Retry-After: ' . $ventana);
+        responder(['success' => false, 'message' => 'Demasiados intentos. Esperá unos minutos.'], 429);
+    }
+    $marcas[] = $ahora;
+    @file_put_contents($archivo, json_encode($marcas), LOCK_EX);
+}
+
+/**
+ * Si el navegador informa un origen, debe ser el mismo sitio. Esto bloquea
+ * formularios cross-site sin exigir cambios en el panel existente.
+ */
+function validaOrigenMismoSitio(string $action): void
+{
+    global $config;
+    $adminMutaciones = [
+        'adminLogout', 'adminEstado', 'adminObservaciones', 'adminUsuarioCrear',
+        'adminUsuarioEditar', 'adminAlbergueCrear', 'adminAlbergueEditar',
+        'adminAlbergueSubirImagen', 'adminAlbergueSubirArchivo', 'adminConfigGuardar',
+        'adminConfiguracionEditar',
+    ];
+    if (!in_array($action, $adminMutaciones, true)) {
+        return;
+    }
+    $origin = trim((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
+    if ($origin === '') {
+        $referer = trim((string) ($_SERVER['HTTP_REFERER'] ?? ''));
+        $origin = $referer !== '' ? (string) (parse_url($referer, PHP_URL_SCHEME) . '://' . parse_url($referer, PHP_URL_HOST)
+            . (parse_url($referer, PHP_URL_PORT) ? ':' . parse_url($referer, PHP_URL_PORT) : '')) : '';
+    }
+    if ($origin === '') {
+        responder(['success' => false, 'message' => 'Origen requerido'], 403);
+    }
+    $esperado = (($config['app_url'] ?? '') !== '')
+        ? rtrim((string) $config['app_url'], '/')
+        : ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http')
+            . '://' . ($_SERVER['HTTP_HOST'] ?? '');
+    if ($esperado !== '' && rtrim($origin, '/') !== $esperado) {
+        responder(['success' => false, 'message' => 'Origen no permitido'], 403);
+    }
+}
+
+function validaTokenCronAntesDeDB(string $action): void
+{
+    global $config;
+    if (!in_array($action, ['procesarNotificaciones', 'tareasVencimiento'], true)) {
+        return;
+    }
+    $esperado = trim((string) ($config['cron_token'] ?? ''));
+    $recibido = trim(parametro('token'));
+    if ($esperado === '') {
+        responder(['success' => false, 'message' => 'Cron no configurado'], 503);
+    }
+    if (!hash_equals($esperado, $recibido)) {
+        responder(['success' => false, 'message' => 'No autorizado'], 401);
+    }
 }
 
 function esFechaISOValida(string $fecha): bool
@@ -421,6 +517,10 @@ function borrarImagenesHuerfanas(PDO $pdo, int $albergueId, array $nuevas): void
 $data = array_merge($_GET, $_POST);
 $action = (string) ($data['action'] ?? '');
 
+exigePost($action);
+validaOrigenMismoSitio($action);
+validaTokenCronAntesDeDB($action);
+
 $actionsAdmin = [
     'adminLogin', 'adminLogout', 'adminSesion', 'adminReservas', 'adminTotales',
     'adminEstado', 'adminObservaciones',
@@ -465,6 +565,7 @@ try {
 
         // ---------- Crear reserva de visita diaria ----------
         case 'crearReserva':
+            limitaPublico('crearReserva', 20, 900);
             $albergueNombre = trim(parametro('albergue'));
             $institucion    = trim(parametro('institucion'));
             $responsable    = trim(parametro('responsable'));
@@ -599,6 +700,66 @@ try {
             break;
 
         // ---------- Cancelar reserva (visita o alojamiento) ----------
+        case 'consultarReserva':
+            limitaPublico('consultarReserva-ip', 30, 900);
+            $codigoConsulta = strtoupper(trim(parametro('idReserva')));
+            $dniConsulta = trim(parametro('dni'));
+            if (!preg_match('/^R-\d{6}$/', $codigoConsulta) || !preg_match('/^\d{7,8}$/', $dniConsulta)) {
+                responder(['success' => false, 'message' => 'No encontramos una reserva con esos datos.']);
+            }
+
+            $reservaConsulta = null;
+            foreach (['visita' => 'reservas_visitas', 'alojamiento' => 'reservas_alojamiento'] as $modalidad => $tabla) {
+                $camposFecha = $modalidad === 'visita'
+                    ? 'r.fecha_ingreso, r.hora_ingreso, r.hora_egreso, NULL::text AS rango_fechas'
+                    : 'NULL::date AS fecha_ingreso, NULL::time AS hora_ingreso, NULL::time AS hora_egreso, r.rango_fechas';
+                $stmt = $pdo->prepare(
+                    "SELECT r.codigo_publico, r.estado, r.institucion, r.cantidad, r.monto_total,
+                            r.pago_vence_at, r.inicio_at, {$camposFecha}, a.nombre AS albergue
+                       FROM {$tabla} r
+                       JOIN albergues a ON a.id = r.albergue_id
+                      WHERE r.codigo_publico = ? AND r.dni = ?"
+                );
+                $stmt->execute([$codigoConsulta, $dniConsulta]);
+                $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($fila !== false) {
+                    $polConsulta = reservaPolitica($pdo);
+                    $fila['estado'] = reservaEstadoEfectivo(
+                        (string) $fila['estado'],
+                        $fila['pago_vence_at'] !== null ? (string) $fila['pago_vence_at'] : null,
+                        $fila['inicio_at'] !== null ? (string) $fila['inicio_at'] : null,
+                        $polConsulta
+                    );
+                    $fila['modalidad'] = $modalidad;
+                    $reservaConsulta = $fila;
+                    break;
+                }
+            }
+
+            if ($reservaConsulta === null) {
+                responder(['success' => false, 'message' => 'No encontramos una reserva con esos datos.']);
+            }
+
+            responder([
+                'success' => true,
+                'reserva' => [
+                    'codigo'       => (string) $reservaConsulta['codigo_publico'],
+                    'albergue'     => (string) $reservaConsulta['albergue'],
+                    'modalidad'    => (string) $reservaConsulta['modalidad'],
+                    'estado'       => (string) $reservaConsulta['estado'],
+                    'institucion'  => (string) $reservaConsulta['institucion'],
+                    'cantidad'     => (int) $reservaConsulta['cantidad'],
+                    'montoTotal'   => (float) $reservaConsulta['monto_total'],
+                    'pagoVenceAt'  => $reservaConsulta['pago_vence_at'],
+                    'fechaIngreso' => $reservaConsulta['fecha_ingreso'],
+                    'horaIngreso'  => $reservaConsulta['hora_ingreso'],
+                    'horaEgreso'   => $reservaConsulta['hora_egreso'],
+                    'rangoFechas'  => $reservaConsulta['rango_fechas'],
+                ],
+            ]);
+            break;
+
+        // ---------- Cancelar reserva (visita o alojamiento) ----------
         case 'cancelarReserva':
             $idRaw = trim(parametro('idReserva'));
             $dniR  = trim(parametro('dni'));
@@ -606,6 +767,8 @@ try {
             if ($idRaw === '' || $dniR === '') {
                 responder(['success' => false, 'message' => 'Faltan datos (ID o DNI)']);
             }
+            limitaPublico('cancelarReserva-ip', 60, 900);
+            limitaPublico('cancelarReserva-' . $idRaw, 5, 900);
 
             /**
              * Cancelación del usuario final.
@@ -783,6 +946,7 @@ try {
 
         // ---------- Crear reserva de alojamiento ----------
         case 'crearReservaAlojamiento':
+            limitaPublico('crearReservaAlojamiento', 20, 900);
             $albergueNombre = trim(parametro('albergue'));
             $institucion    = trim(parametro('institucion'));
             $responsable    = trim(parametro('responsable'));
@@ -1883,9 +2047,15 @@ try {
         // ---------- Comprobantes de pago (cliente) ----------
         case 'subirComprobante':
             $codigo = strtoupper(trim(parametro('codigo')));
+            $dni = trim(parametro('dni'));
 
             if ($codigo === '') {
                 responder(['success' => false, 'message' => 'Ingrese el código de reserva']);
+            }
+            limitaPublico('subirComprobante-ip', 30, 900);
+            limitaPublico('subirComprobante-' . $codigo, 3, 900);
+            if (!preg_match('/^\d{7,8}$/', $dni)) {
+                responder(['success' => false, 'message' => 'Ingrese el DNI del responsable']);
             }
             if (!isset($_FILES['comprobante']) || $_FILES['comprobante']['error'] !== UPLOAD_ERR_OK) {
                 responder(['success' => false, 'message' => 'No se recibió el comprobante']);
@@ -1903,9 +2073,9 @@ try {
             $tablaReserva = '';
             foreach (['visita' => 'reservas_visitas', 'alojamiento' => 'reservas_alojamiento'] as $mod => $tabla) {
                 $stmt = $pdo->prepare(
-                    "SELECT id, email, estado, inicio_at, pago_vence_at FROM {$tabla} WHERE codigo_publico = ?"
+                    "SELECT id, email, estado, inicio_at, pago_vence_at FROM {$tabla} WHERE codigo_publico = ? AND dni = ?"
                 );
-                $stmt->execute([$codigo]);
+                $stmt->execute([$codigo, $dni]);
                 $encontrada = $stmt->fetch(PDO::FETCH_ASSOC);
                 if ($encontrada !== false) {
                     $reserva      = $encontrada;
@@ -2077,8 +2247,11 @@ try {
         case 'procesarNotificaciones':
             $token = trim(parametro('token'));
             $tokEsperado = (string) ($config['cron_token'] ?? '');
-            if ($tokEsperado !== '' && $token !== $tokEsperado) {
-                responder(['success' => false, 'message' => 'No autorizado']);
+            if ($tokEsperado === '') {
+                responder(['success' => false, 'message' => 'Cron no configurado'], 503);
+            }
+            if (!hash_equals($tokEsperado, $token)) {
+                responder(['success' => false, 'message' => 'No autorizado'], 401);
             }
             $resultado = procesarNotificaciones($pdo, $config);
             $barrido   = reservaBarrido($pdo, $config);
@@ -2093,8 +2266,11 @@ try {
         case 'tareasVencimiento':
             $token = trim(parametro('token'));
             $tokEsperado = (string) ($config['cron_token'] ?? '');
-            if ($tokEsperado !== '' && $token !== $tokEsperado) {
-                responder(['success' => false, 'message' => 'No autorizado']);
+            if ($tokEsperado === '') {
+                responder(['success' => false, 'message' => 'Cron no configurado'], 503);
+            }
+            if (!hash_equals($tokEsperado, $token)) {
+                responder(['success' => false, 'message' => 'No autorizado'], 401);
             }
             responder(['success' => true, 'vencimientos' => reservaBarrido($pdo, $config)]);
             break;

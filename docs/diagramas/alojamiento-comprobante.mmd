@@ -1,0 +1,18 @@
+flowchart TD
+    A[Elegir camas y delegación] --> B[Consultar disponibilidad mensual]
+    B --> C[Seleccionar rango consecutivo, máximo 4 días]
+    C --> D{Revalidación día por día}
+    D -- sin cupo --> E[Mostrar error y no avanzar]
+    D -- disponible --> F[Completar datos y aceptar reglamento]
+    F --> G[POST crearReservaAlojamiento]
+    G --> H[(Inserta reserva y días en transacción)]
+    H --> I[Estado Pre-Reserva]
+    I --> J[Subir comprobante]
+    J --> K{MIME PDF/JPG/PNG y plazo vigente}
+    K -- no --> L[Rechazar]
+    K -- sí --> M[(Guardar archivo y comprobante)]
+    M --> N[Estado Comprobar]
+    N --> O{Panel administrativo}
+    O -- aprobar --> P[Confirmado]
+    O -- rechazar --> I
+    O -- anular --> Q[Cancelado]

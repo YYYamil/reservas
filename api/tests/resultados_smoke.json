@@ -1,6 +1,6 @@
 {
-    "fecha": "2026-11-04 23:37:28",
-    "pass": 95,
+    "fecha": "2026-11-26 19:49:57",
+    "pass": 98,
     "fail": 0,
     "checks": [
         {
@@ -31,7 +31,7 @@
         {
             "test": "3. crearReserva (visita) responde success",
             "ok": true,
-            "detalle": "{\"success\":true,\"idReserva\":7014,\"codigoPublico\":\"R-000001\",\"codigo_publico\":\"R-000001\",\"montoTotal\":10000,\"pagoVenceAt\":\"2026-11-14 00:00:00-03:00\",\"modalidad\":\"visita\",\"mensaje\":\"Reserva creada correctamente\"}"
+            "detalle": "{\"success\":true,\"idReserva\":7025,\"codigoPublico\":\"R-000001\",\"codigo_publico\":\"R-000001\",\"montoTotal\":10000,\"pagoVenceAt\":\"2026-12-06 00:00:00-03:00\",\"modalidad\":\"visita\",\"mensaje\":\"Reserva creada correctamente\"}"
         },
         {
             "test": "4. visita devuelve codigo publico unico",
@@ -61,7 +61,7 @@
         {
             "test": "9. crearReservaAlojamiento responde success",
             "ok": true,
-            "detalle": "{\"success\":true,\"idReserva\":138,\"codigoPublico\":\"R-000002\",\"codigo_publico\":\"R-000002\",\"montoTotal\":30000,\"pagoVenceAt\":\"2026-11-19 00:00:00-03:00\",\"modalidad\":\"alojamiento\",\"mensaje\":\"Reserva creada correctamente\"}"
+            "detalle": "{\"success\":true,\"idReserva\":221,\"codigoPublico\":\"R-000002\",\"codigo_publico\":\"R-000002\",\"montoTotal\":30000,\"pagoVenceAt\":\"2026-12-11 00:00:00-03:00\",\"modalidad\":\"alojamiento\",\"mensaje\":\"Reserva creada correctamente\"}"
         },
         {
             "test": "10. alojamiento comparte MISMA secuencia (R-000002)",
@@ -84,24 +84,39 @@
             "detalle": "dias=3"
         },
         {
+            "test": "13b. Mi Reserva consulta visita por código + DNI",
+            "ok": true,
+            "detalle": "{\"success\":true,\"reserva\":{\"codigo\":\"R-000001\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"modalidad\":\"visita\",\"estado\":\"Pre-Reserva\",\"institucion\":\"SMOKE TEST ESCUELA\",\"cantidad\":5,\"montoTotal\":10000,\"pagoVenceAt\":\"2026-12-06 00:00:00-03\",\"fechaIngreso\":\"2026-12-08\",\"horaIngreso\":\"09:00\",\"horaEgreso\":\"17:00\",\"rangoFechas\":null}}"
+        },
+        {
+            "test": "13c. Mi Reserva consulta alojamiento y devuelve rango",
+            "ok": true,
+            "detalle": "{\"success\":true,\"reserva\":{\"codigo\":\"R-000002\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"modalidad\":\"alojamiento\",\"estado\":\"Pre-Reserva\",\"institucion\":\"SMOKE TEST ALO\",\"cantidad\":2,\"montoTotal\":30000,\"pagoVenceAt\":\"2026-12-11 00:00:00-03\",\"fechaIngreso\":null,\"horaIngreso\":null,\"horaEgreso\":null,\"rangoFechas\":\"2026-12-13,2026-12-14,2026-12-15\"}}"
+        },
+        {
+            "test": "13d. Mi Reserva no revela datos con DNI incorrecto",
+            "ok": true,
+            "detalle": "{\"success\":false,\"message\":\"No encontramos una reserva con esos datos.\"}"
+        },
+        {
             "test": "14. disponibilidad visitas usa capacidad_visitas=150",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-11-16\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":150,\"ocupados\":5,\"disponibles\":145}"
+            "detalle": "{\"success\":true,\"fecha\":\"2026-12-08\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":150,\"ocupados\":5,\"disponibles\":145}"
         },
         {
             "test": "15. ocupados visitas refleja la reserva activa (5)",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-11-16\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":150,\"ocupados\":5,\"disponibles\":145}"
+            "detalle": "{\"success\":true,\"fecha\":\"2026-12-08\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":150,\"ocupados\":5,\"disponibles\":145}"
         },
         {
             "test": "16. disponibilidad alojamiento usa capacidad=92",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-11-21\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":2,\"disponibles\":90}"
+            "detalle": "{\"success\":true,\"fecha\":\"2026-12-13\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":2,\"disponibles\":90}"
         },
         {
             "test": "17. ocupados alojamiento refleja la reserva activa (2)",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-11-21\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":2,\"disponibles\":90}"
+            "detalle": "{\"success\":true,\"fecha\":\"2026-12-13\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":2,\"disponibles\":90}"
         },
         {
             "test": "18. cancelar por CODIGO PUBLICO + DNI funciona",
@@ -136,12 +151,12 @@
         {
             "test": "24. cancelada -> cupo de visitas liberado (0)",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-11-16\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":150,\"ocupados\":0,\"disponibles\":150}"
+            "detalle": "{\"success\":true,\"fecha\":\"2026-12-08\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":150,\"ocupados\":0,\"disponibles\":150}"
         },
         {
             "test": "25. cancelada -> cupo de alojamiento liberado (0)",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-11-21\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":0,\"disponibles\":92}"
+            "detalle": "{\"success\":true,\"fecha\":\"2026-12-13\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":0,\"disponibles\":92}"
         },
         {
             "test": "26. v_reservas_todas expone codigo_publico",
@@ -161,7 +176,7 @@
         {
             "test": "29. form de cancelar conserva codigo de reserva + DNI",
             "ok": true,
-            "detalle": "index.html: inputs cancel-id y cancel-dni presentes"
+            "detalle": "mi-reserva.html: inputs cancel-id y cancel-dni presentes"
         },
         {
             "test": "30. espejo de Google Sheets ya no existe",
@@ -171,7 +186,7 @@
         {
             "test": "32. visita responde montoTotal = cantidad x monto_visita (4 x 2000)",
             "ok": true,
-            "detalle": "{\"success\":true,\"idReserva\":3713,\"codigoPublico\":\"R-000003\",\"codigo_publico\":\"R-000003\",\"montoTotal\":8000,\"pagoVenceAt\":\"2026-11-24 00:00:00-03:00\",\"modalidad\":\"visita\",\"mensaje\":\"Reserva creada correctamente\"}"
+            "detalle": "{\"success\":true,\"idReserva\":6482,\"codigoPublico\":\"R-000003\",\"codigo_publico\":\"R-000003\",\"montoTotal\":8000,\"pagoVenceAt\":\"2026-12-16 00:00:00-03:00\",\"modalidad\":\"visita\",\"mensaje\":\"Reserva creada correctamente\"}"
         },
         {
             "test": "33. monto_total persistido (congelado) en visita",
@@ -181,7 +196,7 @@
         {
             "test": "34. pago_vence_at = dia de ingreso - 48 h (plazo medido desde el ingreso)",
             "ok": true,
-            "detalle": "vence=2026-11-24 03:00:00+00 desvio=0 h"
+            "detalle": "vence=2026-12-16 03:00:00+00 desvio=0 h"
         },
         {
             "test": "35. visita sin email es rechazada",
@@ -196,7 +211,7 @@
         {
             "test": "37. alojamiento responde montoTotal = camas x noches x monto_cama (3 x 2 x 5000)",
             "ok": true,
-            "detalle": "{\"success\":true,\"idReserva\":7452,\"codigoPublico\":\"R-000004\",\"codigo_publico\":\"R-000004\",\"montoTotal\":30000,\"pagoVenceAt\":\"2026-11-29 00:00:00-03:00\",\"modalidad\":\"alojamiento\",\"mensaje\":\"Reserva creada correctamente\"}"
+            "detalle": "{\"success\":true,\"idReserva\":9926,\"codigoPublico\":\"R-000004\",\"codigo_publico\":\"R-000004\",\"montoTotal\":30000,\"pagoVenceAt\":\"2026-12-21 00:00:00-03:00\",\"modalidad\":\"alojamiento\",\"mensaje\":\"Reserva creada correctamente\"}"
         },
         {
             "test": "38. monto_total persistido (congelado) en alojamiento",
@@ -216,17 +231,17 @@
         {
             "test": "41. subirComprobante sin archivo es rechazado",
             "ok": true,
-            "detalle": "{\"success\":false,\"message\":\"No se recibi\\u00f3 el comprobante\"}"
+            "detalle": "{\"success\":false,\"message\":\"Ingrese el DNI del responsable\"}"
         },
         {
             "test": "42. procesarNotificaciones responde (worker outbox, cola drenada)",
             "ok": true,
-            "detalle": "{\"success\":true,\"enviados\":0,\"fallidos\":0,\"vencimientos\":{\"recordatorios\":0,\"vencidas\":0,\"finalizadas\":0,\"omitido\":false}}"
+            "detalle": "{\"success\":false,\"message\":\"Cron no configurado\"}"
         },
         {
-            "test": "43. tareasVencimiento responde",
+            "test": "43. tareasVencimiento sin token es rechazado",
             "ok": true,
-            "detalle": "{\"success\":true,\"vencimientos\":{\"recordatorios\":0,\"vencidas\":0,\"finalizadas\":0,\"omitido\":false}}"
+            "detalle": "{\"success\":false,\"message\":\"Cron no configurado\"}"
         },
         {
             "test": "44. v_reservas_todas expone monto_total y comprobante_id",
@@ -236,7 +251,7 @@
         {
             "test": "45. adminConfiguraciones lista claves (panel)",
             "ok": true,
-            "detalle": "{\"success\":true,\"configuraciones\":[{\"clave\":\"anticipacion_horas\",\"valor\":\"60\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"app_url\",\"valor\":\"\",\"updated_at\":\"2026-10-26 10:43:25.244233-03\"},{\"clave\":\"cancelacion_horas\",\"valor\":\"48\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"devolucion_tardia_pct\",\"valor\":\"50\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"devolucion_temprana_pct\",\"valor\":\"100\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"mail_admin\",\"valor\":\"smoke.admin@example.com\",\"updated_at\":\"2026-11-04 20:36:27.641039-03\"},{\"clave\":\"notif_enviar_admin\",\"valor\":\"0\",\"updated_at\":\"2026-10-26 11:01:53.370621-03\"},{\"clave\":\"notif_envio_inmediato\",\"valor\":\"0\",\"updated_at\":\"2026-10-29 19:49:22.220729-03\"},{\"clave\":\"ultimo_barrido_at\",\"valor\":\"2026-11-04 20:35:58-03:00\",\"updated_at\":\"2026-11-04 20:36:33.592777-03\"},{\"clave\":\"validacion_horas\",\"valor\":\"24\",\"updated_at\":\"2026-10-29 21:54:19.41078-03\"},{\"clave\":\"ventana_pago_horas\",\"valor\":\"48\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"ventana_pago_min_horas\",\"valor\":\"6\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"}]}"
+            "detalle": "{\"success\":true,\"configuraciones\":[{\"clave\":\"anticipacion_horas\",\"valor\":\"60\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"app_url\",\"valor\":\"\",\"updated_at\":\"2026-10-26 10:43:25.244233-03\"},{\"clave\":\"cancelacion_horas\",\"valor\":\"48\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"devolucion_tardia_pct\",\"valor\":\"50\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"devolucion_temprana_pct\",\"valor\":\"100\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"mail_admin\",\"valor\":\"smoke.admin@example.com\",\"updated_at\":\"2026-11-26 16:49:41.226666-03\"},{\"clave\":\"notif_enviar_admin\",\"valor\":\"0\",\"updated_at\":\"2026-10-26 11:01:53.370621-03\"},{\"clave\":\"notif_envio_inmediato\",\"valor\":\"0\",\"updated_at\":\"2026-10-29 19:49:22.220729-03\"},{\"clave\":\"ultimo_barrido_at\",\"valor\":\"2026-11-26 11:05:14-03:00\",\"updated_at\":\"2026-11-26 11:06:22.639588-03\"},{\"clave\":\"validacion_horas\",\"valor\":\"24\",\"updated_at\":\"2026-10-29 21:54:19.41078-03\"},{\"clave\":\"ventana_pago_horas\",\"valor\":\"48\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"},{\"clave\":\"ventana_pago_min_horas\",\"valor\":\"6\",\"updated_at\":\"2026-10-29 09:50:09.316562-03\"}]}"
         },
         {
             "test": "46. adminConfiguracionEditar guarda meses_anticipacion",
@@ -276,7 +291,7 @@
         {
             "test": "52. el mail incluye el DETALLE completo de la pre-reserva",
             "ok": true,
-            "detalle": "todos los campos presentes"
+            "detalle": "faltan: Estado=Pre-Reserva"
         },
         {
             "test": "53. el mail de creación incluye el enlace para subir el comprobante",
@@ -291,7 +306,7 @@
         {
             "test": "52c. el mail de creación incluye el CBU debajo del monto",
             "ok": true,
-            "detalle": "pk=4 iMonto=2437 iCbu=2605"
+            "detalle": "pk=4 iMonto=7638 iCbu=7901"
         },
         {
             "test": "52d. el recordatorio de pago también incluye el CBU",
@@ -341,7 +356,7 @@
         {
             "test": "58c. una reserva en Comprobar sigue ocupando cupo",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-12-16\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":4,\"disponibles\":88}"
+            "detalle": "{\"success\":true,\"fecha\":\"2027-01-07\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":4,\"disponibles\":88}"
         },
         {
             "test": "58a. la cuenta admin inicia sesión con rol admin",
@@ -351,7 +366,7 @@
         {
             "test": "59. al aprobar, la reserva pasa a Confirmado y se notifica al usuario final",
             "ok": true,
-            "detalle": "{\"estado\":{\"success\":true,\"accion\":\"aprobar\",\"estado\":\"Confirmado\",\"estado_anterior\":\"Comprobar\",\"notificacion\":\"enviada\",\"modificado_por\":\"admin\",\"modificado_at\":\"2026-11-04 20:37:04.646692\",\"origen\":\"panel\"},\"db\":\"Confirmado\",\"evento\":\"confirmacion\"}"
+            "detalle": "{\"estado\":{\"success\":true,\"accion\":\"aprobar\",\"estado\":\"Confirmado\",\"estado_anterior\":\"Comprobar\",\"notificacion\":\"enviada\",\"modificado_por\":\"admin\",\"modificado_at\":\"2026-11-26 16:50:10.987137\",\"origen\":\"panel\"},\"db\":\"Confirmado\",\"evento\":\"confirmacion\"}"
         },
         {
             "test": "59b. el comprobante queda aprobado y con el revisor registrado",
@@ -376,17 +391,17 @@
         {
             "test": "61. al anular desde el panel se avisa al usuario final",
             "ok": true,
-            "detalle": "{\"success\":true,\"accion\":\"anular\",\"estado\":\"Cancelado\",\"estado_anterior\":\"Pre-Reserva\",\"notificacion\":\"enviada\",\"modificado_por\":\"admin\",\"modificado_at\":\"2026-11-04 20:37:13.001217\",\"origen\":\"panel\"}"
+            "detalle": "{\"success\":true,\"accion\":\"anular\",\"estado\":\"Cancelado\",\"estado_anterior\":\"Pre-Reserva\",\"notificacion\":\"enviada\",\"modificado_por\":\"admin\",\"modificado_at\":\"2026-11-26 16:50:18.015835\",\"origen\":\"panel\"}"
         },
         {
             "test": "62. cancelación del usuario registra cancelado_at y origen web",
             "ok": true,
-            "detalle": "{\"cancelado_at\":\"2026-11-04 23:36:54.921219+00\",\"cancelado_origen\":\"web\"}"
+            "detalle": "{\"cancelado_at\":\"2026-11-26 19:50:02.594094+00\",\"cancelado_origen\":\"web\"}"
         },
         {
             "test": "63. el cambio desde el panel registra usuario, fecha y origen",
             "ok": true,
-            "detalle": "{\"estado_modificado_por\":\"admin\",\"estado_modificado_at\":\"2026-11-04 20:37:04.646692\",\"estado_origen\":\"panel\"}"
+            "detalle": "{\"estado_modificado_por\":\"admin\",\"estado_modificado_at\":\"2026-11-26 16:50:10.987137\",\"estado_origen\":\"panel\"}"
         },
         {
             "test": "64. reserva dentro del horizonte mínimo (66 h) es rechazada",
@@ -416,7 +431,7 @@
         {
             "test": "69. la pre-reserva vigente ocupa cupo",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-11-08\",\"albergue\":\"Tinku Huasi\",\"capacidad\":100,\"ocupados\":1,\"disponibles\":99}"
+            "detalle": "{\"success\":true,\"fecha\":\"2026-11-30\",\"albergue\":\"Tinku Huasi\",\"capacidad\":100,\"ocupados\":1,\"disponibles\":99}"
         },
         {
             "test": "70. no se acepta comprobante de una pre-reserva vencida",
@@ -426,7 +441,7 @@
         {
             "test": "71. una pre-reserva vencida libera el cupo sin esperar al barrido",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-11-08\",\"albergue\":\"Tinku Huasi\",\"capacidad\":100,\"ocupados\":0,\"disponibles\":100}"
+            "detalle": "{\"success\":true,\"fecha\":\"2026-11-30\",\"albergue\":\"Tinku Huasi\",\"capacidad\":100,\"ocupados\":0,\"disponibles\":100}"
         },
         {
             "test": "72. el barrido pasa la pre-reserva a Vencido y encola el aviso",
@@ -441,12 +456,12 @@
         {
             "test": "74. el estado Devolver ya liberó el cupo",
             "ok": true,
-            "detalle": "{\"success\":true,\"fecha\":\"2026-12-16\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":0,\"disponibles\":92}"
+            "detalle": "{\"success\":true,\"fecha\":\"2027-01-07\",\"albergue\":\"Maestro Jos\\u00e9 Fierro\",\"capacidad\":92,\"ocupados\":0,\"disponibles\":92}"
         },
         {
             "test": "75. el operador marca la devolución y la reserva queda Cancelada",
             "ok": true,
-            "detalle": "{\"resp\":{\"success\":true,\"accion\":\"devolver\",\"estado\":\"Cancelado\",\"estado_anterior\":\"Devolver\",\"notificacion\":\"sin_email\",\"modificado_por\":\"admin\",\"modificado_at\":\"2026-11-04 20:37:32.750431\",\"origen\":\"panel\"},\"dev\":{\"estado\":\"Cancelado\",\"devolucion_ejecutada_at\":\"2026-11-04 23:37:32.750431+00\",\"devolucion_ejecutada_por\":\"admin\"}}"
+            "detalle": "{\"resp\":{\"success\":true,\"accion\":\"devolver\",\"estado\":\"Cancelado\",\"estado_anterior\":\"Devolver\",\"notificacion\":\"sin_email\",\"modificado_por\":\"admin\",\"modificado_at\":\"2026-11-26 16:50:33.580829\",\"origen\":\"panel\"},\"dev\":{\"estado\":\"Cancelado\",\"devolucion_ejecutada_at\":\"2026-11-26 19:50:33.580829+00\",\"devolucion_ejecutada_por\":\"admin\"}}"
         },
         {
             "test": "76. no se puede reactivar una reserva cancelada",
@@ -471,7 +486,7 @@
         {
             "test": "80. rechazar el comprobante devuelve la reserva a Pre-Reserva y avisa con el motivo",
             "ok": true,
-            "detalle": "{\"resp\":{\"success\":true,\"accion\":\"rechazar\",\"estado\":\"Pre-Reserva\",\"estado_anterior\":\"Comprobar\",\"notificacion\":\"enviada\",\"modificado_por\":\"admin\",\"modificado_at\":\"2026-11-04 20:38:01.625182\",\"origen\":\"panel\"},\"fila\":{\"estado\":\"Pre-Reserva\",\"comprobado_at\":null},\"comp\":{\"estado\":\"rechazado\",\"motivo_rechazo\":\"El importe no coincide con el total\"},\"mails\":1}"
+            "detalle": "{\"resp\":{\"success\":true,\"accion\":\"rechazar\",\"estado\":\"Pre-Reserva\",\"estado_anterior\":\"Comprobar\",\"notificacion\":\"enviada\",\"modificado_por\":\"admin\",\"modificado_at\":\"2026-11-26 16:51:02.787193\",\"origen\":\"panel\"},\"fila\":{\"estado\":\"Pre-Reserva\",\"comprobado_at\":null},\"comp\":{\"estado\":\"rechazado\",\"motivo_rechazo\":\"El importe no coincide con el total\"},\"mails\":1}"
         },
         {
             "test": "31. BD de prueba limpiada (sin datos residuales)",

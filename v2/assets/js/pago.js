@@ -25,6 +25,7 @@
 
   const $ = (id) => document.getElementById(id);
   const codigoInput = $('pago-codigo');
+  const dniInput = $('pago-dni');
   const archivoInput = $('pago-archivo');
   const boton = $('pagoBtn');
   const mensaje = $('pagoMsg');
@@ -164,6 +165,7 @@
     const datos = new FormData();
     datos.append('action', 'subirComprobante');
     datos.append('codigo', codigo);
+    datos.append('dni', dniInput ? dniInput.value.trim() : '');
     datos.append('comprobante', archivo, archivo.name);
 
     const pedido = new XMLHttpRequest();

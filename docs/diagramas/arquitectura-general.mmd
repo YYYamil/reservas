@@ -1,0 +1,10 @@
+flowchart LR
+    U[Usuario navegador] --> WEB[Nginx / servidor web]
+    WEB --> UI[HTML CSS JS v2 en raíz]
+    UI --> API[api/index.php]
+    API --> DB[(PostgreSQL reserva_albergue)]
+    API --> FS[(comprobantes e imágenes)]
+    API --> SMTP[SMTP Resend]
+    ADMIN[Panel admin] --> API
+    CRON[Cron interno] --> API
+    DEV[Desarrollo local] -. túnel SSH .-> DBDEV[(reserva_albergue_dev)]
