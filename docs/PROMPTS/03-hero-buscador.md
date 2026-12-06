@@ -24,7 +24,7 @@ Contenido:
   para tu delegación". Una línea de apoyo que explique qué se puede reservar
   (visita de un día o estadía con camas).
 - No usar "Bienvenido al sistema de reservas" ni el nombre completo del
-  Ministerio en el titular.
+  Universidad Nacional de Tucumán en el titular.
 - Buscador con cuatro campos: albergue (opción "Todos" + los 3), entrada, salida,
   personas. Más un selector de modalidad (Visita / Alojamiento).
 - Botón primario: `Ver disponibilidad`.

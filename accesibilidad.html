@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accesibilidad — Albergues recreativos</title>
+    <meta name="description" content="Declaración de accesibilidad del sistema de reservas de albergues recreativos de la Universidad Nacional de Tucumán." />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/unt-sello.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/img/brand/unt-sello.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/img/brand/unt-sello.png" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/components.css?v=20261205a" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Ir al contenido</a>
+
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-ticket" viewBox="0 0 24 24">
+        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+        <path d="M13 5v2M13 11v2M13 17v2" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect width="20" height="16" x="2" y="4" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+    </svg>
+
+    <header class="nav">
+      <div class="container nav__bar">
+        <a class="brand" href="index.html">
+          <img class="brand__mark" src="assets/img/brand/unt-sello.png" alt="" width="96" height="118" decoding="async" />
+          <span class="brand__name">Albergues recreativos</span>
+        </a>
+        <nav class="nav__links" aria-label="Principal">
+          <a class="nav__link" href="index.html#albergues">Albergues</a>
+          <a class="nav__link" href="index.html#como-funciona">Cómo funciona</a>
+          <a class="nav__link" href="index.html#ayuda">Ayuda</a>
+        </nav>
+        <div class="nav__actions">
+          <a class="btn btn--ghost btn--sm nav__account" href="mi-reserva.html">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-ticket"></use></svg>
+            <span class="btn__label">Mi reserva</span>
+          </a>
+          <a class="btn btn--primary btn--sm" href="index.html#buscador" data-accion="reservar">
+            <span class="btn__label">Reservar</span>
+          </a>
+          <details class="nav__disclosure">
+            <summary class="nav__toggle">
+              <span class="visually-hidden">Menú</span>
+              <svg class="icon nav__toggle-icon nav__toggle-icon--menu" aria-hidden="true"><use href="#i-menu"></use></svg>
+              <svg class="icon nav__toggle-icon nav__toggle-icon--close" aria-hidden="true"><use href="#i-close"></use></svg>
+            </summary>
+            <div class="nav__mobile">
+              <nav class="nav__mobile-links" aria-label="Principal (móvil)">
+                <a class="nav__mobile-link" href="index.html#albergues">Albergues</a>
+                <a class="nav__mobile-link" href="index.html#como-funciona">Cómo funciona</a>
+                <a class="nav__mobile-link" href="index.html#ayuda">Ayuda</a>
+              </nav>
+              <div class="nav__mobile-actions">
+                <a class="btn btn--secondary nav__mobile-account" href="mi-reserva.html">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-ticket"></use></svg>
+                  <span class="btn__label">Mi reserva</span>
+                </a>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido" class="legal">
+      <div class="container legal__inner">
+        <p class="legal__eyebrow">Información legal</p>
+        <h1 class="legal__title">Accesibilidad</h1>
+        <p class="legal__lead">La Universidad Nacional de Tucumán busca que este sitio pueda ser usado por la mayor cantidad posible de personas, incluidas quienes usan teclado, lectores de pantalla o dispositivos móviles.</p>
+        <p class="legal__meta">Última actualización: 5 de diciembre de 2026.</p>
+
+        <section class="legal__section" aria-labelledby="compromiso">
+          <h2 id="compromiso">1. Compromiso</h2>
+          <p>Trabajamos para que el sistema de reservas sea claro, legible y operable. Como referencia, tomamos las Pautas de Accesibilidad para el Contenido Web (WCAG) 2.1 en nivel AA.</p>
+        </section>
+
+        <section class="legal__section" aria-labelledby="medidas">
+          <h2 id="medidas">2. Medidas implementadas</h2>
+          <ul>
+            <li>Estructura semántica con encabezados, regiones y etiquetas de formulario.</li>
+            <li>Navegación por teclado y enlace para saltar al contenido principal.</li>
+            <li>Indicador visible de foco en controles interactivos.</li>
+            <li>Contraste de texto y controles revisado para alcanzar el nivel AA.</li>
+            <li>Textos alternativos en imágenes informativas y tratamiento decorativo en imágenes ornamentales.</li>
+            <li>Diseño adaptable para pantallas móviles y de escritorio.</li>
+            <li>Mensajes de estado y errores visibles en el flujo de reserva.</li>
+          </ul>
+        </section>
+
+        <section class="legal__section" aria-labelledby="evaluacion">
+          <h2 id="evaluacion">3. Evaluación</h2>
+          <p>La interfaz se revisa con pruebas manuales de teclado y con herramientas automáticas de accesibilidad. La evaluación automática no reemplaza una auditoría completa, pero ayuda a detectar problemas frecuentes.</p>
+        </section>
+
+        <section class="legal__section" aria-labelledby="limitaciones">
+          <h2 id="limitaciones">4. Limitaciones conocidas</h2>
+          <p>Algunos contenidos o servicios de terceros enlazados desde el sitio (por ejemplo, mapas o documentos externos) pueden no cumplir completamente los mismos criterios de accesibilidad. Si encontrás una barrera, avisános para poder corregirla.</p>
+        </section>
+
+        <section class="legal__section" aria-labelledby="contacto">
+          <h2 id="contacto">5. Contacto</h2>
+          <p>Si tenés dificultad para acceder a algún contenido o para completar una reserva, escribí a <a href="mailto:yamiltolaba@gmail.com">yamiltolaba@gmail.com</a>. Indicá la página, lo que estabas intentando hacer y, si es posible, el navegador y dispositivo que usabas.</p>
+        </section>
+
+        <div class="legal__back">
+          <a class="link link--with-icon" href="index.html">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            Volver al inicio
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer" aria-label="Pie de página">
+      <div class="container footer__top">
+        <div class="footer__brand">
+          <div class="brand brand--inverse">
+            <img class="brand__mark" src="assets/img/brand/unt-sello.png" alt="" width="96" height="118" decoding="async" />
+            <span class="brand__name">Albergues recreativos</span>
+          </div>
+          <p class="footer__tagline">Estadías y visitas para grupos educativos.</p>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__col-title">Reservas</h3>
+          <ul class="footer__list">
+            <li><a href="index.html#albergues">Albergues</a></li>
+            <li><a href="index.html#como-funciona">Cómo funciona</a></li>
+            <li><a href="index.html#buscador">Reservar</a></li>
+            <li><a href="mi-reserva.html">Mi reserva</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__col-title">Condiciones</h3>
+          <ul class="footer__list">
+            <li><a href="index.html#ayuda">Cancelación y devoluciones</a></li>
+            <li><a href="index.html#ayuda">Horarios de ingreso y salida</a></li>
+            <li><a href="index.html#ayuda">Duración máxima de la estadía</a></li>
+            <li><a href="#" data-placeholder="reglamento">Reglamento</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__col-title">Contacto</h3>
+          <ul class="footer__contact">
+            <li class="footer__contact-row">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"></use></svg>
+              <a class="footer__pending" href="#" data-placeholder="telefono">Teléfono a confirmar</a>
+            </li>
+            <li class="footer__contact-row">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-mail"></use></svg>
+              <a class="footer__pending" href="#" data-placeholder="correo">Correo a confirmar</a>
+            </li>
+          </ul>
+          <dl class="footer__hours">
+            <div class="footer__hours-row">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"></use></svg>
+              <dt>Ingreso</dt>
+              <dd class="footer__hours-value">09:00</dd>
+            </div>
+            <div class="footer__hours-row">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"></use></svg>
+              <dt>Salida</dt>
+              <dd class="footer__hours-value">18:00</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <div class="container footer__legal-inner">
+          <p>
+            <span class="footer__legal-org">Universidad Nacional de Tucumán</span>
+            Reservas de los albergues recreativos.
+          </p>
+          <ul class="footer__legal-list">
+            <li><a href="terminos.html">Términos y condiciones</a></li>
+            <li><a href="privacidad.html">Política de privacidad</a></li>
+            <li><a href="accesibilidad.html" aria-current="page">Accesibilidad</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

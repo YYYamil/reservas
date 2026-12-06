@@ -12,7 +12,7 @@ sitio todavía.
 
 ## PROMPT (copiar desde acá)
 
-Contexto: sitio de reservas de albergues del Ministerio de Educación de Tucumán.
+Contexto: sitio de reservas de albergues recreativos de la Universidad Nacional de Tucumán.
 Los albergues se listan desde la API (hoy 5 habilitados, sin número fijo), con dos
 modalidades (visita de un día y alojamiento con camas) y pago por transferencia con
 comprobante. Lo usan docentes y directivos que organizan viajes escolares:

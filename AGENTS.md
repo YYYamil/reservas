@@ -5,7 +5,7 @@ leelo completo antes de ejecutar cualquier comando.
 
 ## Qué es este proyecto
 
-Sistema de reservas de los albergues del Ministerio de Educación de Tucumán.
+Sistema de reservas de los albergues recreativos de la Universidad Nacional de Tucumán.
 Sitio estático (HTML/CSS/JS) + API en PHP + PostgreSQL.
 
 - Páginas actuales: `index.html`, `pago.html`, `reglamento.html`, `admin/`.

@@ -3572,3 +3572,128 @@ ul.gallery__tira.is-gliding {
 }
 
 
+
+/* ==========================================================================
+   Legal pages
+   ========================================================================== */
+.legal {
+  padding-block: var(--sp-10) var(--sp-16);
+}
+
+.legal__inner {
+  max-width: 48rem;
+}
+
+.legal__eyebrow {
+  color: var(--c-accent);
+  font-size: var(--fs-200);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: var(--sp-3);
+}
+
+.legal__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+  margin-bottom: var(--sp-4);
+  color: var(--c-text);
+}
+
+.legal__lead {
+  font-size: var(--fs-400);
+  color: var(--c-text-muted);
+  margin-bottom: var(--sp-8);
+  max-width: 42rem;
+  line-height: 1.7;
+}
+
+.legal__meta {
+  font-size: var(--fs-200);
+  color: var(--c-text-muted);
+  margin-bottom: var(--sp-10);
+  padding-bottom: var(--sp-6);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.legal__section {
+  margin-bottom: var(--sp-8);
+}
+
+.legal__section h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-500);
+  line-height: 1.2;
+  margin-bottom: var(--sp-3);
+  color: var(--c-text);
+}
+
+.legal__section h3 {
+  font-size: var(--fs-300);
+  font-weight: 600;
+  margin-top: var(--sp-4);
+  margin-bottom: var(--sp-2);
+  color: var(--c-text);
+}
+
+.legal__section p,
+.legal__section li {
+  color: var(--c-text-muted);
+  line-height: 1.75;
+}
+
+.legal__section p + p {
+  margin-top: var(--sp-3);
+}
+
+.legal__section ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-top: var(--sp-2);
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.legal__section a {
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal__section a:hover {
+  color: var(--c-text);
+}
+
+.legal__contact {
+  background: var(--c-surface-muted, #F5F0E8);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md, 8px);
+  padding: var(--sp-5);
+  margin-top: var(--sp-4);
+}
+
+.legal__contact p {
+  margin: 0;
+  color: var(--c-text-muted);
+  line-height: 1.75;
+}
+
+.legal__contact p + p {
+  margin-top: var(--sp-2);
+}
+
+.legal__note {
+  font-size: var(--fs-200);
+  color: var(--c-text-muted);
+  border-left: 3px solid var(--c-accent);
+  padding-left: var(--sp-4);
+  margin-top: var(--sp-4);
+  line-height: 1.7;
+}
+
+.legal__back {
+  margin-top: var(--sp-10);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--c-border);
+}

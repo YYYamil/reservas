@@ -38,7 +38,7 @@ Estados:
 - Inicial: formulario vacío.
 - Validando: botón en carga, campos bloqueados.
 - Cancelación exitosa: confirmación con el monto de devolución que corresponde y
-  qué pasa después (el cupo se libera; la devolución la procesa el Ministerio).
+  qué pasa después (el cupo se libera; la devolución la procesa la Universidad Nacional de Tucumán).
 - Pre-reserva sin pago: se cancela sin devolución y el mensaje lo dice.
 - No cancelable (día de ingreso o después): explica el motivo y ofrece el teléfono
   de contacto. No es un error del sistema.

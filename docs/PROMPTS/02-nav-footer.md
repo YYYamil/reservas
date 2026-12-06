@@ -31,7 +31,7 @@ Footer:
 
 - Logo, una línea de contacto (teléfono y correo de ejemplo del mock), links a
   `Uso y reglamento`, `Preguntas frecuentes`, `Mi reserva`.
-- Línea legal: copyright con el año y el nombre del Ministerio.
+- Línea legal: copyright con el año y el nombre de la Universidad Nacional de Tucumán.
 - Sin columnas decorativas vacías, sin redes sociales si no existen.
 
 Entregables:

@@ -21,7 +21,7 @@ manda cuando hay conflicto.
 
 ## 1. Contexto del producto
 
-Sitio de reservas de los albergues del Ministerio de Educación de Tucumán. Lo usan
+Sitio de reservas de los albergues recreativos de la Universidad Nacional de Tucumán. Lo usan
 escuelas y delegaciones que viajan a la provincia: reservan estadía (con camas) o
 una visita de un día.
 
@@ -52,7 +52,7 @@ cambiarlas, se frena y se consulta.
 | `api/index.php` y sus acciones | Es el backend de reservas, cupos, pagos y notificaciones |
 | `admin/` (HTML, CSS, JS) | Panel interno, público distinto |
 | Reglas de negocio | Cancelación (+48 h 100 %, <48 h 50 %, día de ingreso 0), cupos, máximo de días por tipo de delegación, horizontes de anticipación |
-| Textos del reglamento y condiciones | Contenido legal, lo redacta el Ministerio |
+| Textos del reglamento y condiciones | Contenido legal, lo define la Universidad Nacional de Tucumán |
 | Claves de albergue | Las que devuelve la API son la identidad en BD, URLs y API; `maestro`, `aquilina` y `tinku` no se renombran |
 | Flujo de estados de la reserva | Pre-reserva → comprobante → confirmada → cancelada |
 | Nombres de campos del formulario | El backend los espera con esos nombres |
