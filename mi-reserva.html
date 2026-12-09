@@ -40,6 +40,11 @@
         />
         <path d="M13 5v2M13 11v2M13 17v2" />
       </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
       <symbol id="i-menu" viewBox="0 0 24 24">
         <path d="M4 7h16M4 12h16M4 17h16" />
       </symbol>
@@ -303,12 +308,20 @@
                 <div><dt>Cantidad</dt><dd id="reserva-cantidad">—</dd></div>
                 <div><dt>Importe total</dt><dd id="reserva-monto">—</dd></div>
                 <div><dt>Estado</dt><dd id="reserva-estado">—</dd></div>
+                <div id="reserva-planilla-detalle" hidden>
+                  <dt>Planilla de datos</dt>
+                  <dd id="reserva-planilla-estado">—</dd>
+                </div>
               </dl>
 
               <div class="estado__actions">
                 <a class="btn btn--primary btn--lg" href="pago.html" id="consulta-pago-link" data-accion="pagar">
                   <svg class="icon icon--sm" aria-hidden="true"><use href="#i-upload"></use></svg>
                   <span class="btn__label">Subir comprobante</span>
+                </a>
+                <a class="btn btn--secondary" href="#" id="reserva-planilla" data-accion="planilla" hidden>
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
+                  <span class="btn__label">Completar Datos</span>
                 </a>
                 <a class="btn btn--secondary" href="#confirmar-cancelacion" id="consulta-cancelar-link" data-accion="cancelar">
                   Revisar cancelación
@@ -567,6 +580,6 @@
 
     <script src="assets/js/app.js"></script>
     <script src="assets/js/validacion.js"></script>
-    <script src="assets/js/mi-reserva.js?v=20261205a"></script>
+    <script src="assets/js/mi-reserva.js?v=20261209a"></script>
   </body>
 </html>

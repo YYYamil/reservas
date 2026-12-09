@@ -7,8 +7,11 @@
    styleguide ("Datos del responsable").
 
      data-regla="nombre"       solo letras, espacios, apóstrofo y guion
+     data-regla="nombre_persona"   nombre de una persona de la planilla
+     data-regla="apellido_persona" apellido de una persona de la planilla
      data-regla="institucion"  letras y números (el N° 4 de una escuela vale)
      data-regla="dni"          7 u 8 dígitos, sin puntos ni espacios
+     data-regla="dni8"         exactamente 8 dígitos (planilla de personas)
      data-regla="celular"      dígitos; con el código de área suma 9 o 10
      data-regla="email"        correo con arroba y dominio
      data-regla="codigo"       código de reserva en mayúsculas (R-248715)
@@ -104,6 +107,28 @@
       }
     },
 
+    nombre_persona: {
+      max: 60,
+      limpiar: limpiarLetras,
+      validar(valor) {
+        const texto = String(valor || '').trim();
+        if (!texto) return 'Escribí el nombre de la persona.';
+        if (texto.length < 2) return 'El nombre es demasiado corto.';
+        return '';
+      }
+    },
+
+    apellido_persona: {
+      max: 60,
+      limpiar: limpiarLetras,
+      validar(valor) {
+        const texto = String(valor || '').trim();
+        if (!texto) return 'Escribí el apellido de la persona.';
+        if (texto.length < 2) return 'El apellido es demasiado corto.';
+        return '';
+      }
+    },
+
     dni: {
       max: 8,
       limpiar: soloDigitos,
@@ -111,6 +136,17 @@
         const dni = soloDigitos(valor, 8);
         if (!dni) return 'Escribí el DNI del responsable, sin puntos.';
         if (!/^\d{7,8}$/.test(dni)) return 'El DNI tiene que tener 7 u 8 números.';
+        return '';
+      }
+    },
+
+    dni8: {
+      max: 8,
+      limpiar: soloDigitos,
+      validar(valor) {
+        const dni = soloDigitos(valor, 8);
+        if (!dni) return 'Escribí el DNI, sin puntos.';
+        if (!/^\d{8}$/.test(dni)) return 'El DNI tiene que tener 8 números.';
         return '';
       }
     },

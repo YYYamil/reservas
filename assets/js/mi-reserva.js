@@ -24,6 +24,8 @@
   const comprobante = document.getElementById('comprobante-link');
   const pagoConsulta = document.getElementById('consulta-pago-link');
   const compartir = document.getElementById('reserva-compartir');
+  const planilla = document.getElementById('reserva-planilla');
+  const planillaDetalle = document.getElementById('reserva-planilla-detalle');
   const confirmarCodigo = document.getElementById('confirmar-codigo');
   const confirmarDni = document.getElementById('confirmar-dni');
 
@@ -89,6 +91,54 @@
     return `${reserva.cantidad || 0} ${unidad}`;
   }
 
+  /* La planilla solo existe para alojamiento. El botón dice "Completar Datos"
+     mientras la reserva ocupa cupo, "Ver planilla" cuando ya está completa y
+     queda deshabilitado si la reserva se cerró sin planilla. El DNI viaja en el
+     fragmento, igual que en el enlace para compartir. */
+  function urlPlanilla() {
+    const url = new URL('datos-contingente.html', window.location.href);
+    url.search = '';
+    url.hash = '';
+    if (codigo) url.searchParams.set('codigo', codigo);
+    if (dniValido(dni)) url.hash = `dni=${dni}`;
+    return url.href;
+  }
+
+  function actualizarPlanilla(reserva) {
+    const esAlojamiento = reserva.modalidad === 'alojamiento';
+    if (planillaDetalle) planillaDetalle.hidden = !esAlojamiento;
+    if (planilla) planilla.hidden = !esAlojamiento;
+    if (!esAlojamiento || !planilla) return;
+
+    const total = Number(reserva.cantidad) || 0;
+    const cargadas = Number(reserva.personasCargadas) || 0;
+    const completa = Boolean(reserva.planillaCompleta);
+    const editable = Boolean(reserva.planillaEditable);
+
+    texto(
+      'reserva-planilla-estado',
+      completa ? `Completa (${cargadas} de ${total})` : `Pendiente (${cargadas} de ${total})`
+    );
+
+    const etiqueta = planilla.querySelector('.btn__label');
+    planilla.classList.remove('is-disabled');
+    planilla.removeAttribute('aria-disabled');
+    planilla.href = urlPlanilla();
+
+    if (completa) {
+      if (etiqueta) etiqueta.textContent = 'Ver planilla';
+      return;
+    }
+    if (editable) {
+      if (etiqueta) etiqueta.textContent = 'Completar Datos';
+      return;
+    }
+    if (etiqueta) etiqueta.textContent = 'Planilla no disponible';
+    planilla.classList.add('is-disabled');
+    planilla.setAttribute('aria-disabled', 'true');
+    planilla.href = '#reserva-encontrada';
+  }
+
   function mostrarReserva(reserva) {
     const modalidad = reserva.modalidad === 'alojamiento' ? 'Alojamiento' : 'Visita';
     const fechas = fechasDeReserva(reserva);
@@ -99,6 +149,7 @@
     texto('reserva-monto', V2.dinero(reserva.montoTotal));
     texto('reserva-estado', reserva.estado || '—');
     ultimaReserva = reserva;
+    actualizarPlanilla(reserva);
     if (compartir) compartir.hidden = false;
     if (pagoConsulta) {
       pagoConsulta.href = `pago.html?codigo=${encodeURIComponent(codigo)}`;
@@ -271,6 +322,9 @@
   if (compartir) compartir.addEventListener('click', compartirPorWhatsApp);
   if (pagoConsulta) pagoConsulta.addEventListener('click', (evento) => {
     if (pagoConsulta.getAttribute('aria-disabled') === 'true') evento.preventDefault();
+  });
+  if (planilla) planilla.addEventListener('click', (evento) => {
+    if (planilla.getAttribute('aria-disabled') === 'true') evento.preventDefault();
   });
 
   if (volver) {

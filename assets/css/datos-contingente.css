@@ -1,0 +1,341 @@
+/* ==========================================================================
+   datos-contingente.css — planilla de personas de una reserva de alojamiento
+   --------------------------------------------------------------------------
+   Solo layout de la página. Los componentes (panel, campos, avisos, badges)
+   vienen de components.css y no se redefinen acá.
+
+   La hoja de impresión (#planilla-impresion) vive oculta en pantalla y es lo
+   único que se imprime: el navegador la usa para "Guardar como PDF".
+   ========================================================================== */
+
+.planilla {
+  display: grid;
+  gap: var(--sp-6);
+  padding-block: var(--sp-6) var(--sp-12);
+}
+
+.planilla__head {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.planilla__title {
+  max-width: 24ch;
+}
+
+.planilla__lead {
+  max-width: 62ch;
+  color: var(--c-text-subtle);
+  font-size: var(--fs-200);
+  line-height: var(--lh-body);
+}
+
+#planilla-contenido {
+  display: grid;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+
+.planilla__reserva,
+.planilla__form-panel {
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.planilla__reserva-head,
+.planilla__form-head {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.planilla__reserva-head > .badge {
+  justify-self: start;
+}
+
+.planilla__subtitle {
+  font-size: var(--fs-500);
+}
+
+.planilla__note {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--c-text-subtle);
+  font-size: var(--fs-200);
+  line-height: var(--lh-body);
+}
+
+.planilla__note--pie {
+  color: var(--c-text-muted);
+  font-size: var(--fs-100);
+}
+
+/* Resumen de la reserva: mismo patrón visual que "Mi reserva", pero local a
+   esta página para no depender de mi-reserva.css. */
+.planilla__datos {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-4);
+  background: var(--c-surface-sunken);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--radius-sm);
+}
+
+.planilla__datos > div {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.planilla__datos dt {
+  color: var(--c-text-muted);
+  font-size: var(--fs-100);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+
+.planilla__datos dd {
+  margin: 0;
+  color: var(--c-text);
+  font-weight: var(--fw-bold);
+}
+
+/* ==========================================================================
+   Filas de personas
+   --------------------------------------------------------------------------
+   Una tarjeta por persona. En pantallas angostas los tres campos se apilan;
+   desde 640px nombre, apellido y DNI comparten una línea.
+   ========================================================================== */
+.planilla__filas {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.planilla-fila {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background-color: var(--c-surface-sunken);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--radius-sm);
+}
+
+.planilla-fila__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.planilla-fila__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding-inline: var(--sp-1);
+  background-color: var(--c-surface);
+  border: var(--bw) solid var(--c-border-strong);
+  border-radius: 50%;
+  color: var(--c-text-subtle);
+  font-size: var(--fs-200);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.planilla-fila__campos {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.planilla-fila .field {
+  max-width: none;
+}
+
+.planilla-fila__dni {
+  max-width: 12rem;
+}
+
+.planilla__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+
+.planilla__form {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+/* ==========================================================================
+   Hoja de impresión (oculta en pantalla)
+   ========================================================================== */
+#planilla-impresion {
+  display: none;
+  color: #000;
+  background: #fff;
+  font-family: var(--ff-ui);
+}
+
+.planilla-impresion__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #000;
+}
+
+.planilla-impresion__logo {
+  width: 56px;
+  height: auto;
+}
+
+.planilla-impresion__org {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.planilla-impresion__title {
+  margin: 2px 0 0;
+  font-family: var(--ff-display);
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.planilla-impresion__sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+
+.planilla-impresion__datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 24px;
+  margin: 16px 0;
+}
+
+.planilla-impresion__datos > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 6px;
+  font-size: 12px;
+}
+
+.planilla-impresion__datos dt {
+  color: #333;
+  font-weight: 700;
+}
+
+.planilla-impresion__datos dd {
+  margin: 0;
+}
+
+.planilla-impresion__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.planilla-impresion__tabla th,
+.planilla-impresion__tabla td {
+  padding: 6px 8px;
+  border: 1px solid #555;
+  text-align: left;
+  vertical-align: top;
+}
+
+.planilla-impresion__tabla th {
+  background: #eee;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.planilla-impresion__tabla th:first-child,
+.planilla-impresion__tabla td:first-child {
+  width: 36px;
+  text-align: center;
+}
+
+.planilla-impresion__total {
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.planilla-impresion__firma {
+  margin: 48px 0 0;
+  font-size: 12px;
+}
+
+.planilla-impresion__pie {
+  margin: 18px 0 0;
+  color: #333;
+  font-size: 10px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (min-width: 640px) {
+  .planilla-fila__campos {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 9rem;
+    align-items: start;
+  }
+
+  .planilla__datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .planilla {
+    padding-block: var(--sp-8) var(--sp-16);
+  }
+}
+
+/* ==========================================================================
+   Impresión: solo la hoja de la planilla
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .skip-link,
+  .nav,
+  .footer,
+  .planilla > *:not(#planilla-impresion) {
+    display: none !important;
+  }
+
+  main,
+  .planilla {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #planilla-impresion {
+    display: block !important;
+  }
+
+  .planilla-impresion__tabla th {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .planilla-impresion__tabla tr {
+    break-inside: avoid;
+  }
+}
