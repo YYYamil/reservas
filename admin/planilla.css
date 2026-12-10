@@ -1,0 +1,280 @@
+/* ==========================================================================
+   planilla.css — vista imprimible de la planilla de una reserva de alojamiento
+   --------------------------------------------------------------------------
+   Página independiente del panel para poder imprimirse como A4 sin arrastrar
+   el layout con scroll de admin.css. Misma paleta y tipografías del panel.
+   ========================================================================== */
+
+* { box-sizing: border-box; }
+
+:root {
+  --c-page: #FCF9F2;
+  --c-surface: #FFFFFF;
+  --c-surface-sunken: #F6F0E5;
+  --c-text: #2C2622;
+  --c-text-muted: #6B6355;
+  --c-border: #D6CBB8;
+  --c-accent: #A84C27;
+  --c-accent-hover: #8F4020;
+  --radius-md: 12px;
+  --sombra: 0 8px 24px rgba(44, 38, 34, 0.10);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  background-color: var(--c-page);
+  color: var(--c-text);
+}
+
+/* Cabecera de la página (no se imprime) */
+.top {
+  background: var(--c-text);
+  color: #FCF9F2;
+  padding: 10px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #3d3631;
+}
+
+.top-b {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.top img { height: 48px; width: auto; flex: none; }
+
+.top-eyebrow {
+  margin: 0 0 2px;
+  color: #D6CBB8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.top h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+}
+
+.top-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+button,
+.btn-sec {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+button {
+  background: var(--c-accent);
+  color: #fff;
+}
+
+button:hover:not(:disabled) { background: var(--c-accent-hover); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.top-acciones .btn-sec {
+  background: transparent;
+  border-color: #6B6355;
+  color: #FCF9F2;
+}
+
+.top-acciones .btn-sec:hover { background: rgba(255, 255, 255, 0.10); }
+
+main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+#vistaPlanilla[hidden] { display: none !important; }
+
+.aviso {
+  margin: 0;
+  padding: 18px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  color: var(--c-text-muted);
+}
+
+.aviso.error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+/* Hoja: en pantalla se ve como una A4 sobre el fondo del panel. */
+.hoja {
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--sombra);
+  padding: 32px;
+}
+
+.hoja__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #2C2622;
+}
+
+.hoja__logo { width: 56px; height: auto; flex: none; }
+
+.hoja__org {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hoja__title {
+  margin: 2px 0 0;
+  font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.hoja__sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hoja__datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 24px;
+  margin: 16px 0;
+}
+
+.hoja__datos > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 6px;
+  font-size: 12px;
+}
+
+.hoja__datos dt {
+  color: #333;
+  font-weight: 700;
+}
+
+.hoja__datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hoja__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.hoja__tabla th,
+.hoja__tabla td {
+  padding: 6px 8px;
+  border: 1px solid #555;
+  text-align: left;
+  vertical-align: top;
+}
+
+.hoja__tabla th {
+  background: #eee;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.hoja__tabla th:first-child,
+.hoja__tabla td:first-child {
+  width: 36px;
+  text-align: center;
+}
+
+.hoja__total {
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hoja__firma {
+  margin: 48px 0 0;
+  font-size: 12px;
+}
+
+.hoja__pie {
+  margin: 18px 0 0;
+  color: #333;
+  font-size: 10px;
+}
+
+/* ==========================================================================
+   Impresión: solo la hoja, en A4 vertical
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .top,
+  .aviso {
+    display: none !important;
+  }
+
+  main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hoja {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .hoja__tabla th {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .hoja__tabla tr {
+    break-inside: avoid;
+  }
+}

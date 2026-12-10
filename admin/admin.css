@@ -245,6 +245,20 @@ tr:hover td { background: #FCF9F2; }
 .badge.visita { background: #e6f4ea; color: #1b7a3d; }
 .badge.alojamiento { background: #e8eff9; color: #1c4e8a; }
 
+/* Planilla del contingente: estado y acceso a la vista imprimible */
+.col-planilla { white-space: nowrap; }
+.badge-planilla {
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.badge-planilla.completa { background: #dcfce7; color: #166534; }
+.badge-planilla.incompleta { background: #fef3c7; color: #92400e; }
+.ver-planilla {
+  margin-left: 6px; font-size: 12px; font-weight: 700;
+  color: var(--c-accent); text-decoration: underline;
+}
+.ver-planilla:hover { color: var(--c-accent-hover); }
+
 .col-wp { text-align: center; }
 
 .btn-wp {

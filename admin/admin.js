@@ -408,6 +408,30 @@
     return r.rango_fechas || '';
   }
 
+  // Estado de la planilla del contingente (solo alojamiento).
+  function textoPlanilla(r) {
+    if (r.modalidad !== 'alojamiento') { return ''; }
+    var total = parseInt(r.cantidad, 10) || 0;
+    var cargadas = parseInt(r.personas_cargadas, 10) || 0;
+    return (r.planilla_completa ? 'Completa' : 'Incompleta') + ' (' + cargadas + '/' + total + ')';
+  }
+
+  function celdaPlanilla(r) {
+    if (r.modalidad !== 'alojamiento') {
+      return '<td class="col-planilla">—</td>';
+    }
+    var total = parseInt(r.cantidad, 10) || 0;
+    var cargadas = parseInt(r.personas_cargadas, 10) || 0;
+    var completa = !!r.planilla_completa;
+    var html = '<span class="badge-planilla ' + (completa ? 'completa' : 'incompleta') + '">' +
+      (completa ? 'Completa' : 'Incompleta') + ' (' + cargadas + '/' + total + ')</span>';
+    if (completa) {
+      html += ' <a class="ver-planilla" href="planilla.html?pk=' + encodeURIComponent(r.pk) +
+        '" target="_blank" rel="noopener" title="Abrir la planilla para imprimir o guardar en PDF">Ver</a>';
+    }
+    return '<td class="col-planilla">' + html + '</td>';
+  }
+
   function parametrosFiltro() {
     var params = new Map();
     params.set('desde', ui.fDesde.value);
@@ -422,7 +446,7 @@
   function cargarReservas() {
     var params = parametrosFiltro();
 
-    ui.grilla.innerHTML = '<tr><td colspan="15" class="cargando">Cargando...</td></tr>';
+    ui.grilla.innerHTML = '<tr><td colspan="16" class="cargando">Cargando...</td></tr>';
     llamar('adminReservas', params).then(function (j) {
       var lista = esLector
         ? j.reservas.filter(function (r) { return r.estado === 'Confirmado'; })
@@ -460,6 +484,7 @@
           '<td>' + esc(r.contacto) + '</td>' +
           '<td>' + esc(r.email) + '</td>' +
           '<td>' + esc(r.cantidad) + '</td>' +
+          celdaPlanilla(r) +
           '<td>' + montoCelda(r) + '</td>' +
           '<td class="col-detalle">' + esc(detalle(r)) + '</td>' +
           (esLector
@@ -470,7 +495,7 @@
           '</tr>';
       }).join('');
     }).catch(function (e) {
-      ui.grilla.innerHTML = '<tr><td colspan="14" class="error">' + esc(e.message || 'Error') + '</td></tr>';
+      ui.grilla.innerHTML = '<tr><td colspan="16" class="error">' + esc(e.message || 'Error') + '</td></tr>';
     });
   }
 
@@ -511,7 +536,7 @@ ui.btnActualizar.addEventListener('click', function () {
     cargarReservas();
   });
 
-  var CABECERAS = ['Código', 'Modalidad', 'Trámite', 'Albergue', 'Institución', 'Responsable', 'DNI', 'Contacto', 'Email', 'Cant.', 'Monto', 'Detalle', 'Estado', 'Modif. por', 'Modif. el', 'Origen', 'Observaciones'];
+  var CABECERAS = ['Código', 'Modalidad', 'Trámite', 'Albergue', 'Institución', 'Responsable', 'DNI', 'Contacto', 'Email', 'Cant.', 'Planilla', 'Monto', 'Detalle', 'Estado', 'Modif. por', 'Modif. el', 'Origen', 'Observaciones'];
 
   function exportarExcel() {
     if (typeof XLSX === 'undefined') {
@@ -527,7 +552,7 @@ ui.btnActualizar.addEventListener('click', function () {
       j.reservas.forEach(function (r) {
         filas.push([
           (r.codigo_publico || r.id_reserva), r.modalidad, r.created_at, r.albergue, r.institucion,
-          r.responsable, r.dni, r.contacto, r.email, r.cantidad, (r.monto_total || ''), detalle(r), r.estado,
+          r.responsable, r.dni, r.contacto, r.email, r.cantidad, textoPlanilla(r), (r.monto_total || ''), detalle(r), r.estado,
           esLector ? '' : (r.estado_modificado_por || ''),
           r.estado_modificado_at || '', r.estado_origen || '', r.observaciones
         ]);
@@ -535,7 +560,7 @@ ui.btnActualizar.addEventListener('click', function () {
       var ws = XLSX.utils.aoa_to_sheet(filas);
       ws['!cols'] = [
         { wch: 11 }, { wch: 12 }, { wch: 20 }, { wch: 18 }, { wch: 32 },
-        { wch: 22 }, { wch: 13 }, { wch: 16 }, { wch: 26 }, { wch: 6 }, { wch: 12 }, { wch: 42 }, { wch: 13 },
+        { wch: 22 }, { wch: 13 }, { wch: 16 }, { wch: 26 }, { wch: 6 }, { wch: 16 }, { wch: 12 }, { wch: 42 }, { wch: 13 },
         { wch: 14 }, { wch: 18 }, { wch: 9 }, { wch: 32 }
       ];
       ws['!autofilter'] = {

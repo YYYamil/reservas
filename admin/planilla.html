@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Planilla de datos · Reservas Albergues</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/brand/unt-sello.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="planilla.css?v=20261209a">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-b">
+    <img src="../assets/img/brand/logoSoloColor.png" alt="Universidad Nacional de Tucumán">
+    <div>
+      <p class="top-eyebrow">Reservas de Albergues · Administración</p>
+      <h1>Planilla de datos del contingente</h1>
+    </div>
+  </div>
+  <div class="top-acciones">
+    <a class="btn-sec" href="index.html">Volver al panel</a>
+    <button type="button" id="btnImprimir" disabled>Imprimir / Guardar PDF</button>
+  </div>
+</header>
+
+<main>
+  <p id="estadoCarga" class="aviso">Cargando planilla...</p>
+
+  <section id="vistaPlanilla" hidden>
+    <article class="hoja">
+      <div class="hoja__head">
+        <img class="hoja__logo" src="../assets/img/brand/logoSoloColor.png" alt="Universidad Nacional de Tucumán">
+        <div>
+          <p class="hoja__org">Universidad Nacional de Tucumán · Albergues Recreativos</p>
+          <h2 class="hoja__title">Planilla de datos del contingente</h2>
+          <p class="hoja__sub" id="hojaAlbergue"></p>
+        </div>
+      </div>
+
+      <dl class="hoja__datos" id="resumen"></dl>
+
+      <table class="hoja__tabla">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Apellido</th>
+            <th scope="col">DNI</th>
+          </tr>
+        </thead>
+        <tbody id="personas"></tbody>
+      </table>
+
+      <p class="hoja__total" id="total"></p>
+      <p class="hoja__firma">Firma y aclaración del/de la responsable</p>
+      <p class="hoja__pie">Documento generado desde el panel de administración. La planilla fue completada por el/de la responsable de la reserva.</p>
+    </article>
+  </section>
+</main>
+
+<script src="planilla.js?v=20261209a"></script>
+</body>
+</html>
