@@ -242,7 +242,10 @@
     const calVisita = $('calendario-maestro');
     if (calVisita) calVisita.setAttribute('aria-label', `Calendario de visitas de ${nombre}`);
 
-    const pdf = V2.resolverRutaSitio(alb.pdf || '');
+    /* Sólo se enlaza el PDF si es un reglamento alojado en `docs/`. Los
+       albergues que todavía no tienen reglamento propio —o cuyo campo `pdf`
+       apunta a otro archivo— conservan el enlace a la página de reglamento. */
+    const pdf = /^docs\//i.test(alb.pdf || '') ? V2.resolverRutaSitio(alb.pdf) : '';
     if (pdf) {
       qsa('[data-placeholder="reglamento"]').forEach((a) => {
         a.setAttribute('href', pdf);

@@ -255,7 +255,7 @@ existente. No se agregaron endpoints, no se tocó `api/` y no se tocó `admin/`.
 | Archivo | Alcance |
 |---|---|
 | `v2/assets/js/app.js` | Utilidades compartidas: `V2.apiGet`, `V2.apiPost`, `V2.cargarAlbergues`, fechas locales, formato de dinero y escape. |
-| `v2/assets/js/index.js` | Enlaces de mapa y reglamento de las fichas de la home, desde `mapa` y `pdf` de `listarAlbergues`. |
+| `v2/assets/js/index.js` | Enlaces de mapa y reglamento de las fichas de la home, desde `mapa` y `pdf` de `listarAlbergues`. El PDF solo se usa si está en `docs/`; si no, la ficha conserva su enlace fijo al reglamento general. |
 | `v2/assets/js/reservar.js` | Hidratación del albergue, modalidad, wizard de 4 pasos, calendarios, validación y creación de la reserva. |
 | `v2/assets/js/pago.js` | Selección del archivo, validación (PDF/JPG/PNG, 8 MB), subida con progreso y estados del comprobante. |
 | `v2/assets/js/mi-reserva.js` | Búsqueda por código + DNI, confirmación y cancelación. |

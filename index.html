@@ -599,7 +599,7 @@
               </div>
             </article>
 
-            <!-- albergue-unt: sin PDF de reglamento -->
+            <!-- albergue-unt: reglamento general (todavía sin reglamento propio) -->
             <article class="card" id="albergue-albergue-unt" data-albergue="albergue-unt">
               <div class="card__media">
                 <img
@@ -1102,7 +1102,12 @@
                 Ver mapa
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
               </a>
-              <a class="btn btn--ghost btn--sm" href="#" data-placeholder="reglamento-altoverde">
+              <a
+                class="btn btn--ghost btn--sm"
+                href="docs/REGLAMENTO%20GENERAL%20ALBERGUE%20ALTO%20VERDE.pdf"
+                target="_blank"
+                rel="noopener"
+              >
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
                 <span class="btn__label">Reglamento</span>
               </a>
@@ -1132,7 +1137,7 @@
           </div>
         </div>
 
-        <!-- albergue-unt: sin PDF de reglamento, el control va deshabilitado -->
+        <!-- albergue-unt: reglamento general -->
         <div
           class="modal"
           id="modal-albergue-unt"
@@ -1211,10 +1216,15 @@
                 Ver mapa
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
               </a>
-              <button class="btn btn--ghost btn--sm" type="button" disabled>
+              <a
+                class="btn btn--ghost btn--sm"
+                href="docs/REGLAMENTO%20GENERAL%20ALBERGUE%20QUINTA%20AGRONOMICA.pdf"
+                target="_blank"
+                rel="noopener"
+              >
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
                 <span class="btn__label">Reglamento</span>
-              </button>
+              </a>
               <div class="modal__foot-ctas">
                 <a class="btn btn--primary btn--sm" href="reservar.html?albergue=albergue-unt&modalidad=visita" data-accion="reservar">
                   <span class="btn__label">Reservar visita</span>
@@ -1560,7 +1570,7 @@
             <li><a href="index.html#ayuda">Cancelación y devoluciones</a></li>
             <li><a href="index.html#ayuda">Horarios de ingreso y salida</a></li>
             <li><a href="index.html#ayuda">Duración máxima de la estadía</a></li>
-            <li><a href="#" data-placeholder="reglamento">Reglamento</a></li>
+            <li><a href="reglamento.html" data-placeholder="reglamento">Reglamento</a></li>
           </ul>
         </div>
 
@@ -1609,7 +1619,7 @@
     </footer>
 
     <script src="assets/js/app.js"></script>
-    <script src="assets/js/index.js?v=20261205a"></script>
+    <script src="assets/js/index.js?v=20261210b"></script>
     <script src="assets/js/overlays.js?v=20261106a"></script>
   </body>
 </html>

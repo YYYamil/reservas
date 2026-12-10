@@ -43,6 +43,13 @@ de `albergue-unt`), la tarjeta y el flujo tienen que funcionar igual.
 > Los campos largos (`descripcion`, `mapa`, `caracteristicas`, `imagenes`) están
 > completos en el JSON de abajo. Las descripciones y los íconos se muestran tal
 > cual los entrega la API: **no normalizarlos en el diseño**.
+>
+> **Reglamento general.** `altoverde` y `albergue-unt` todavía no tienen
+> reglamento propio: el campo `pdf` devuelve un archivo que no es un reglamento
+> (`altoverde`) o está vacío (`albergue-unt`). La ficha de la home y el wizard
+> enlazan en esos casos al reglamento general publicado en `reglamento.html` y en
+> `docs/REGLAMENTO GENERAL ALBERGUE ALTO VERDE.pdf` /
+> `docs/REGLAMENTO GENERAL ALBERGUE QUINTA AGRONOMICA.pdf`.
 
 ### Las tarjetas son dinámicas
 
@@ -56,8 +63,8 @@ de `albergue-unt`), la tarjeta y el flujo tienen que funcionar igual.
   - `altoverde`: descripción corta de prueba (`"Nuevo albergue 2026 test desde BD pg"`),
     2 características y 3 imágenes. Es data de la BD, no un texto de diseño: el
     layout tiene que funcionar con descripciones de cualquier largo.
-  - `albergue-unt`: **sin PDF** de reglamento y una sola característica. Es el caso
-    de prueba del botón "Reglamento" no disponible.
+  - `albergue-unt`: **sin reglamento propio** en la base y una sola característica.
+    La ficha enlaza al reglamento general, igual que `altoverde`.
 - El diseño tiene que verse bien con **3, 5 o más tarjetas**, y con tarjetas de
   distinta cantidad de características (1 a 3) e imágenes (3 o 4).
 
@@ -263,7 +270,7 @@ Respuesta cruda del 2026-10-30 (formateada, sin cambios de contenido):
 | Rango al máximo | 4 noches (escuela) / 3 noches (otra institución) |
 | Rango inválido | salida anterior a la entrada |
 | Fuera de ventana | fecha a 6 meses (la ventana es 3 meses) |
-| Albergue sin PDF | `albergue-unt`: botón "Reglamento" no disponible |
+| Albergue sin reglamento propio | `altoverde` / `albergue-unt`: la ficha enlaza al reglamento general |
 | Grilla dinámica | response actual completo (hoy 5 tarjetas, sin asumir un número fijo) |
 
 ## Fechas de ejemplo

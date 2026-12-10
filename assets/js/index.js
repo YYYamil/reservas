@@ -112,7 +112,9 @@
       prepararEnlace(enlace, albergue.mapa || '');
     });
 
-    const pdf = V2.resolverRutaSitio(albergue.pdf || '');
+    /* Igual que en el wizard: el PDF sólo se usa si es un reglamento del sitio.
+       Si el albergue no tiene reglamento propio, el enlace queda como está. */
+    const pdf = /^docs\//i.test(albergue.pdf || '') ? V2.resolverRutaSitio(albergue.pdf) : '';
     document.querySelectorAll(`[data-placeholder="reglamento-${clave}"]`).forEach((enlace) => {
       // encodeURI conserva las barras y resuelve espacios y acentos del nombre
       // del archivo, por ejemplo "docs/Albergue Aquilina.pdf".

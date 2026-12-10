@@ -1,833 +1,921 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reglamento Interno - Albergues recreativos UNT</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.5.0/css/glide.core.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.5.0/css/glide.theme.min.css">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="shortcut icon" href="assets/img/brand/unt-sello.png" type="image/png">
-</head>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reglamento — Albergues recreativos</title>
+    <meta
+      name="description"
+      content="Instrucciones de uso y reglamento de los albergues recreativos de la Universidad Nacional de Tucumán."
+    />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/unt-sello.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/img/brand/unt-sello.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/img/brand/unt-sello.png" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/components.css?v=20261205a" />
+    <link rel="stylesheet" href="assets/css/reglamento.css?v=20261210a" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Ir al contenido</a>
 
-<body>
-    <header>
-        <div class="container">
-            <div class="header-content">
-                <div class="logo-container">
-                    <div class="logo">
-                        <img src="Img/Blanco.png" alt="Universidad Nacional de Tucumán">
-                    </div>
-                </div>
-                <a href="index.html" class="reglamento-btn">Volver</a>
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-ticket" viewBox="0 0 24 24">
+        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+        <path d="M13 5v2M13 11v2M13 17v2" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+        <path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect width="20" height="16" x="2" y="4" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24">
+        <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" />
+        <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" />
+        <path d="M12 4v6M2 18h20" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-x-circle" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m15 9-6 6M9 9l6 6" />
+      </symbol>
+    </svg>
+
+    <header class="nav">
+      <div class="container nav__bar">
+        <a class="brand" href="index.html">
+          <img class="brand__mark" src="assets/img/brand/unt-sello.png" alt="" width="96" height="118" decoding="async" />
+          <span class="brand__name">Albergues recreativos</span>
+        </a>
+        <nav class="nav__links" aria-label="Principal">
+          <a class="nav__link" href="index.html#albergues">Albergues</a>
+          <a class="nav__link" href="index.html#como-funciona">Cómo funciona</a>
+          <a class="nav__link" href="index.html#ayuda">Ayuda</a>
+        </nav>
+        <div class="nav__actions">
+          <a class="btn btn--ghost btn--sm nav__account" href="mi-reserva.html">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-ticket"></use></svg>
+            <span class="btn__label">Mi reserva</span>
+          </a>
+          <a class="btn btn--primary btn--sm" href="index.html#buscador" data-accion="reservar">
+            <span class="btn__label">Reservar</span>
+          </a>
+          <details class="nav__disclosure">
+            <summary class="nav__toggle">
+              <span class="visually-hidden">Menú</span>
+              <svg class="icon nav__toggle-icon nav__toggle-icon--menu" aria-hidden="true"><use href="#i-menu"></use></svg>
+              <svg class="icon nav__toggle-icon nav__toggle-icon--close" aria-hidden="true"><use href="#i-close"></use></svg>
+            </summary>
+            <div class="nav__mobile">
+              <nav class="nav__mobile-links" aria-label="Principal (móvil)">
+                <a class="nav__mobile-link" href="index.html#albergues">Albergues</a>
+                <a class="nav__mobile-link" href="index.html#como-funciona">Cómo funciona</a>
+                <a class="nav__mobile-link" href="index.html#ayuda">Ayuda</a>
+              </nav>
+              <div class="nav__mobile-actions">
+                <a class="btn btn--secondary nav__mobile-account" href="mi-reserva.html">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-ticket"></use></svg>
+                  <span class="btn__label">Mi reserva</span>
+                </a>
+              </div>
             </div>
+          </details>
         </div>
+      </div>
     </header>
 
-    <div class="container">
-        <div class="main-title">
-            <h2>Reserva de Albergues</h2>
-            <p>Lea atentamente las instrucciones de uso y el reglamento de cada albergue.</p>
-        </div>
-    </div>
+    <main id="contenido" class="legal reglamento">
+      <div class="container legal__inner">
+        <p class="legal__eyebrow">Información legal</p>
+        <h1 class="legal__title">Reglamento</h1>
+        <p class="legal__lead">
+          Lea atentamente las instrucciones de uso y el reglamento de cada
+          albergue.
+        </p>
 
+        <div class="accordion reglamento__acordeon">
+          <details class="accordion__item" open>
+            <summary class="accordion__trigger">
+              Instrucciones de uso
+              <svg class="icon icon--sm accordion__mark accordion__mark--closed" aria-hidden="true">
+                <use href="#i-plus"></use>
+              </svg>
+              <svg class="icon icon--sm accordion__mark accordion__mark--open" aria-hidden="true">
+                <use href="#i-minus"></use>
+              </svg>
+            </summary>
+            <div class="accordion__panel reglamento__panel">
+              <p class="reglamento__intro">
+                El sistema de reservas permite gestionar tanto las
+                <strong>visitas diurnas</strong> como las
+                <strong>estadías con alojamiento</strong> en los albergues José
+                Fierro, Tinku Huasi, Aquilina Soldati, Alto Verde y Quinta
+                Agronómica. Cada reserva se completa
+                mediante un proceso guiado por pasos, diseñado para asegurar una
+                correcta organización, control de capacidad y coordinación con el
+                equipo administrativo.
+              </p>
 
-    <main>
-        
-        
+              <ul class="reglamento__reglas">
+                <li class="reglamento__regla">
+                  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                  <span>
+                    <strong>Visitas diurnas (sin alojamiento):</strong> permiten el
+                    ingreso por un único día, entre las 09:00 y las 18:00 hs. Las
+                    capacidades por día son: <strong>150 personas</strong> para José
+                    Fierro, <strong>100</strong> para Tinku Huasi,
+                    <strong>100</strong> para Aquilina Soldati, <strong>100</strong>
+                    para Alto Verde y <strong>250</strong> para Quinta Agronómica.
+                  </span>
+                </li>
+                <li class="reglamento__regla">
+                  <svg class="icon" aria-hidden="true"><use href="#i-bed"></use></svg>
+                  <span>
+                    <strong>Reservas con alojamiento:</strong> la estadía puede ser de
+                    <strong>3 días</strong> o <strong>4 días</strong>, según la
+                    delegación. Las capacidades máximas son:
+                    <strong>92 personas</strong> en José Fierro, <strong>49</strong> en
+                    Tinku Huasi, <strong>58</strong> en Aquilina Soldati,
+                    <strong>50</strong> en Alto Verde y <strong>150</strong> en Quinta
+                    Agronómica.
+                  </span>
+                </li>
+                <li class="reglamento__regla">
+                  <svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg>
+                  <span>
+                    <strong>Proceso por pasos:</strong> el sistema guía al usuario a
+                    través de los formularios de 4 pasos obligatorios.
+                  </span>
+                </li>
+                <li class="reglamento__regla">
+                  <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+                  <span>
+                    <strong>El responsable de la delegación</strong> debe presentar DNI
+                    y firmar la documentación de ingreso.
+                  </span>
+                </li>
+                <li class="reglamento__regla">
+                  <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+                  <span>
+                    <strong>Confirmación obligatoria:</strong> luego de generar la
+                    reserva es necesario comunicarse telefónicamente para validar la
+                    información.
+                  </span>
+                </li>
+                <li class="reglamento__regla">
+                  <svg class="icon" aria-hidden="true"><use href="#i-x-circle"></use></svg>
+                  <span>
+                    <strong>Cancelación:</strong> desde el sistema (boton Cancelar en
+                    la parte inferior) se puede cancelar la reserva utilizando el
+                    <strong>ID de Reserva</strong> y el <strong>DNI</strong> del
+                    responsable.
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </details>
 
-<div class="acordeon-container">
+          <details class="accordion__item" id="tinku-huasi">
+            <summary class="accordion__trigger">
+              Reglamento – Albergue Tinku Huasi
+              <svg class="icon icon--sm accordion__mark accordion__mark--closed" aria-hidden="true">
+                <use href="#i-plus"></use>
+              </svg>
+              <svg class="icon icon--sm accordion__mark accordion__mark--open" aria-hidden="true">
+                <use href="#i-minus"></use>
+              </svg>
+            </summary>
+            <div class="accordion__panel reglamento__panel">
+              <a
+                class="btn btn--secondary reglamento__pdf"
+                href="docs/REGLAMENTO%20PARA%20EL%20ALBERGUE%20TINKU%20HUASI.pdf"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
+                <span class="btn__label">Descargar reglamento completo</span>
+              </a>
 
-    <!-- ========================= -->
-    <!--     REGLAMENTO GENERAL    -->
-    <!-- ========================= -->
-    <button class="acordeon-btn">
-        Instrucciones de uso
-        <i class="fa-solid fa-chevron-down"></i>
-    </button>
-
-    <div class="acordeon-content">
-        <div class="acordeon-inner">
-
-<p class="intro-reglamento">
-    El sistema de reservas permite gestionar tanto las <strong>visitas diurnas</strong> como las <strong>estadías con alojamiento</strong> en los albergues José Fierro, Tinku Huasi y Aquilina Soldati. Cada reserva se completa mediante un proceso guiado por pasos, diseñado para asegurar una correcta organización, control de capacidad y coordinación con el equipo administrativo.
-</p>
-
-<ul class="reglamento-general">
-
-    <li>
-        <i class="fa-solid fa-sun icono-regla"></i>
-        <span><strong>Visitas diurnas (sin alojamiento):</strong> permiten el ingreso por un único día, entre las 09:00 y las 18:00 hs. Las capacidades por día son: <strong>150 personas</strong> para José Fierro, <strong>100</strong> para Tinku Huasi y <strong>100</strong> para Aquilina Soldati.</span>
-    </li>
-
-    <li>
-        <i class="fa-solid fa-bed icono-regla"></i>
-        <span><strong>Reservas con alojamiento:</strong> la estadía puede ser de <strong>3 días</strong> o <strong>4 días</strong>, según la delegación. Las capacidades máximas son: <strong>92 personas</strong> en José Fierro, <strong>49</strong> en Tinku Huasi y <strong>58</strong> en Aquilina Soldati.</span>
-    </li>
-
-    <li>
-        <i class="fa-solid fa-list-ol icono-regla"></i>
-        <span><strong>Proceso por pasos:</strong> el sistema guía al usuario a través de los formularios  de 4 pasos obligatorios.</span>
-    </li>
-
-    <li>
-        <i class="fa-solid fa-id-card icono-regla"></i>
-        <span><strong>El responsable de la delegación</strong> debe presentar DNI y firmar la documentación de ingreso.</span>
-    </li>
-
-    <li>
-        <i class="fa-solid fa-phone icono-regla"></i>
-        <span><strong>Confirmación obligatoria:</strong> luego de generar la reserva es necesario comunicarse telefónicamente para validar la información.</span>
-    </li>
-
-    <li>
-        <i class="fa-solid fa-ban icono-regla"></i>
-        <span><strong>Cancelación:</strong> desde el sistema (boton Cancelar en la parte inferior) se puede cancelar la reserva utilizando el <strong>ID de Reserva</strong> y el <strong>DNI</strong> del responsable.</span>
-    </li>
-
-</ul>
-
-
-    
-
-</div>
-
-    </div>
-    <!-- ========================= -->
-    <!--     ALBERGUE TINKU        -->
-    <!-- ========================= -->
-    <button class="acordeon-btn">
-        Reglamento – Albergue Tinku Huasi
-        <i class="fa-solid fa-chevron-down"></i>
-    </button>
-
-    <div class="acordeon-content">
-       <div class="acordeon-inner">
-
-    <!-- Botón PDF -->
-    <div class="pdf-container">
-    <a href="docs/REGLAMENTO PARA EL ALBERGUE TINKU HUASI.pdf" target="_blank" class="pdf-btn">
-        <i class="fa-solid fa-file-pdf"></i> Descargar Reglamento Completo
-    </a>
-    </div>
-
-<div style="background-color: var(--gris-claro); color: #fff; padding: 20px; border-radius: 8px; list-style-position: inside;">        
-        
-    <p class="parrafoReglamento">⏰ <u>Horarios de ingreso</u></p>
-        <ol>
-            <li>Ingreso: a partir de las 9:00 hs.</li>
-            <li>Egreso: hasta las 18:00 hs.</li>
-            <li>En caso de retirarse después de las 12:00 hs, se deberá abonar el importe correspondiente a media jornada adicional.</li>
-        </ol>
-
-    <p class="parrafoReglamento">👥 <u>Delegaciones y tarifas</u></p>
-        <ol>
-            <li>En delegaciones escolares, un adulto cada 10 alumnos no abona, tanto para la estadía como para el uso de la pileta, independientemente de la función que cumpla.</li>
-            <li>Pagan todos los integrantes desde los 4 años de edad en adelante, tanto en delegaciones escolares como no escolares.</li>
-                        <li>Toda persona que ingrese al albergue, cualquiera sea su función o el tiempo de permanencia, debe figurar en el listado y abonar la tarifa diaria completa.</li>
-            <li>En caso de requerir habitaciones separadas, se deberá abonar la totalidad de las camas asignadas, siempre que exista disponibilidad.</li>
-            <li>Familiares de docentes u otros responsables deben figurar en el listado y abonar la tarifa correspondiente.</li>
-        </ol>
-
-    <p class="parrafoReglamento">📝 <u>Listados y documentación</u></p>
-        <ol>
-            <li>El encargado deberá presentar un listado completo con la totalidad de los integrantes.</li>
-            <li>No podrá ingresar ninguna persona que no figure en dicho listado.</li>
-            <li>El listado debe discriminar varones y mujeres para la correcta asignación de habitaciones.</li>
-            <li>Al confirmarse la estadía, se emitirá una ficha de ingreso oficial, la cual deberá presentarse en recepción.</li>
-            <li>Está terminantemente prohibido adulterar la ficha de ingreso (tachaduras, enmiendas o modificaciones).</li>
-        </ol>
-
-    <p class="parrafoReglamento">💰 <u>Pago de la estadía</u></p>
-        <ol>
-            <li>El encargado de la delegación deberá abonar el importe total de la estadía al momento del ingreso, sin excepción.</li>
-            <li>En caso de reducción de la cantidad de personas:</li>
-            <ol>
-                <li>Sin aviso previo: se abona la totalidad de la reserva.</li>
-                <li>Avisando con hasta 2 días de anticipación: se abona el 50% del valor estipulado.</li>
-            </ol>
-        </ol>
-
-    <p class="parrafoReglamento">🧼 <u>Cuidado de instalaciones y convivencia</u></p>
-        <ol>
-            <li>El albergue se entrega limpio y ordenado y debe devolverse en las mismas condiciones.</li>
-            <li>Todo deterioro o daño deberá abonarse antes del retiro.</li>
-            <li>Está prohibido emitir ruidos elevados que alteren la tranquilidad del lugar.</li>
-            <li>Prohibido ingresar con parlantes medianos o grandes. Parlantes pequeños solo a volumen moderado.</li>
-            <li>Prohibidos instrumentos musicales amplificados o ruidosos.</li>
-            <li>No está permitido retirar colchones, almohadas, frazadas u otro mobiliario de sus sectores.</li>
-            <li>Las delegaciones deben traer sus propios elementos de limpieza.</li>
-        </ol>
-
-    <p class="parrafoReglamento">🚭 <u>Prohibiciones generales</u></p>
-        <ol>
-            <li>Prohibido fumar, consumir bebidas alcohólicas o sustancias prohibidas en todo el predio, conforme a la Ley Provincial 8894.</li>
-            <li>Prohibido ingresar con mascotas.</li>
-            <li>Solo ingresan personas autorizadas y registradas en el acta oficial.</li>
-            <li>Se prohíbe cualquier conducta violenta o que promueva la violencia.</li>
-        </ol>
-
-    <p class="parrafoReglamento">🌱 <u>Medio ambiente y servicios</u></p>
-        <ol>
-            <li>Está prohibido dañar plantas, árboles o flores.</li>
-            <li>Los árboles frutales son propiedad del albergue y no pueden cortarse sus frutos.</li>
-            <li>Uso responsable del agua, gas y electricidad.</li>
-            <li>La cocina solo podrá utilizarse para la elaboración de alimentos a consumirse dentro del albergue.</li>
-            <li>No dejar aires acondicionados encendidos sin personas en las habitaciones.</li>
-        </ol>    
-    <p class="parrafoReglamento">🏊 <u>Uso de la pileta</u></p>
-        <ol>
-            <li>Ingreso únicamente con ropa adecuada (malla, gorro, ojotas).</li>
-            <li>Uso solo en horarios habilitados, con guardavida presente.</li>
-            <li>Cada delegación debe contar con un responsable a cargo.</li>
-            <li>Prohibido ingresar mojados a las habitaciones.</li>
-        </ol>
-        
-    <p class="parrafoReglamento">⚠️ <u>Responsabilidad y sanciones</u></p>
-        <ol>
-            <li>El encargado deberá controlar y regular la conducta del grupo.</li>
-            <li>El incumplimiento de cualquiera de los puntos dará lugar a:</li>
-            <ol>
-                <li>Informe inmediato a la superioridad.</li>
-                <li>Aplicación de la sanción correspondiente.</li>
-            </ol>
-            <li>El hecho de alojarse implica la aceptación total del presente reglamento.</li>
-            <li>La Dirección de Educación Física se reserva el derecho de modificar el reglamento sin previo aviso.</li>
-        </ol>
-</div>
-
-    <button class="volver-arriba" onclick="volverArriba()">
-        <i class="fa-solid fa-arrow-up"></i> Volver arriba
-    </button>
-</div>
-
-    </div>
-
-
-    <!-- ========================= -->
-    <!--     ALBERGUE FIERRO       -->
-    <!-- ========================= -->
-    <button class="acordeon-btn">
-        Reglamento – Albergue José Fierro
-        <i class="fa-solid fa-chevron-down"></i>
-    </button>
-
-    <div class="acordeon-content">
-        <div class="acordeon-inner">
-
-            <!-- Botón PDF -->
-             <div class="pdf-container">
-
-            <a href="docs/REGLAMENTO PARA EL INGRESO ALBERGUE FIERRO NUEVO.pdf" target="_blank" class="pdf-btn">
-                <i class="fa-solid fa-file-pdf"></i> Descargar Reglamento Completo
-            </a>
-             </div>
-
-                <p class="parrafoReglamento">⏰ <u>Horarios de ingreso</u></p>
-                    <ol>
-                    <li>Ingreso: a partir de las 9:00 hs.</li>
-                    <li>Egreso: hasta las 18:00 hs.</li>
-                    <li>En caso de retirarse después de las 12:00 hs, se deberá abonar el importe correspondiente a media jornada adicional.</li>
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Horarios de ingreso</h3>
+                <ol class="reglamento__lista">
+                  <li>Ingreso: a partir de las 9:00 hs.</li>
+                  <li>Egreso: hasta las 18:00 hs.</li>
+                  <li>En caso de retirarse después de las 12:00 hs, se deberá abonar el importe correspondiente a media jornada adicional.</li>
                 </ol>
+              </section>
 
-                <p class="parrafoReglamento">👥 <u>Delegaciones y tarifas</u></p>
-                    <ol>
-                        <li>En delegaciones escolares, un adulto cada 10 alumnos no abona, tanto para la estadía como para el uso de la pileta, independientemente de la función que cumpla.</li>
-                        <li>Pagan todos los integrantes desde los 4 años de edad, tanto en delegaciones escolares como no escolares.</li>
-                        <li>Toda persona que ingrese al albergue, cualquiera sea su función o el tiempo de permanencia, debe figurar en el listado y abonar la tarifa diaria completa.</li>
-                        <li>En caso de solicitar habitaciones separadas, se deberá abonar la totalidad de las camas asignadas, siempre que exista disponibilidad.</li>
-                        <li>Familiares de docentes u otros responsables deben figurar en el listado y abonar la tarifa correspondiente.</li>
-                    </ol>
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Delegaciones y tarifas</h3>
+                <ol class="reglamento__lista">
+                  <li>En delegaciones escolares, un adulto cada 10 alumnos no abona, tanto para la estadía como para el uso de la pileta, independientemente de la función que cumpla.</li>
+                  <li>Pagan todos los integrantes desde los 4 años de edad en adelante, tanto en delegaciones escolares como no escolares.</li>
+                  <li>Toda persona que ingrese al albergue, cualquiera sea su función o el tiempo de permanencia, debe figurar en el listado y abonar la tarifa diaria completa.</li>
+                  <li>En caso de requerir habitaciones separadas, se deberá abonar la totalidad de las camas asignadas, siempre que exista disponibilidad.</li>
+                  <li>Familiares de docentes u otros responsables deben figurar en el listado y abonar la tarifa correspondiente.</li>
+                </ol>
+              </section>
 
-                <p class="parrafoReglamento">📝 <u>Listados y documentación</u></p>
-                    <ol>
-                        <li>El encargado deberá presentar un listado completo con la totalidad de los integrantes de la delegación.</li>
-                        <li>No podrá ingresar ninguna persona que no figure en dicho listado.</li>
-                        <li>El listado deberá discriminar varones y mujeres para la correcta asignación de habitaciones.</li>
-                        <li>Al confirmarse la estadía, se emitirá una ficha de ingreso oficial, la cual deberá presentarse en recepción.</li>
-                        <li>Está terminantemente prohibido adulterar la ficha de ingreso (tachaduras, enmiendas o modificaciones).</li>
-                    </ol>
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Listados y documentación</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado deberá presentar un listado completo con la totalidad de los integrantes.</li>
+                  <li>No podrá ingresar ninguna persona que no figure en dicho listado.</li>
+                  <li>El listado debe discriminar varones y mujeres para la correcta asignación de habitaciones.</li>
+                  <li>Al confirmarse la estadía, se emitirá una ficha de ingreso oficial, la cual deberá presentarse en recepción.</li>
+                  <li>Está terminantemente prohibido adulterar la ficha de ingreso (tachaduras, enmiendas o modificaciones).</li>
+                </ol>
+              </section>
 
-                <p class="parrafoReglamento">💰 <u>Pago de la estadía</u></p>
-                    <ol>
-                        <li>El encargado de la delegación deberá abonar el importe total de la estadía al momento del ingreso, sin excepción.</li>
-                        <li>En caso de reducción de la cantidad de personas:</li>
-                        <ol>
-                            <li>Sin aviso previo: se abona la totalidad de la reserva.</li>
-                            <li>Avisando con hasta 2 días de anticipación: se abona el 50% del valor estipulado.</li>
-                        </ol>
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Pago de la estadía</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado de la delegación deberá abonar el importe total de la estadía al momento del ingreso, sin excepción.</li>
+                  <li>
+                    En caso de reducción de la cantidad de personas:
+                    <ol class="reglamento__lista reglamento__lista--anidada">
+                      <li>Sin aviso previo: se abona la totalidad de la reserva.</li>
+                      <li>Avisando con hasta 2 días de anticipación: se abona el 50% del valor estipulado.</li>
                     </ol>
+                  </li>
+                </ol>
+              </section>
 
-                <p class="parrafoReglamento">🏢 <u>Uso de instalaciones</u></p>
-                    <ol>
-                        <li>Las instalaciones deberán devolverse en las mismas condiciones en que fueron entregadas.</li>
-                        <li>Todo daño o deterioro deberá ser abonado antes del retiro.</li>
-                        <li>Está prohibido retirar colchones, almohadas, frazadas u otros elementos de sus áreas asignadas.</li>
-                        <li>No se permite dejar aires acondicionados encendidos sin personas en las habitaciones.</li>
-                        <li>Las actividades recreativas solo podrán realizarse en los espacios habilitados.</li>
-                    </ol>
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Cuidado de instalaciones y convivencia</h3>
+                <ol class="reglamento__lista">
+                  <li>El albergue se entrega limpio y ordenado y debe devolverse en las mismas condiciones.</li>
+                  <li>Todo deterioro o daño deberá abonarse antes del retiro.</li>
+                  <li>Está prohibido emitir ruidos elevados que alteren la tranquilidad del lugar.</li>
+                  <li>Prohibido ingresar con parlantes medianos o grandes. Parlantes pequeños solo a volumen moderado.</li>
+                  <li>Prohibidos instrumentos musicales amplificados o ruidosos.</li>
+                  <li>No está permitido retirar colchones, almohadas, frazadas u otro mobiliario de sus sectores.</li>
+                  <li>Las delegaciones deben traer sus propios elementos de limpieza.</li>
+                </ol>
+              </section>
 
-                <p class="parrafoReglamento">🏊 <u>Uso de la pileta</u></p>
-                    <ol>
-                        <li>El ingreso al natatorio se realizará únicamente en los horarios establecidos.</li>
-                        <li>Es obligatoria la presencia de un guardavida.</li>
-                        <li>Debe haber un responsable de la delegación presente durante su uso.</li>
-                        <li>Se debe utilizar ropa adecuada para natatorio.</li>
-                        <li>Prohibido ingresar mojados a las habitaciones.</li>
-                    </ol>
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Prohibiciones generales</h3>
+                <ol class="reglamento__lista">
+                  <li>Prohibido fumar, consumir bebidas alcohólicas o sustancias prohibidas en todo el predio, conforme a la Ley Provincial 8894.</li>
+                  <li>Prohibido ingresar con mascotas.</li>
+                  <li>Solo ingresan personas autorizadas y registradas en el acta oficial.</li>
+                  <li>Se prohíbe cualquier conducta violenta o que promueva la violencia.</li>
+                </ol>
+              </section>
 
-                <p class="parrafoReglamento">🚭 <u>Prohibiciones generales</u></p>
-                    <ol>
-                        <li>Está prohibido emitir ruidos elevados que alteren la convivencia.</li>
-                        <li>No se permite el ingreso con parlantes medianos o grandes ni con instrumentos amplificados o ruidosos.</li>
-                        <li>Está prohibido fumar, consumir bebidas alcohólicas o sustancias prohibidas.</li>
-                        <li>El encargado deberá controlar y regular la conducta del grupo.</li>
-                        <li>Se prohíbe toda conducta violenta.</li>
-                    </ol>
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Medio ambiente y servicios</h3>
+                <ol class="reglamento__lista">
+                  <li>Está prohibido dañar plantas, árboles o flores.</li>
+                  <li>Los árboles frutales son propiedad del albergue y no pueden cortarse sus frutos.</li>
+                  <li>Uso responsable del agua, gas y electricidad.</li>
+                  <li>La cocina solo podrá utilizarse para la elaboración de alimentos a consumirse dentro del albergue.</li>
+                  <li>No dejar aires acondicionados encendidos sin personas en las habitaciones.</li>
+                </ol>
+              </section>
 
-                <p class="parrafoReglamento">🌱 <u>Medio ambiente y servicios</u></p>
-                    <ol>
-                        <li>Está prohibido dañar plantas, árboles o el entorno natural.</li>
-                        <li>Uso responsable de agua, gas y electricidad.</li>
-                        <li>Las delegaciones deberán llevar sus elementos de limpieza.</li>
-                        <li>No se permite el ingreso con mascotas.</li>
-                        <li>Mantener el portón cerrado y cuidar las pertenencias personales.</li>
-                    </ol>
-                    
-                <p class="parrafoReglamento">⚠️ <u>Responsabilidad y sanciones</u></p>
-                    <ol>
-                        <li>El incumplimiento del reglamento dará lugar a sanciones y elevación del informe correspondiente.</li>
-                        <li>El hecho de alojarse implica la aceptación total del presente reglamento.</li>
-                        <li>La Dirección se reserva el derecho de modificar el reglamento sin previo aviso.</li>
-                    </ol>
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Uso de la pileta</h3>
+                <ol class="reglamento__lista">
+                  <li>Ingreso únicamente con ropa adecuada (malla, gorro, ojotas).</li>
+                  <li>Uso solo en horarios habilitados, con guardavida presente.</li>
+                  <li>Cada delegación debe contar con un responsable a cargo.</li>
+                  <li>Prohibido ingresar mojados a las habitaciones.</li>
+                </ol>
+              </section>
 
-            <button class="volver-arriba" onclick="volverArriba()">
-        <i class="fa-solid fa-arrow-up"></i> Volver arriba
-    </button>
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Responsabilidad y sanciones</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado deberá controlar y regular la conducta del grupo.</li>
+                  <li>
+                    El incumplimiento de cualquiera de los puntos dará lugar a:
+                    <ol class="reglamento__lista reglamento__lista--anidada">
+                      <li>Informe inmediato a la superioridad.</li>
+                      <li>Aplicación de la sanción correspondiente.</li>
+                    </ol>
+                  </li>
+                  <li>El hecho de alojarse implica la aceptación total del presente reglamento.</li>
+                  <li>La Dirección de Educación Física se reserva el derecho de modificar el reglamento sin previo aviso.</li>
+                </ol>
+              </section>
+            </div>
+          </details>
+
+          <details class="accordion__item" id="jose-fierro">
+            <summary class="accordion__trigger">
+              Reglamento – Albergue José Fierro
+              <svg class="icon icon--sm accordion__mark accordion__mark--closed" aria-hidden="true">
+                <use href="#i-plus"></use>
+              </svg>
+              <svg class="icon icon--sm accordion__mark accordion__mark--open" aria-hidden="true">
+                <use href="#i-minus"></use>
+              </svg>
+            </summary>
+            <div class="accordion__panel reglamento__panel">
+              <a
+                class="btn btn--secondary reglamento__pdf"
+                href="docs/REGLAMENTO%20PARA%20EL%20INGRESO%20ALBERGUE%20FIERRO%20NUEVO.pdf"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
+                <span class="btn__label">Descargar reglamento completo</span>
+              </a>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Horarios de ingreso</h3>
+                <ol class="reglamento__lista">
+                  <li>Ingreso: a partir de las 9:00 hs.</li>
+                  <li>Egreso: hasta las 18:00 hs.</li>
+                  <li>En caso de retirarse después de las 12:00 hs, se deberá abonar el importe correspondiente a media jornada adicional.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Delegaciones y tarifas</h3>
+                <ol class="reglamento__lista">
+                  <li>En delegaciones escolares, un adulto cada 10 alumnos no abona, tanto para la estadía como para el uso de la pileta, independientemente de la función que cumpla.</li>
+                  <li>Pagan todos los integrantes desde los 4 años de edad, tanto en delegaciones escolares como no escolares.</li>
+                  <li>Toda persona que ingrese al albergue, cualquiera sea su función o el tiempo de permanencia, debe figurar en el listado y abonar la tarifa diaria completa.</li>
+                  <li>En caso de solicitar habitaciones separadas, se deberá abonar la totalidad de las camas asignadas, siempre que exista disponibilidad.</li>
+                  <li>Familiares de docentes u otros responsables deben figurar en el listado y abonar la tarifa correspondiente.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Listados y documentación</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado deberá presentar un listado completo con la totalidad de los integrantes de la delegación.</li>
+                  <li>No podrá ingresar ninguna persona que no figure en dicho listado.</li>
+                  <li>El listado deberá discriminar varones y mujeres para la correcta asignación de habitaciones.</li>
+                  <li>Al confirmarse la estadía, se emitirá una ficha de ingreso oficial, la cual deberá presentarse en recepción.</li>
+                  <li>Está terminantemente prohibido adulterar la ficha de ingreso (tachaduras, enmiendas o modificaciones).</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Pago de la estadía</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado de la delegación deberá abonar el importe total de la estadía al momento del ingreso, sin excepción.</li>
+                  <li>
+                    En caso de reducción de la cantidad de personas:
+                    <ol class="reglamento__lista reglamento__lista--anidada">
+                      <li>Sin aviso previo: se abona la totalidad de la reserva.</li>
+                      <li>Avisando con hasta 2 días de anticipación: se abona el 50% del valor estipulado.</li>
+                    </ol>
+                  </li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Uso de instalaciones</h3>
+                <ol class="reglamento__lista">
+                  <li>Las instalaciones deberán devolverse en las mismas condiciones en que fueron entregadas.</li>
+                  <li>Todo daño o deterioro deberá ser abonado antes del retiro.</li>
+                  <li>Está prohibido retirar colchones, almohadas, frazadas u otros elementos de sus áreas asignadas.</li>
+                  <li>No se permite dejar aires acondicionados encendidos sin personas en las habitaciones.</li>
+                  <li>Las actividades recreativas solo podrán realizarse en los espacios habilitados.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Uso de la pileta</h3>
+                <ol class="reglamento__lista">
+                  <li>El ingreso al natatorio se realizará únicamente en los horarios establecidos.</li>
+                  <li>Es obligatoria la presencia de un guardavida.</li>
+                  <li>Debe haber un responsable de la delegación presente durante su uso.</li>
+                  <li>Se debe utilizar ropa adecuada para natatorio.</li>
+                  <li>Prohibido ingresar mojados a las habitaciones.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Prohibiciones generales</h3>
+                <ol class="reglamento__lista">
+                  <li>Está prohibido emitir ruidos elevados que alteren la convivencia.</li>
+                  <li>No se permite el ingreso con parlantes medianos o grandes ni con instrumentos amplificados o ruidosos.</li>
+                  <li>Está prohibido fumar, consumir bebidas alcohólicas o sustancias prohibidas.</li>
+                  <li>El encargado deberá controlar y regular la conducta del grupo.</li>
+                  <li>Se prohíbe toda conducta violenta.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Medio ambiente y servicios</h3>
+                <ol class="reglamento__lista">
+                  <li>Está prohibido dañar plantas, árboles o el entorno natural.</li>
+                  <li>Uso responsable de agua, gas y electricidad.</li>
+                  <li>Las delegaciones deberán llevar sus elementos de limpieza.</li>
+                  <li>No se permite el ingreso con mascotas.</li>
+                  <li>Mantener el portón cerrado y cuidar las pertenencias personales.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Responsabilidad y sanciones</h3>
+                <ol class="reglamento__lista">
+                  <li>El incumplimiento del reglamento dará lugar a sanciones y elevación del informe correspondiente.</li>
+                  <li>El hecho de alojarse implica la aceptación total del presente reglamento.</li>
+                  <li>La Dirección se reserva el derecho de modificar el reglamento sin previo aviso.</li>
+                </ol>
+              </section>
+            </div>
+          </details>
+
+          <details class="accordion__item" id="aquilina-soldati">
+            <summary class="accordion__trigger">
+              Reglamento – Albergue Aquilina Soldati
+              <svg class="icon icon--sm accordion__mark accordion__mark--closed" aria-hidden="true">
+                <use href="#i-plus"></use>
+              </svg>
+              <svg class="icon icon--sm accordion__mark accordion__mark--open" aria-hidden="true">
+                <use href="#i-minus"></use>
+              </svg>
+            </summary>
+            <div class="accordion__panel reglamento__panel">
+              <a
+                class="btn btn--secondary reglamento__pdf"
+                href="docs/REGLAMENTO%20PARA%20EL%20INGRESO%20ALBERGUE%20AQUILINA%20SOLDATI%20NUEVO.pdf"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
+                <span class="btn__label">Descargar reglamento completo</span>
+              </a>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Horarios de ingreso</h3>
+                <ol class="reglamento__lista">
+                  <li>Ingreso: a partir de las 9:00 hs.</li>
+                  <li>Egreso: hasta las 18:00 hs.</li>
+                  <li>En caso de retirarse después de las 12:00 hs, se deberá abonar el importe correspondiente a media jornada adicional.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Delegaciones y tarifas</h3>
+                <ol class="reglamento__lista">
+                  <li>En delegaciones escolares, un adulto cada 10 alumnos no abona, tanto para la estadía como para el uso de la pileta, independientemente de la función que cumpla.</li>
+                  <li>Pagan todos los integrantes desde los 4 años de edad en adelante.</li>
+                  <li>Toda persona que ingrese al albergue, cualquiera sea su función o el tiempo de permanencia, debe figurar en el listado de la delegación y abonar la tarifa diaria completa.</li>
+                  <li>Si algún integrante necesita hospedarse en habitaciones separadas, deberá abonar la totalidad de las camas de la habitación asignada, siempre que exista disponibilidad.</li>
+                  <li>En delegaciones escolares, los familiares de docentes que ingresen por razones de fuerza mayor deberán figurar en el listado y abonar el importe correspondiente.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Listados y documentación</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado deberá confeccionar un listado con la totalidad de los integrantes de la delegación.</li>
+                  <li>Bajo ninguna circunstancia el número de asistentes podrá ser mayor al informado.</li>
+                  <li>No podrá ingresar ninguna persona que no figure en el listado.</li>
+                  <li>El listado deberá discriminar cantidad de varones y mujeres para la correcta asignación de habitaciones.</li>
+                  <li>Al confirmarse la estadía, la Dirección de Educación Física emitirá una ficha de ingreso oficial, la cual deberá presentarse en recepción.</li>
+                  <li>Está terminantemente prohibido adulterar la ficha de ingreso (tachar, sobreescribir, borrar o modificar).</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Pago de la estadía</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado de la delegación deberá abonar el importe total de la estadía al momento del ingreso, sin excepción.</li>
+                  <li>Al realizar la reserva, deberá informarse la cantidad total de personas.</li>
+                  <li>
+                    En caso de reducción de la cantidad de asistentes:
+                    <ol class="reglamento__lista reglamento__lista--anidada">
+                      <li>Sin aviso previo: se abona la totalidad de la reserva.</li>
+                      <li>Avisando con hasta 2 días de anticipación: se abona el 50% del valor estipulado.</li>
+                    </ol>
+                  </li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Uso de instalaciones</h3>
+                <ol class="reglamento__lista">
+                  <li>El albergue se entrega limpio y ordenado y deberá ser devuelto en las mismas condiciones.</li>
+                  <li>Todo deterioro en mobiliario o instalaciones deberá ser abonado antes del retiro.</li>
+                  <li>Está prohibido retirar de las habitaciones colchones, almohadas, frazadas u otro mobiliario.</li>
+                  <li>Las actividades recreativas deberán realizarse únicamente en los espacios habilitados (canchas).</li>
+                  <li>El encargado deberá controlar que los aires acondicionados no queden encendidos sin personas en las habitaciones.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Uso de la pileta</h3>
+                <ol class="reglamento__lista">
+                  <li>El ingreso a la pileta se realizará en los horarios establecidos.</li>
+                  <li>Es obligatorio ingresar con vestimenta adecuada (ropa de baño, gorro y ojotas).</li>
+                  <li>Debe estar presente el guardavida y un responsable de la delegación.</li>
+                  <li>No está permitido ingresar mojados a las habitaciones luego del uso de la pileta.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Prohibiciones generales</h3>
+                <ol class="reglamento__lista">
+                  <li>Está prohibido emitir ruidos o sonidos elevados que alteren la tranquilidad del albergue y sus alrededores.</li>
+                  <li>No se permite el ingreso con parlantes medianos o grandes; los parlantes pequeños deberán usarse a volumen moderado.</li>
+                  <li>No se permite el ingreso con instrumentos musicales amplificados ni instrumentos de percusión que generen ruidos elevados.</li>
+                  <li>Está prohibido fumar, consumir bebidas alcohólicas o sustancias prohibidas en espacios cerrados y abiertos del albergue.</li>
+                  <li>El encargado y/o responsable deberá controlar y regular la conducta del grupo.</li>
+                  <li>Se prohíbe cualquier conducta que incite o promueva la violencia.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Medio ambiente y servicios</h3>
+                <ol class="reglamento__lista">
+                  <li>Está prohibido dañar plantas, árboles y flores del predio.</li>
+                  <li>Los árboles frutales son propiedad del albergue y no pueden cortarse sus frutos.</li>
+                  <li>Uso responsable de agua, gas y electricidad, especialmente en duchas, baños y cocinas.</li>
+                  <li>El uso de la cocina es exclusivamente para la elaboración de alimentos que se consumirán en el albergue.</li>
+                  <li>Las delegaciones deberán llevar elementos de limpieza necesarios.</li>
+                  <li>No se permite el ingreso con mascotas.</li>
+                  <li>Mantener el portón de entrada cerrado y cuidar las pertenencias personales.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Responsabilidad y sanciones</h3>
+                <ol class="reglamento__lista">
+                  <li>El incumplimiento de cualquiera de los puntos del reglamento dará lugar a la elevación inmediata de un informe a la superioridad y a la aplicación de sanciones.</li>
+                  <li>El hecho de hospedarse implica conocer y aceptar el presente reglamento.</li>
+                  <li>La Dirección de Educación Física se reserva el derecho de modificar el reglamento sin previo aviso.</li>
+                </ol>
+              </section>
+            </div>
+          </details>
+
+          <details class="accordion__item" id="alto-verde">
+            <summary class="accordion__trigger">
+              Reglamento – Albergue Alto Verde
+              <svg class="icon icon--sm accordion__mark accordion__mark--closed" aria-hidden="true">
+                <use href="#i-plus"></use>
+              </svg>
+              <svg class="icon icon--sm accordion__mark accordion__mark--open" aria-hidden="true">
+                <use href="#i-minus"></use>
+              </svg>
+            </summary>
+            <div class="accordion__panel reglamento__panel">
+              <a
+                class="btn btn--secondary reglamento__pdf"
+                href="docs/REGLAMENTO%20GENERAL%20ALBERGUE%20ALTO%20VERDE.pdf"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
+                <span class="btn__label">Descargar reglamento completo</span>
+              </a>
+
+              <p class="reglamento__intro">
+                <strong>Reglamento general.</strong> Este albergue todavía no
+                cuenta con un reglamento propio. Hasta que se publique el
+                reglamento específico rige este documento, elaborado a partir de
+                las condiciones comunes de uso de los albergues recreativos de la
+                Universidad Nacional de Tucumán. Las condiciones particulares que
+                se informen al confirmar la reserva prevalecen sobre lo aquí
+                establecido.
+              </p>
+              <p class="reglamento__intro">
+                Capacidad: <strong>50 camas</strong> para alojamiento y
+                <strong>100 personas</strong> en visitas diurnas.
+              </p>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Horarios</h3>
+                <ol class="reglamento__lista">
+                  <li>El ingreso se realiza a partir de las 9:00 hs. y el egreso hasta las 18:00 hs.</li>
+                  <li>Si la delegación se retira después de las 12:00 hs., deberá abonar el importe correspondiente a media jornada adicional.</li>
+                  <li>Los horarios se coordinan con la administración del albergue al confirmar la reserva.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Delegaciones y tarifas</h3>
+                <ol class="reglamento__lista">
+                  <li>En delegaciones escolares está liberado de pago un adulto cada diez alumnos, por el total de la reserva, independientemente de la función que cumpla.</li>
+                  <li>Abonan todas las personas desde los 4 años de edad en adelante, tanto en delegaciones escolares como no escolares.</li>
+                  <li>Toda persona que ingrese al albergue, cualquiera sea su función o el tiempo de permanencia, debe figurar en el listado de la delegación y abonar la tarifa diaria completa.</li>
+                  <li>Si algún integrante necesita hospedarse en una habitación separada del resto, deberá abonar la totalidad de las camas de la habitación asignada, siempre que exista disponibilidad.</li>
+                  <li>Los familiares de docentes o responsables que ingresen deben figurar en el listado y abonar el importe correspondiente.</li>
+                  <li>Las tarifas vigentes son las que se informan en el proceso de reserva.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Listados y documentación</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado debe confeccionar un listado con la totalidad de los integrantes de la delegación.</li>
+                  <li>Bajo ninguna circunstancia el número de asistentes puede ser mayor al informado en la reserva.</li>
+                  <li>No puede ingresar ninguna persona que no figure en el listado.</li>
+                  <li>El listado debe discriminar cantidad de varones y mujeres para la asignación de habitaciones.</li>
+                  <li>Al confirmarse la estadía se emite una ficha de ingreso oficial, que debe presentarse en recepción.</li>
+                  <li>Está terminantemente prohibido adulterar la ficha de ingreso (tachar, sobrescribir, borrar o modificar).</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Pago de la estadía</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado de la delegación debe abonar el importe total de la estadía al momento del ingreso, sin excepción.</li>
+                  <li>Ante una reducción de la cantidad de asistentes: sin aviso previo se abona la totalidad de la reserva; con aviso de hasta dos días de anticipación se abona el 50% del valor estipulado.</li>
+                  <li>El comprobante de pago debe conservarse durante toda la estadía.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Uso de las instalaciones</h3>
+                <ol class="reglamento__lista">
+                  <li>El albergue se entrega limpio y ordenado y debe devolverse en las mismas condiciones.</li>
+                  <li>Todo deterioro de mobiliario o instalaciones debe abonarse antes del retiro.</li>
+                  <li>Está prohibido retirar colchones, almohadas, frazadas u otro mobiliario de sus sectores.</li>
+                  <li>Las actividades recreativas deben realizarse únicamente en los espacios habilitados.</li>
+                  <li>Los aires acondicionados no deben quedar encendidos sin personas en las habitaciones.</li>
+                  <li>Si el albergue cuenta con natatorio, su uso se ajusta a los horarios establecidos, a la presencia de guardavida y a la vestimenta adecuada; no se ingresa mojado a las habitaciones.</li>
+                  <li>Las delegaciones deben llevar sus propios elementos de limpieza e higiene.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Convivencia y prohibiciones</h3>
+                <ol class="reglamento__lista">
+                  <li>Está prohibido emitir ruidos o sonidos elevados que alteren la tranquilidad del albergue y sus alrededores.</li>
+                  <li>No se permite el ingreso con parlantes medianos o grandes; los parlantes pequeños deben usarse a volumen moderado.</li>
+                  <li>No se permite el ingreso con instrumentos musicales amplificados ni instrumentos de percusión que generen ruidos elevados.</li>
+                  <li>Está terminantemente prohibido fumar y consumir bebidas alcohólicas o sustancias prohibidas en espacios cerrados y abiertos, conforme a la Ley Provincial 8894.</li>
+                  <li>Sólo ingresan las personas registradas en el listado o autorizadas previamente.</li>
+                  <li>Se prohíbe cualquier conducta que incite o promueva la violencia.</li>
+                  <li>No se permite el ingreso con mascotas.</li>
+                  <li>El encargado debe controlar y regular la conducta del grupo.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Medio ambiente y servicios</h3>
+                <ol class="reglamento__lista">
+                  <li>Está prohibido dañar plantas, árboles y flores del predio.</li>
+                  <li>Los árboles frutales son propiedad del albergue y no pueden cortarse sus frutos.</li>
+                  <li>Debe hacerse un uso responsable del agua, el gas y la electricidad.</li>
+                  <li>El uso de la cocina es exclusivamente para elaborar alimentos que se consumirán en el albergue.</li>
+                  <li>Debe mantenerse el portón de entrada cerrado; el cuidado de los objetos personales corre por cuenta de la delegación.</li>
+                  <li>Se pide buena predisposición para compartir los espacios con otras delegaciones.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Responsabilidad y sanciones</h3>
+                <ol class="reglamento__lista">
+                  <li>El incumplimiento de cualquiera de los puntos da lugar a la elevación inmediata de un informe a la superioridad y a la aplicación de la sanción correspondiente.</li>
+                  <li>Al alojarse, los huéspedes declaran conocer y aceptar el presente reglamento.</li>
+                  <li>La Dirección se reserva el derecho de modificar el reglamento sin previo aviso.</li>
+                </ol>
+              </section>
+            </div>
+          </details>
+
+          <details class="accordion__item" id="quinta-agronomica">
+            <summary class="accordion__trigger">
+              Reglamento – Albergue Quinta Agronómica
+              <svg class="icon icon--sm accordion__mark accordion__mark--closed" aria-hidden="true">
+                <use href="#i-plus"></use>
+              </svg>
+              <svg class="icon icon--sm accordion__mark accordion__mark--open" aria-hidden="true">
+                <use href="#i-minus"></use>
+              </svg>
+            </summary>
+            <div class="accordion__panel reglamento__panel">
+              <a
+                class="btn btn--secondary reglamento__pdf"
+                href="docs/REGLAMENTO%20GENERAL%20ALBERGUE%20QUINTA%20AGRONOMICA.pdf"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
+                <span class="btn__label">Descargar reglamento completo</span>
+              </a>
+
+              <p class="reglamento__intro">
+                <strong>Reglamento general.</strong> Este albergue todavía no
+                cuenta con un reglamento propio. Hasta que se publique el
+                reglamento específico rige este documento, elaborado a partir de
+                las condiciones comunes de uso de los albergues recreativos de la
+                Universidad Nacional de Tucumán. Las condiciones particulares que
+                se informen al confirmar la reserva prevalecen sobre lo aquí
+                establecido.
+              </p>
+              <p class="reglamento__intro">
+                Capacidad: <strong>150 camas</strong> para alojamiento y
+                <strong>250 personas</strong> en visitas diurnas.
+              </p>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Horarios</h3>
+                <ol class="reglamento__lista">
+                  <li>El ingreso se realiza a partir de las 9:00 hs. y el egreso hasta las 18:00 hs.</li>
+                  <li>Si la delegación se retira después de las 12:00 hs., deberá abonar el importe correspondiente a media jornada adicional.</li>
+                  <li>Los horarios se coordinan con la administración del albergue al confirmar la reserva.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Delegaciones y tarifas</h3>
+                <ol class="reglamento__lista">
+                  <li>En delegaciones escolares está liberado de pago un adulto cada diez alumnos, por el total de la reserva, independientemente de la función que cumpla.</li>
+                  <li>Abonan todas las personas desde los 4 años de edad en adelante, tanto en delegaciones escolares como no escolares.</li>
+                  <li>Toda persona que ingrese al albergue, cualquiera sea su función o el tiempo de permanencia, debe figurar en el listado de la delegación y abonar la tarifa diaria completa.</li>
+                  <li>Si algún integrante necesita hospedarse en una habitación separada del resto, deberá abonar la totalidad de las camas de la habitación asignada, siempre que exista disponibilidad.</li>
+                  <li>Los familiares de docentes o responsables que ingresen deben figurar en el listado y abonar el importe correspondiente.</li>
+                  <li>Las tarifas vigentes son las que se informan en el proceso de reserva.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Listados y documentación</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado debe confeccionar un listado con la totalidad de los integrantes de la delegación.</li>
+                  <li>Bajo ninguna circunstancia el número de asistentes puede ser mayor al informado en la reserva.</li>
+                  <li>No puede ingresar ninguna persona que no figure en el listado.</li>
+                  <li>El listado debe discriminar cantidad de varones y mujeres para la asignación de habitaciones.</li>
+                  <li>Al confirmarse la estadía se emite una ficha de ingreso oficial, que debe presentarse en recepción.</li>
+                  <li>Está terminantemente prohibido adulterar la ficha de ingreso (tachar, sobrescribir, borrar o modificar).</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Pago de la estadía</h3>
+                <ol class="reglamento__lista">
+                  <li>El encargado de la delegación debe abonar el importe total de la estadía al momento del ingreso, sin excepción.</li>
+                  <li>Ante una reducción de la cantidad de asistentes: sin aviso previo se abona la totalidad de la reserva; con aviso de hasta dos días de anticipación se abona el 50% del valor estipulado.</li>
+                  <li>El comprobante de pago debe conservarse durante toda la estadía.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Uso de las instalaciones</h3>
+                <ol class="reglamento__lista">
+                  <li>El albergue se entrega limpio y ordenado y debe devolverse en las mismas condiciones.</li>
+                  <li>Todo deterioro de mobiliario o instalaciones debe abonarse antes del retiro.</li>
+                  <li>Está prohibido retirar colchones, almohadas, frazadas u otro mobiliario de sus sectores.</li>
+                  <li>Las actividades recreativas deben realizarse únicamente en los espacios habilitados.</li>
+                  <li>Los aires acondicionados no deben quedar encendidos sin personas en las habitaciones.</li>
+                  <li>Si el albergue cuenta con natatorio, su uso se ajusta a los horarios establecidos, a la presencia de guardavida y a la vestimenta adecuada; no se ingresa mojado a las habitaciones.</li>
+                  <li>Las delegaciones deben llevar sus propios elementos de limpieza e higiene.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Convivencia y prohibiciones</h3>
+                <ol class="reglamento__lista">
+                  <li>Está prohibido emitir ruidos o sonidos elevados que alteren la tranquilidad del albergue y sus alrededores.</li>
+                  <li>No se permite el ingreso con parlantes medianos o grandes; los parlantes pequeños deben usarse a volumen moderado.</li>
+                  <li>No se permite el ingreso con instrumentos musicales amplificados ni instrumentos de percusión que generen ruidos elevados.</li>
+                  <li>Está terminantemente prohibido fumar y consumir bebidas alcohólicas o sustancias prohibidas en espacios cerrados y abiertos, conforme a la Ley Provincial 8894.</li>
+                  <li>Sólo ingresan las personas registradas en el listado o autorizadas previamente.</li>
+                  <li>Se prohíbe cualquier conducta que incite o promueva la violencia.</li>
+                  <li>No se permite el ingreso con mascotas.</li>
+                  <li>El encargado debe controlar y regular la conducta del grupo.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Medio ambiente y servicios</h3>
+                <ol class="reglamento__lista">
+                  <li>Está prohibido dañar plantas, árboles y flores del predio.</li>
+                  <li>Los árboles frutales son propiedad del albergue y no pueden cortarse sus frutos.</li>
+                  <li>Debe hacerse un uso responsable del agua, el gas y la electricidad.</li>
+                  <li>El uso de la cocina es exclusivamente para elaborar alimentos que se consumirán en el albergue.</li>
+                  <li>Debe mantenerse el portón de entrada cerrado; el cuidado de los objetos personales corre por cuenta de la delegación.</li>
+                  <li>Se pide buena predisposición para compartir los espacios con otras delegaciones.</li>
+                </ol>
+              </section>
+
+              <section class="reglamento__seccion">
+                <h3 class="reglamento__subtitulo">Responsabilidad y sanciones</h3>
+                <ol class="reglamento__lista">
+                  <li>El incumplimiento de cualquiera de los puntos da lugar a la elevación inmediata de un informe a la superioridad y a la aplicación de la sanción correspondiente.</li>
+                  <li>Al alojarse, los huéspedes declaran conocer y aceptar el presente reglamento.</li>
+                  <li>La Dirección se reserva el derecho de modificar el reglamento sin previo aviso.</li>
+                </ol>
+              </section>
+            </div>
+          </details>
         </div>
-    </div>
 
-
-    <!-- ========================= -->
-    <!--     ALBERGUE AQUILINA     -->
-    <!-- ========================= -->
-    <button class="acordeon-btn">
-        Reglamento – Albergue Aquilina Soldati
-        <i class="fa-solid fa-chevron-down"></i>
-    </button>
-
-    <div class="acordeon-content">
-        <div class="acordeon-inner">
-
-            <!-- Botón PDF -->
-             <div class="pdf-container">
-
-            <a href="docs/REGLAMENTO PARA EL INGRESO ALBERGUE AQUILINA SOLDATI NUEVO.pdf" target="_blank" class="pdf-btn">
-                <i class="fa-solid fa-file-pdf"></i> Descargar Reglamento Completo
-            </a>
-             </div>
-
-                <p class="parrafoReglamento">⏰ <u>Horarios de ingreso</u></p>
-                    <ol>
-                        <li>Ingreso: a partir de las 9:00 hs.</li>
-                        <li>Egreso: hasta las 18:00 hs.</li>
-                        <li>En caso de retirarse después de las 12:00 hs, se deberá abonar el importe correspondiente a media jornada adicional.</li>
-                    </ol>
-
-                <p class="parrafoReglamento">👥 <u>Delegaciones y tarifas</u></p>
-                    <ol>
-                        <li>En delegaciones escolares, un adulto cada 10 alumnos no abona, tanto para la estadía como para el uso de la pileta, independientemente de la función que cumpla.</li>
-                        <li>Pagan todos los integrantes desde los 4 años de edad en adelante.</li>
-                        <li>Toda persona que ingrese al albergue, cualquiera sea su función o el tiempo de permanencia, debe figurar en el listado de la delegación y abonar la tarifa diaria completa.</li>
-                        <li>Si algún integrante necesita hospedarse en habitaciones separadas, deberá abonar la totalidad de las camas de la habitación asignada, siempre que exista disponibilidad.</li>
-                        <li>En delegaciones escolares, los familiares de docentes que ingresen por razones de fuerza mayor deberán figurar en el listado y abonar el importe correspondiente.</li>
-                    </ol>
-
-                <p class="parrafoReglamento">📝 <u>Listados y documentación</u></p>
-                    <ol>
-                        <li>El encargado deberá confeccionar un listado con la totalidad de los integrantes de la delegación.</li>
-                        <li>Bajo ninguna circunstancia el número de asistentes podrá ser mayor al informado.</li>
-                        <li>No podrá ingresar ninguna persona que no figure en el listado.</li>
-                        <li>El listado deberá discriminar cantidad de varones y mujeres para la correcta asignación de habitaciones.</li>
-                        <li>Al confirmarse la estadía, la Dirección de Educación Física emitirá una ficha de ingreso oficial, la cual deberá presentarse en recepción.</li>
-                        <li>Está terminantemente prohibido adulterar la ficha de ingreso (tachar, sobreescribir, borrar o modificar).</li>
-                    </ol>
-
-                <p class="parrafoReglamento">💰 <u>Pago de la estadía</u></p>
-                    <ol>
-                        <li>El encargado de la delegación deberá abonar el importe total de la estadía al momento del ingreso, sin excepción.</li>
-                        <li>Al realizar la reserva, deberá informarse la cantidad total de personas.</li>
-                        <li>En caso de reducción de la cantidad de asistentes:</li>
-                        <ol>
-                            <li>Sin aviso previo: se abona la totalidad de la reserva.</li>
-                            <li>Avisando con hasta 2 días de anticipación: se abona el 50% del valor estipulado.</li>
-                        </ol>
-                    </ol>
-
-                <p class="parrafoReglamento">🏢 <u>Uso de instalaciones</u></p>
-                    <ol>
-                        <li>El albergue se entrega limpio y ordenado y deberá ser devuelto en las mismas condiciones.</li>
-                        <li>Todo deterioro en mobiliario o instalaciones deberá ser abonado antes del retiro.</li>
-                        <li>Está prohibido retirar de las habitaciones colchones, almohadas, frazadas u otro mobiliario.</li>
-                        <li>Las actividades recreativas deberán realizarse únicamente en los espacios habilitados (canchas).</li>
-                        <li>El encargado deberá controlar que los aires acondicionados no queden encendidos sin personas en las habitaciones.</li>
-                    </ol>
-
-                <p class="parrafoReglamento">🏊 <u>Uso de la pileta</u></p>
-                    <ol>
-                        <li>El ingreso a la pileta se realizará en los horarios establecidos.</li>
-                        <li>Es obligatorio ingresar con vestimenta adecuada (ropa de baño, gorro y ojotas).</li>
-                        <li>Debe estar presente el guardavida y un responsable de la delegación.</li>
-                        <li>No está permitido ingresar mojados a las habitaciones luego del uso de la pileta.</li>
-                    </ol>
-
-                <p class="parrafoReglamento">🚭 <u>Prohibiciones generales</u></p>
-                    <ol>
-                        <li>Está prohibido emitir ruidos o sonidos elevados que alteren la tranquilidad del albergue y sus alrededores.</li>
-                        <li>No se permite el ingreso con parlantes medianos o grandes; los parlantes pequeños deberán usarse a volumen moderado.</li>
-                        <li>No se permite el ingreso con instrumentos musicales amplificados ni instrumentos de percusión que generen ruidos elevados.</li>
-                        <li>Está prohibido fumar, consumir bebidas alcohólicas o sustancias prohibidas en espacios cerrados y abiertos del albergue.</li>
-                        <li>El encargado y/o responsable deberá controlar y regular la conducta del grupo.</li>
-                        <li>Se prohíbe cualquier conducta que incite o promueva la violencia.</li>
-                    </ol>
-
-                <p class="parrafoReglamento">🌱 <u>Medio ambiente y servicios</u></p>
-                    <ol>
-                        <li>Está prohibido dañar plantas, árboles y flores del predio.</li>
-                        <li>Los árboles frutales son propiedad del albergue y no pueden cortarse sus frutos.</li>
-                        <li>Uso responsable de agua, gas y electricidad, especialmente en duchas, baños y cocinas.</li>
-                        <li>El uso de la cocina es exclusivamente para la elaboración de alimentos que se consumirán en el albergue.</li>
-                        <li>Las delegaciones deberán llevar elementos de limpieza necesarios.</li>
-                        <li>No se permite el ingreso con mascotas.</li>
-                        <li>Mantener el portón de entrada cerrado y cuidar las pertenencias personales.</li>
-                    </ol>
-                    
-                <p class="parrafoReglamento">⚠️ <u>Responsabilidad y sanciones</u></p>
-                    <ol>
-                        <li>El incumplimiento de cualquiera de los puntos del reglamento dará lugar a la elevación inmediata de un informe a la superioridad y a la aplicación de sanciones.</li>
-                        <li>El hecho de hospedarse implica conocer y aceptar el presente reglamento.</li>
-                        <li>La Dirección de Educación Física se reserva el derecho de modificar el reglamento sin previo aviso.</li>
-                    </ol>
-
-            <button class="volver-arriba" onclick="volverArriba()">
-        <i class="fa-solid fa-arrow-up"></i> Volver arriba
-    </button>
+        <div class="legal__back">
+          <a class="link link--with-icon" href="index.html">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            Volver al inicio
+          </a>
         </div>
-    
-    </div>
-</div>
-
+      </div>
     </main>
 
-    <footer>
-        <div class="container">
-            <div class="footer-content">
-                <img src="assets/img/brand/selloMayorLogo.png" alt="Universidad Nacional de Tucumán" class="footer-logo">
-                <div class="footer-text">
-                    <p>© 2025 Universidad Nacional de Tucumán. Todos los derechos reservados</p>
-                </div>
-            </div>
+    <footer class="footer">
+      <div class="container footer__top">
+        <div class="footer__brand">
+          <a class="brand brand--footer" href="index.html">
+            <span class="brand__name">Albergues recreativos</span>
+          </a>
+          <p class="footer__claim">
+            Estadías y visitas de un día en los albergues recreativos.
+          </p>
+          <p class="footer__entidad">
+            <img
+              class="footer__entidad-logo"
+              src="assets/img/brand/selloMayorLogo.png"
+              alt="Universidad Nacional de Tucumán"
+              width="400"
+              height="203"
+              loading="lazy"
+              decoding="async"
+            />
+          </p>
         </div>
+
+        <div class="footer__col">
+          <h3 class="footer__col-title">Reservas</h3>
+          <ul class="footer__list">
+            <li><a href="index.html#albergues">Albergues</a></li>
+            <li><a href="index.html#como-funciona">Cómo funciona</a></li>
+            <li><a href="index.html#buscador">Reservar</a></li>
+            <li><a href="mi-reserva.html">Mi reserva</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h3 class="footer__col-title">Condiciones</h3>
+          <ul class="footer__list">
+            <li><a href="index.html#ayuda">Cancelación y devoluciones</a></li>
+            <li><a href="index.html#ayuda">Horarios de ingreso y salida</a></li>
+            <li><a href="index.html#ayuda">Duración máxima de la estadía</a></li>
+            <li><a href="reglamento.html" aria-current="page">Reglamento</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h3 class="footer__col-title">Contacto</h3>
+          <ul class="footer__contact">
+            <li class="footer__contact-row">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"></use></svg>
+              <a class="footer__pending" href="#" data-placeholder="telefono">Teléfono a confirmar</a>
+            </li>
+            <li class="footer__contact-row">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-mail"></use></svg>
+              <a class="footer__pending" href="#" data-placeholder="correo">Correo a confirmar</a>
+            </li>
+          </ul>
+
+          <dl class="footer__hours">
+            <div class="footer__hours-row">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"></use></svg>
+              <dt>Ingreso</dt>
+              <dd class="footer__hours-value">09:00</dd>
+            </div>
+            <div class="footer__hours-row">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"></use></svg>
+              <dt>Salida</dt>
+              <dd class="footer__hours-value">18:00</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="footer__legal">
+        <div class="container footer__legal-inner">
+          <p>
+            <span class="footer__legal-org">Universidad Nacional de Tucumán</span>
+            Reservas de los albergues recreativos.
+          </p>
+          <ul class="footer__legal-list">
+            <li><a href="terminos.html">Términos y condiciones</a></li>
+            <li><a href="privacidad.html">Política de privacidad</a></li>
+            <li><a href="accesibilidad.html">Accesibilidad</a></li>
+          </ul>
+        </div>
+      </div>
     </footer>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.5.0/glide.min.js"></script>
-    <script src="script.js"></script>
-
-
-<script>
-const botones = document.querySelectorAll(".acordeon-btn");
-
-// Replace the entire botones.forEach loop with this improved version
-botones.forEach(btn => {
-    btn.addEventListener("click", () => {
-        const content = btn.nextElementSibling;
-        const isOpen = content.classList.contains("open");
-
-        if (isOpen) {
-            // Close with reflow trick for smooth animation
-            const handler = () => {
-                content.style.maxHeight = null; // Clean up after animation
-                content.removeEventListener('transitionend', handler);
-            };
-            content.addEventListener('transitionend', handler);
-
-            content.style.maxHeight = content.scrollHeight + 'px';
-            content.offsetHeight; // Trigger reflow to start transition
-            content.style.maxHeight = '0px';
-
-            content.classList.remove("open");
-            btn.classList.remove("active");
-        } else {
-            // Open
-            content.classList.add("open");
-            content.style.maxHeight = content.scrollHeight + 'px';
-            btn.classList.add("active");
-        }
-    });
-});
-
-
-function volverArriba() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-
-</script>
-
-<style>
-
-
-
-
-html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%; /* Ensure full height */
-}
-
-body {
-    display: flex; /* Use Flexbox for layout */
-    flex-direction: column; /* Stack elements vertically */
-}
-
-main {
-    flex: 1; /* Main content grows to fill available space, pushing footer down */
-}
-
-/* Ensure footer has no extra space below */
-footer {
-    margin-top: auto; /* Pushes footer to the bottom if content is short */
-    width: 100%; /* Full width */
-    
-}
-
-
-.container {
-    margin-bottom: 0 !important; /* Override any bottom margin */
-    padding-bottom: 0 !important; /* Override any bottom padding */
-}
-
-
-/* CONTENEDOR INTERNO */
-
-.acordeon-container {
-    margin-top: 30px;  /* Ajusta este valor según el espacio que quieras (ej: 20px, 40px) */
-}
-.acordeon-inner {
-    width: 80%;
-    margin: 0 auto;               /* centra el contenido */
-    padding: 20px 10px;    
-    padding-bottom: 30px;
-}
-
-/* LISTA MEJORADA */
-.acordeon-inner ol {
-    margin-left: 20px;
-    padding-left: 10px;
-}
-
-.acordeon-inner ol li {
-    margin-bottom: 12px;
-    line-height: 1.55;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-/* ICONOS */
-.li-icon {
-    color: var(--amarillo);
-    font-size: 1.1rem;
-    margin-top: 3px;
-}
-
-/* PDF BTN */
-.pdf-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--azul);
-    color: var(--blanco);
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-weight: 600;
-    text-decoration: none;
-    margin-bottom: 18px;
-    transition: 0.2s ease;
-}
-
-
-.pdf-btn:hover {
-    background: var(--celeste);
-    color: var(--gris-oscuro);
-}
-
-.pdf-container {
-    display: flex;
-    justify-content: flex-start;
-    width: 100%;
-}
-
-
-/* ACORDEÓN */
-.acordeon-content.open {
-    padding: 0 !important;
-}
-
-/* MEJOR MARGEN EN MOBILE */
-@media (max-width: 600px) {
-    .expand-btn {
-        width: 100%;
-        justify-content: center;
-    }
-}
-
-
-
-.acordeon-inner ol {
-    list-style-type: decimal !important;
-    margin-left: 25px;
-}
-
-.acordeon-inner ol li {
-    list-style-type: decimal !important;
-    display: list-item !important;
-}
-
-.acordeon-inner ol li::marker {
-    font-weight: 700;
-    color: var(--azul);
-}
-
-
-/* BOTONES DEL ACORDEÓN */
-.acordeon-btn {
-    width: 80%;                        /* 👉 80% del ancho */
-    margin: 0 auto 10px auto;          /* 👉 centrado */
-    background: var(--azul);
-    color: var(--blanco);
-    padding: 14px 20px;
-    font-size: 1.05rem;
-    font-weight: 600;
-    border-radius: 10px;
-    border: none;
-    display: flex;
-    justify-content: space-between;    /* icono a la derecha */
-    align-items: center;
-    cursor: pointer;
-    transition: 0.25s ease;            /* animación suave */
-}
-
-/* HOVER */
-.acordeon-btn:hover {
-    background: var(--celeste);
-    color: var(--gris-oscuro);
-    transform: translateY(-2px);       /* pequeño efecto de elevación */
-}
-
-/* Icono en hover */
-.acordeon-btn:hover i {
-    color: var(--gris-oscuro);
-}
-
-/* Estado abierto */
-.acordeon-btn.active {
-    background: var(--amarillo);
-    color: var(--gris-oscuro);
-}
-
-.acordeon-btn.active i {
-    color: var(--gris-oscuro);
-}
-
-.acordeon-content {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out;
-    padding: 0 20px; 
-}
-
-.acordeon-content.open {
-    padding: 20px 20px 30px 20px;
-}
-
-/* Estilo de íconos del reglamento general */
-.icono-regla {
-    color: var(--amarillo);
-    font-size: 1.2rem;
-    margin-right: 10px;
-}
-
-/* Lista con íconos */
-.reglamento-general {
-    list-style: none;
-    padding-left: 0 !important;
-}
-
-.reglamento-general li {
-    margin-bottom: 12px;
-    line-height: 1.55;
-    display: flex;
-    align-items: flex-start;
-}
-
-.volver-arriba {
-    background: var(--azul);
-    color: var(--blanco);
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-weight: 600;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    margin-top: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: 0.2s ease;
-        margin-left: auto;
-
-}
-
-.volver-arriba:hover {
-    background: var(--celeste);
-    color: var(--gris-oscuro);
-}
-
-
-.acordeon-inner p.intro-reglamento {
-    
-    font-weight: 700;        /* negrita */
-    
-    margin-bottom: 18px;     /* separación con los íconos */
-}
-
-/*///////////NUEVO ESTILO*/
-
-.acordeon-inner {
-    width: 80%;
-    margin: 0 auto;
-    padding: 25px 25px;
-    background: var(--blanco);
-    border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-    margin-top: 12px;
-    margin-bottom: 25px;
-    animation: fadeIn 0.3s ease;
-}
-
-/* Animación suave */
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Texto moderno */
-.acordeon-inner p,
-.acordeon-inner li {
-    font-size: 1.02rem;
-    line-height: 1.65;
-    color: var(--gris-oscuro);
-}
-
-/* Botón del acordeón */
-.acordeon-btn {
-    width: 80%;
-    margin: 0 auto 12px auto;
-    background: var(--blanco);
-    color: var(--azul);
-    padding: 15px 20px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    border-radius: 14px;
-    border: 2px solid var(--azul);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: pointer;
-    transition: 0.25s ease;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-}
-
-/* Hover moderno */
-.acordeon-btn:hover {
-    background: var(--azul);
-    color: var(--blanco);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
-}
-
-.acordeon-btn:hover i {
-    color: var(--blanco);
-}
-
-/* Estado abierto */
-.acordeon-btn.active {
-    background: var(--amarillo);
-    border-color: var(--amarillo);
-    color: var(--gris-oscuro);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.acordeon-btn.active i {
-    color: var(--gris-oscuro);
-}
-
-/* Listas del reglamento general */
-.reglamento-general li {
-    background: var(--gris-claro);
-    padding: 10px 14px;
-    border-radius: 10px;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: flex-start;
-}
-
-/* Iconos del reglamento general */
-.icono-regla {
-    color: var(--azul);
-    font-size: 1.2rem;
-    margin-right: 12px;
-    margin-top: 3px;
-}
-
-
-.pdf-btn,
-.volver-arriba {
-    background: var(--azul);
-    color: var(--blanco);
-    padding: 12px 18px;
-    border-radius: 10px;
-    font-weight: 700;
-    border: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: 0.25s ease;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
-}
-
-.pdf-btn:hover,
-.volver-arriba:hover {
-    background: var(--celeste);
-    color: var(--gris-oscuro);
-    transform: translateY(-3px);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
-}
-
-
-.reglamento-general li:last-child {
-    margin-bottom: 20px; /* Ajusta si necesitas más espacio */
-}
-
-
-</style>
-
-
-
-</body>
+  </body>
 </html>
