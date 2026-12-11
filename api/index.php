@@ -67,7 +67,9 @@ function exigePost(string $action): void
         'adminPlanillaAlojamiento',
         'adminUsuarioCrear', 'adminUsuarioEditar', 'adminAlbergueCrear', 'adminAlbergueEditar',
         'adminAlbergueSubirImagen', 'adminAlbergueSubirArchivo', 'adminConfigGuardar',
-        'adminConfiguracionEditar', 'procesarNotificaciones', 'tareasVencimiento',
+        'adminConfiguracionEditar', 'adminMpConfigGuardar', 'adminMpDesconectar', 'adminMpOAuthUrl',
+        'crearPagoMp',
+        'procesarNotificaciones', 'tareasVencimiento',
     ];
     if (in_array($action, $soloPost, true) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
         header('Allow: POST');
@@ -104,6 +106,54 @@ function limitaPublico(string $operacion, int $limite = 20, int $ventana = 900):
  * Si el navegador informa un origen, debe ser el mismo sitio. Esto bloquea
  * formularios cross-site sin exigir cambios en el panel existente.
  */
+function mpHttpJson(string $method, string $url, ?array $body = null, ?string $bearer = null): array
+{
+    $ch = curl_init($url);
+    $headers = ['Accept: application/json'];
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
+    curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+    if ($body !== null) {
+        $payload = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $headers[] = 'Content-Type: application/json';
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+    }
+    if ($bearer) {
+        $headers[] = 'Authorization: Bearer ' . $bearer;
+    }
+    curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+    $raw = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+    if ($raw === false) {
+        return ['ok' => false, 'status' => 0, 'error' => $err ?: 'Error de conexión', 'data' => null];
+    }
+    $data = json_decode($raw, true);
+    return ['ok' => $status >= 200 && $status < 300, 'status' => $status, 'error' => null, 'data' => $data];
+}
+
+function mpConfig(PDO $pdo): array
+{
+    $rows = $pdo->query("SELECT clave, valor FROM configuracion_sistema WHERE clave IN ('mp_client_id','mp_client_secret')")
+        ->fetchAll(PDO::FETCH_KEY_PAIR);
+    return [
+        'client_id' => trim((string) ($rows['mp_client_id'] ?? '')),
+        'client_secret' => trim((string) ($rows['mp_client_secret'] ?? '')),
+    ];
+}
+
+function mpRedirectUri(): string
+{
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    $base = $scheme . '://' . $host;
+    $script = (string) ($_SERVER['SCRIPT_NAME'] ?? '/api/index.php');
+    $dir = rtrim(str_replace('\\', '/', dirname($script)), '/');
+    if ($dir === '.') { $dir = ''; }
+    return $base . $dir . '/index.php?action=mpOauthCallback';
+}
+
 function validaOrigenMismoSitio(string $action): void
 {
     global $config;
@@ -112,6 +162,7 @@ function validaOrigenMismoSitio(string $action): void
         'adminUsuarioEditar', 'adminAlbergueCrear', 'adminAlbergueEditar',
         'adminAlbergueSubirImagen', 'adminAlbergueSubirArchivo', 'adminConfigGuardar',
         'adminConfiguracionEditar',
+        'adminMpConfigGuardar', 'adminMpDesconectar', 'adminMpOAuthUrl',
     ];
     if (!in_array($action, $adminMutaciones, true)) {
         return;
@@ -2345,6 +2396,163 @@ try {
             responder(['success' => true]);
             break;
 
+
+        // ---------- Mercado Pago (OAuth, super_admin) ----------
+        case 'adminMpEstado':
+            requiereRol(['super_admin']);
+            $cfg = mpConfig($pdo);
+            $cuenta = $pdo->query('SELECT mp_user_id, email, nickname, first_name, last_name, site_id, public_key, live_mode, scope, token_expires_at, connected_at, updated_at FROM mercadopago_cuenta WHERE id = 1')
+                ->fetch(PDO::FETCH_ASSOC);
+            responder([
+                'success' => true,
+                'conectado' => (bool) $cuenta,
+                'cuenta' => $cuenta ?: null,
+                'mp_client_id' => $cfg['client_id'],
+                'mp_client_secret_set' => $cfg['client_secret'] !== '',
+                'redirect_uri' => mpRedirectUri(),
+            ]);
+            break;
+
+        case 'adminMpConfigGuardar':
+            requiereRol(['super_admin']);
+            if (array_key_exists('mp_client_id', $_POST)) {
+                $v = trim((string) $_POST['mp_client_id']);
+                if (mb_strlen($v) > 120) {
+                    responder(['success' => false, 'message' => 'Client ID demasiado largo']);
+                }
+                $pdo->prepare("INSERT INTO configuracion_sistema (clave, valor, updated_at) VALUES ('mp_client_id', ?, NOW())
+                    ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, updated_at = NOW()")->execute([$v]);
+            }
+            if (array_key_exists('mp_client_secret', $_POST)) {
+                $v = trim((string) $_POST['mp_client_secret']);
+                // Vacio = no cambiar (para no obligar a reingresarlo siempre).
+                if ($v !== '') {
+                    if (mb_strlen($v) > 200) {
+                        responder(['success' => false, 'message' => 'Client Secret demasiado largo']);
+                    }
+                    $pdo->prepare("INSERT INTO configuracion_sistema (clave, valor, updated_at) VALUES ('mp_client_secret', ?, NOW())
+                        ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, updated_at = NOW()")->execute([$v]);
+                }
+            }
+            responder(['success' => true]);
+            break;
+
+        case 'adminMpOAuthUrl':
+            requiereRol(['super_admin']);
+            $cfg = mpConfig($pdo);
+            if ($cfg['client_id'] === '' || $cfg['client_secret'] === '') {
+                responder(['success' => false, 'message' => 'Configura primero el Client ID y Client Secret de la aplicacion Mercado Pago.']);
+            }
+            $state = bin2hex(random_bytes(16));
+            $_SESSION['mp_oauth_state'] = $state;
+            $_SESSION['mp_oauth_state_at'] = time();
+            $redirectUri = mpRedirectUri();
+            $url = 'https://auth.mercadopago.com/authorization?' . http_build_query([
+                'client_id' => $cfg['client_id'],
+                'response_type' => 'code',
+                'platform_id' => 'mp',
+                'state' => $state,
+                'redirect_uri' => $redirectUri,
+            ]);
+            responder(['success' => true, 'url' => $url]);
+            break;
+
+        case 'adminMpDesconectar':
+            requiereRol(['super_admin']);
+            $pdo->exec('DELETE FROM mercadopago_cuenta WHERE id = 1');
+            responder(['success' => true]);
+            break;
+
+        case 'mpOauthCallback':
+            // Callback publico (redirect desde Mercado Pago). Valida state contra sesion.
+            $error = trim((string) ($_GET['error'] ?? ''));
+            if ($error !== '') {
+                $desc = trim((string) ($_GET['error_description'] ?? $error));
+                header('Location: ../admin/index.html?mp=error&msg=' . rawurlencode($desc));
+                exit;
+            }
+            $state = trim((string) ($_GET['state'] ?? ''));
+            $code = trim((string) ($_GET['code'] ?? ''));
+            $stateOk = $state !== ''
+                && isset($_SESSION['mp_oauth_state'])
+                && hash_equals((string) $_SESSION['mp_oauth_state'], $state)
+                && isset($_SESSION['mp_oauth_state_at'])
+                && (time() - (int) $_SESSION['mp_oauth_state_at']) < 600;
+            unset($_SESSION['mp_oauth_state'], $_SESSION['mp_oauth_state_at']);
+            if (!$stateOk || $code === '') {
+                header('Location: ../admin/index.html?mp=error&msg=' . rawurlencode('Estado de OAuth invalido o expirado. Intenta de nuevo.'));
+                exit;
+            }
+            $cfg = mpConfig($pdo);
+            if ($cfg['client_id'] === '' || $cfg['client_secret'] === '') {
+                header('Location: ../admin/index.html?mp=error&msg=' . rawurlencode('Falta configurar Client ID/Secret.'));
+                exit;
+            }
+            $redirectUri = mpRedirectUri();
+            $tokenResp = mpHttpJson('POST', 'https://api.mercadopago.com/oauth/token', [
+                'grant_type' => 'authorization_code',
+                'client_id' => $cfg['client_id'],
+                'client_secret' => $cfg['client_secret'],
+                'code' => $code,
+                'redirect_uri' => $redirectUri,
+            ]);
+            if (!$tokenResp['ok'] || empty($tokenResp['data']['access_token'])) {
+                $msg = 'No se pudo obtener el token de Mercado Pago.';
+                if (is_array($tokenResp['data'])) {
+                    $msg .= ' ' . (string) ($tokenResp['data']['message'] ?? $tokenResp['data']['error'] ?? '');
+                }
+                header('Location: ../admin/index.html?mp=error&msg=' . rawurlencode(trim($msg)));
+                exit;
+            }
+            $td = $tokenResp['data'];
+            $accessToken = (string) $td['access_token'];
+            $refreshToken = isset($td['refresh_token']) ? (string) $td['refresh_token'] : null;
+            $publicKey = isset($td['public_key']) ? (string) $td['public_key'] : null;
+            $mpUserId = isset($td['user_id']) ? (int) $td['user_id'] : null;
+            $liveMode = isset($td['live_mode']) ? (bool) $td['live_mode'] : null;
+            $scope = isset($td['scope']) ? (string) $td['scope'] : null;
+            $expiresIn = isset($td['expires_in']) ? (int) $td['expires_in'] : null;
+            $expiresAt = $expiresIn ? date('c', time() + $expiresIn) : null;
+
+            // Datos de la cuenta
+            $me = mpHttpJson('GET', 'https://api.mercadopago.com/users/me', null, $accessToken);
+            $email = $nickname = $firstName = $lastName = $siteId = null;
+            if ($me['ok'] && is_array($me['data'])) {
+                $u = $me['data'];
+                $email = isset($u['email']) ? (string) $u['email'] : null;
+                $nickname = isset($u['nickname']) ? (string) $u['nickname'] : null;
+                $firstName = isset($u['first_name']) ? (string) $u['first_name'] : null;
+                $lastName = isset($u['last_name']) ? (string) $u['last_name'] : null;
+                $siteId = isset($u['site_id']) ? (string) $u['site_id'] : null;
+                if (!$mpUserId && isset($u['id'])) { $mpUserId = (int) $u['id']; }
+            }
+
+            $pdo->prepare(
+                'INSERT INTO mercadopago_cuenta (id, mp_user_id, email, nickname, first_name, last_name, site_id, access_token, refresh_token, public_key, live_mode, scope, token_expires_at, connected_at, updated_at)
+                 VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                 ON CONFLICT (id) DO UPDATE SET
+                    mp_user_id = EXCLUDED.mp_user_id,
+                    email = EXCLUDED.email,
+                    nickname = EXCLUDED.nickname,
+                    first_name = EXCLUDED.first_name,
+                    last_name = EXCLUDED.last_name,
+                    site_id = EXCLUDED.site_id,
+                    access_token = EXCLUDED.access_token,
+                    refresh_token = EXCLUDED.refresh_token,
+                    public_key = EXCLUDED.public_key,
+                    live_mode = EXCLUDED.live_mode,
+                    scope = EXCLUDED.scope,
+                    token_expires_at = EXCLUDED.token_expires_at,
+                    connected_at = NOW(),
+                    updated_at = NOW()'
+            )->execute([
+                $mpUserId, $email, $nickname, $firstName, $lastName, $siteId,
+                $accessToken, $refreshToken, $publicKey, $liveMode === null ? null : ($liveMode ? 't' : 'f'),
+                $scope, $expiresAt,
+            ]);
+
+            header('Location: ../admin/index.html?mp=ok');
+            exit;
         // Listado genérico de configuraciones (panel: meses_anticipacion, etc.)
         case 'adminConfiguraciones':
             requiereRol(['super_admin', 'admin']);
@@ -2405,6 +2613,112 @@ try {
             responder(['success' => true, 'clave' => $clave, 'valor' => $valor]);
             break;
 
+
+        case 'mpDisponible':
+            $cuentaMp = $pdo->query("SELECT 1 FROM mercadopago_cuenta WHERE id = 1 AND access_token IS NOT NULL AND access_token <> ''")->fetchColumn();
+            responder(['success' => true, 'disponible' => (bool) $cuentaMp]);
+            break;
+
+        // ---------- Pago con Mercado Pago (cliente) ----------
+        case 'crearPagoMp':
+            $codigo = strtoupper(trim(parametro('codigo')));
+            $dni = trim(parametro('dni'));
+            if ($codigo === '' || !preg_match('/^\d{7,8}$/', $dni)) {
+                responder(['success' => false, 'message' => 'Ingresa el codigo de reserva y el DNI del responsable.']);
+            }
+            limitaPublico('crearPagoMp-ip', 30, 900);
+            limitaPublico('crearPagoMp-' . $codigo, 10, 900);
+
+            $cuentaMp = $pdo->query('SELECT access_token, public_key FROM mercadopago_cuenta WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
+            if (!$cuentaMp || trim((string) ($cuentaMp['access_token'] ?? '')) === '') {
+                responder(['success' => false, 'message' => 'El pago con Mercado Pago no esta disponible en este momento.']);
+            }
+
+            $reserva = false;
+            $modalidad = '';
+            $tablaReserva = '';
+            foreach (['visita' => 'reservas_visitas', 'alojamiento' => 'reservas_alojamiento'] as $mod => $tabla) {
+                $stmt = $pdo->prepare(
+                    "SELECT id, codigo_publico, email, estado, inicio_at, pago_vence_at, monto_total, cantidad, responsable FROM {$tabla} WHERE codigo_publico = ? AND dni = ?"
+                );
+                $stmt->execute([$codigo, $dni]);
+                $encontrada = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($encontrada !== false) {
+                    $reserva = $encontrada;
+                    $modalidad = $mod;
+                    $tablaReserva = $tabla;
+                    break;
+                }
+            }
+            if ($reserva === false) {
+                responder(['success' => false, 'message' => 'No se encontro una reserva con ese codigo.']);
+            }
+
+            $pol = reservaPolitica($pdo);
+            $estado = reservaEstadoEfectivo(
+                (string) $reserva['estado'],
+                $reserva['pago_vence_at'] !== null ? (string) $reserva['pago_vence_at'] : null,
+                $reserva['inicio_at'] !== null ? (string) $reserva['inicio_at'] : null,
+                $pol
+            );
+            if ($estado !== 'Pre-Reserva') {
+                $mensaje = $estado === 'Cancelado'
+                    ? 'La reserva fue cancelada y no acepta pagos.'
+                    : (($estado === 'Vencido' || $estado === 'Vencida')
+                        ? 'El plazo de pago vencio. Tenes que hacer una nueva reserva.'
+                        : 'Esta reserva ya no esta pendiente de pago.');
+                responder(['success' => false, 'message' => $mensaje]);
+            }
+
+            $monto = (float) ($reserva['monto_total'] ?? 0);
+            if ($monto <= 0) {
+                responder(['success' => false, 'message' => 'La reserva no tiene un monto de pago definido.']);
+            }
+
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+            $baseUrl = $scheme . '://' . $host;
+            $titulo = 'Reserva ' . $codigo . ' - Albergue (' . $modalidad . ')';
+            $pref = mpHttpJson('POST', 'https://api.mercadopago.com/checkout/preferences', [
+                'items' => [[
+                    'id' => $codigo,
+                    'title' => $titulo,
+                    'quantity' => 1,
+                    'unit_price' => round($monto, 2),
+                    'currency_id' => 'ARS',
+                ]],
+                'external_reference' => $codigo,
+                'payer' => [
+                    'email' => (string) ($reserva['email'] ?? ''),
+                ],
+                'back_urls' => [
+                    'success' => $baseUrl . '/pago.html?mp=success&codigo=' . rawurlencode($codigo),
+                    'failure' => $baseUrl . '/pago.html?mp=failure&codigo=' . rawurlencode($codigo),
+                    'pending' => $baseUrl . '/pago.html?mp=pending&codigo=' . rawurlencode($codigo),
+                ],
+                'auto_return' => 'approved',
+                'statement_descriptor' => 'ALBERGUES UNT',
+                'metadata' => [
+                    'codigo' => $codigo,
+                    'modalidad' => $modalidad,
+                    'reserva_id' => (int) $reserva['id'],
+                ],
+            ], (string) $cuentaMp['access_token']);
+
+            if (!$pref['ok'] || empty($pref['data']['init_point'])) {
+                $msg = 'No se pudo iniciar el pago con Mercado Pago.';
+                if (is_array($pref['data'])) {
+                    $msg .= ' ' . (string) ($pref['data']['message'] ?? $pref['data']['error'] ?? '');
+                }
+                responder(['success' => false, 'message' => trim($msg)]);
+            }
+
+            responder([
+                'success' => true,
+                'init_point' => (string) $pref['data']['init_point'],
+                'preference_id' => (string) ($pref['data']['id'] ?? ''),
+            ]);
+            break;
         // ---------- Comprobantes de pago (cliente) ----------
         case 'subirComprobante':
             $codigo = strtoupper(trim(parametro('codigo')));

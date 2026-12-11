@@ -85,6 +85,24 @@
     cfgMailAdmin: f('cfgMailAdmin'),
     cfgCbu: f('cfgCbu'),
     cfgNotifMsg: f('cfgNotifMsg'),
+
+    mpEstadoBadge: f('mpEstadoBadge'),
+    mpCuentaBox: f('mpCuentaBox'),
+    mpNoCuentaBox: f('mpNoCuentaBox'),
+    mpCuentaNombre: f('mpCuentaNombre'),
+    mpCuentaEmail: f('mpCuentaEmail'),
+    mpCuentaId: f('mpCuentaId'),
+    mpCuentaSitio: f('mpCuentaSitio'),
+    mpCuentaModo: f('mpCuentaModo'),
+    mpCuentaFecha: f('mpCuentaFecha'),
+    btnMpDesconectar: f('btnMpDesconectar'),
+    formMpConfig: f('formMpConfig'),
+    mpClientId: f('mpClientId'),
+    mpClientSecret: f('mpClientSecret'),
+    mpSecretHint: f('mpSecretHint'),
+    mpRedirectUri: f('mpRedirectUri'),
+    btnMpConectar: f('btnMpConectar'),
+    mpMsg: f('mpMsg'),
   };
 
   // Estados del ciclo de vida (misma máquina para las dos modalidades).
@@ -274,6 +292,7 @@
     cargarListaAlbergues();
     cargarOpcionesAlbergues();
     cargarConfigNotificaciones();
+    cargarEstadoMp();
   }
 
   function cargarConfigNotificaciones() {
@@ -281,6 +300,49 @@
       ui.cfgMailAdmin.value = (j.config && j.config.mail_admin) ? j.config.mail_admin : '';
       ui.cfgCbu.value = (j.config && j.config.cbu_cobro) ? j.config.cbu_cobro : '';
     }).catch(function () {});
+  }
+
+  // ===================== Mercado Pago (super_admin) =====================
+
+  function mpMostrarMsg(texto, esError) {
+    if (!ui.mpMsg) { return; }
+    ui.mpMsg.textContent = texto;
+    ui.mpMsg.classList.toggle('error', !!esError);
+    ui.mpMsg.hidden = !texto;
+  }
+
+  function cargarEstadoMp() {
+    if (!ui.mpEstadoBadge) { return; }
+    ui.mpEstadoBadge.textContent = 'Cargando...';
+    mpMostrarMsg('', false);
+    llamar('adminMpEstado', new Map()).then(function (j) {
+      var c = j.cuenta;
+      if (j.conectado && c) {
+        ui.mpEstadoBadge.textContent = 'Conectada';
+        ui.mpEstadoBadge.classList.remove('error');
+        ui.mpCuentaBox.hidden = false;
+        ui.mpNoCuentaBox.hidden = true;
+        var nombre = [c.first_name, c.last_name].filter(Boolean).join(' ').trim() || c.nickname || '—';
+        ui.mpCuentaNombre.textContent = nombre;
+        ui.mpCuentaEmail.textContent = c.email || '—';
+        ui.mpCuentaId.textContent = c.mp_user_id || '—';
+        ui.mpCuentaSitio.textContent = c.site_id || '—';
+        ui.mpCuentaModo.textContent = c.live_mode ? 'Produccion' : 'Prueba (sandbox)';
+        ui.mpCuentaFecha.textContent = c.connected_at ? String(c.connected_at).replace('T', ' ').slice(0, 19) : '—';
+      } else {
+        ui.mpEstadoBadge.textContent = 'No conectada';
+        ui.mpCuentaBox.hidden = true;
+        ui.mpNoCuentaBox.hidden = false;
+      }
+      ui.mpClientId.value = j.mp_client_id || '';
+      ui.mpClientSecret.value = '';
+      ui.mpSecretHint.textContent = j.mp_client_secret_set ? 'Ya hay un Client Secret guardado. Deja vacio para no cambiarlo.' : 'No hay Client Secret guardado.';
+      ui.mpRedirectUri.value = j.redirect_uri || '';
+    }).catch(function (e) {
+      ui.mpEstadoBadge.textContent = 'Error';
+      ui.mpEstadoBadge.classList.add('error');
+      mpMostrarMsg(e.message || 'No se pudo cargar el estado de Mercado Pago', true);
+    });
   }
 
   function aplicarColumnasLector() {
@@ -1162,6 +1224,58 @@ ui.btnActualizar.addEventListener('click', function () {
     });
   });
 
+  if (ui.formMpConfig) {
+    ui.formMpConfig.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      mpMostrarMsg('', false);
+      var params = new Map();
+      params.set('mp_client_id', ui.mpClientId.value.trim());
+      params.set('mp_client_secret', ui.mpClientSecret.value.trim());
+      llamar('adminMpConfigGuardar', params).then(function () {
+        mpMostrarMsg('Credenciales guardadas.', false);
+        ui.mpClientSecret.value = '';
+        cargarEstadoMp();
+      }).catch(function (e) {
+        mpMostrarMsg(e.message || 'Error al guardar credenciales', true);
+      });
+    });
+  }
+
+  if (ui.btnMpConectar) {
+    ui.btnMpConectar.addEventListener('click', function () {
+      mpMostrarMsg('', false);
+      ui.btnMpConectar.disabled = true;
+      var params = new Map();
+      params.set('mp_client_id', ui.mpClientId.value.trim());
+      params.set('mp_client_secret', ui.mpClientSecret.value.trim());
+      // Guarda credenciales primero (el secret vacio no pisa el existente) y luego pide la URL OAuth.
+      llamar('adminMpConfigGuardar', params).then(function () {
+        return llamar('adminMpOAuthUrl', new Map());
+      }).then(function (j) {
+        window.location.href = j.url;
+      }).catch(function (e) {
+        mpMostrarMsg(e.message || 'No se pudo iniciar la conexion con Mercado Pago', true);
+        ui.btnMpConectar.disabled = false;
+      });
+    });
+  }
+
+  if (ui.btnMpDesconectar) {
+    ui.btnMpDesconectar.addEventListener('click', function () {
+      if (!window.confirm('Desvincular la cuenta de Mercado Pago? Ya no se podran cobrar reservas con esta cuenta.')) { return; }
+      mpMostrarMsg('', false);
+      ui.btnMpDesconectar.disabled = true;
+      llamar('adminMpDesconectar', new Map()).then(function () {
+        mpMostrarMsg('Cuenta desvinculada.', false);
+        cargarEstadoMp();
+      }).catch(function (e) {
+        mpMostrarMsg(e.message || 'No se pudo desvincular la cuenta', true);
+      }).finally(function () {
+        ui.btnMpDesconectar.disabled = false;
+      });
+    });
+  }
+
   // ===================== Inicio =====================
   ocultarMsg();
   resetFormUsuario();
@@ -1173,7 +1287,19 @@ ui.btnActualizar.addEventListener('click', function () {
     rol = j.rol;
     esLector = (rol === 'lector');
     estadoSesion(j.usuario);
-    if (rol === 'super_admin') { mostrarGestor(j.usuario); } else { mostrarPanel(j.usuario); }
+    if (rol === 'super_admin') {
+      mostrarGestor(j.usuario);
+      var qp = new URLSearchParams(window.location.search);
+      if (qp.get('mp') === 'ok') {
+        mpMostrarMsg('Cuenta de Mercado Pago vinculada correctamente.', false);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } else if (qp.get('mp') === 'error') {
+        mpMostrarMsg(qp.get('msg') || 'No se pudo vincular la cuenta de Mercado Pago.', true);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } else {
+      mostrarPanel(j.usuario);
+    }
   }).catch(function () {
     mostrarLogin();
   });

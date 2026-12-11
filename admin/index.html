@@ -147,6 +147,53 @@
         <p id="cfgNotifMsg" class="ayuda" hidden></p>
       </form>
     </div>
+
+    <div class="card" id="mpCard">
+      <div class="card-encabezado">
+        <h2>Mercado Pago</h2>
+        <span id="mpEstadoBadge" class="ayuda">Cargando...</span>
+      </div>
+
+      <div id="mpCuentaBox" class="bloque-editor" hidden>
+        <h4>Cuenta vinculada</h4>
+        <div class="mp-cuenta-datos">
+          <p><strong>Usuario:</strong> <span id="mpCuentaNombre"></span></p>
+          <p><strong>Email:</strong> <span id="mpCuentaEmail"></span></p>
+          <p><strong>ID de cuenta:</strong> <span id="mpCuentaId"></span></p>
+          <p><strong>Pais / sitio:</strong> <span id="mpCuentaSitio"></span></p>
+          <p><strong>Modo:</strong> <span id="mpCuentaModo"></span></p>
+          <p><strong>Conectada el:</strong> <span id="mpCuentaFecha"></span></p>
+        </div>
+        <div class="gestor-acciones" style="margin-top:12px;">
+          <button type="button" id="btnMpDesconectar" class="btn-sec">Desvincular cuenta</button>
+        </div>
+      </div>
+
+      <div id="mpNoCuentaBox" class="bloque-editor" hidden>
+        <p class="ayuda">No hay ninguna cuenta de Mercado Pago vinculada. Configura las credenciales de tu aplicacion y luego conecta una cuenta.</p>
+      </div>
+
+      <form id="formMpConfig" class="gestor-form" style="margin-top:12px;">
+        <div class="ancho-completo bloque-editor">
+          <h4>Aplicacion de Mercado Pago (OAuth)</h4>
+          <label class="ancho-completo">Client ID<br>
+            <input type="text" id="mpClientId" placeholder="Ej: 1234567890123456" autocomplete="off">
+          </label>
+          <label class="ancho-completo">Client Secret<br>
+            <input type="password" id="mpClientSecret" placeholder="Se mantiene si lo dejas vacio" autocomplete="new-password">
+            <small class="ayuda" id="mpSecretHint"></small>
+          </label>
+          <label class="ancho-completo">Redirect URI (configura esta URL en tu app de Mercado Pago)<br>
+            <input type="text" id="mpRedirectUri" readonly>
+          </label>
+        </div>
+        <div class="gestor-acciones ancho-completo">
+          <button type="submit">Guardar credenciales</button>
+          <button type="button" id="btnMpConectar">Conectar cuenta de Mercado Pago</button>
+        </div>
+        <p id="mpMsg" class="ayuda" hidden></p>
+      </form>
+    </div>
   </section>
 
   <!-- Modal: alta / edición de albergue -->

@@ -316,17 +316,92 @@
     });
   }
 
+  /* ------------------------------------------------------ Mercado Pago */
+
+  var mpBox = $('mpPagoBox');
+  var btnPagarMp = $('btnPagarMp');
+  var mpPagoMsg = $('mpPagoMsg');
+
+  function mpMsg(texto) {
+    if (!mpPagoMsg) return;
+    mpPagoMsg.textContent = texto || '';
+    if (texto) mpPagoMsg.removeAttribute('hidden'); else mpPagoMsg.setAttribute('hidden', '');
+  }
+
+  function consultarMpDisponible() {
+    if (!mpBox) return;
+    var url = (window.V2 && V2.API_URL) ? V2.API_URL : '../api/index.php';
+    fetch(url + '?action=mpDisponible', { method: 'GET', headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.success && j.disponible) {
+          mpBox.removeAttribute('hidden');
+        }
+      })
+      .catch(function () { /* sin MP disponible, no mostramos nada */ });
+  }
+
+  function pagarConMercadoPago() {
+    mpMsg('');
+    if (window.V2Validacion && !V2Validacion.revisar(form)) return;
+    var codigo = codigoNormalizado();
+    var dni = dniInput ? dniInput.value.trim() : '';
+    if (!codigo) { mpMsg('Ingresa el codigo de reserva.'); if (codigoInput) codigoInput.focus(); return; }
+    if (!/^\d{7,8}$/.test(dni)) { mpMsg('Ingresa el DNI del responsable (7 u 8 digitos).'); if (dniInput) dniInput.focus(); return; }
+    if (btnPagarMp) btnPagarMp.disabled = true;
+    mpMsg('Redirigiendo a Mercado Pago...');
+    var datos = new FormData();
+    datos.append('action', 'crearPagoMp');
+    datos.append('codigo', codigo);
+    datos.append('dni', dni);
+    var url = (window.V2 && V2.API_URL) ? V2.API_URL : '../api/index.php';
+    fetch(url, { method: 'POST', body: datos, headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (res.ok && res.j && res.j.success && res.j.init_point) {
+          window.location.href = res.j.init_point;
+          return;
+        }
+        mpMsg((res.j && res.j.message) || 'No se pudo iniciar el pago con Mercado Pago.');
+        if (btnPagarMp) btnPagarMp.disabled = false;
+      })
+      .catch(function () {
+        mpMsg('No se pudo conectar con el servidor. Intenta de nuevo.');
+        if (btnPagarMp) btnPagarMp.disabled = false;
+      });
+  }
+
+  if (btnPagarMp) btnPagarMp.addEventListener('click', pagarConMercadoPago);
+
+  function manejarRetornoMp() {
+    var params = new URLSearchParams(window.location.search);
+    var mp = params.get('mp');
+    if (!mp) return;
+    var codigo = params.get('codigo');
+    if (codigo && codigoInput && !codigoInput.value) codigoInput.value = codigo.toUpperCase();
+    if (mp === 'success') {
+      mostrarMensaje('El pago fue aprobado en Mercado Pago. La reserva quedara confirmada cuando se acredite (puede demorar unos instantes).');
+    } else if (mp === 'pending') {
+      mostrarMensaje('El pago quedo pendiente en Mercado Pago. Cuando se acredite, la reserva se confirmara.');
+    } else if (mp === 'failure') {
+      mostrarMensaje('El pago no se completo en Mercado Pago. Podes intentarlo de nuevo.');
+    }
+  }
+
   /* ------------------------------------------------------------- arranque */
 
   function iniciar() {
     form.classList.add('pago__card--js');
-    const codigoUrl = new URLSearchParams(window.location.search).get('codigo');
+    const params = new URLSearchParams(window.location.search);
+    const codigoUrl = params.get('codigo');
     if (codigoUrl && codigoInput) {
       codigoInput.value = codigoUrl.toUpperCase();
       limpiarMensaje();
     }
     if (boton) boton.disabled = true;
     estado(form.dataset.estado || 'sin-archivo');
+    consultarMpDisponible();
+    manejarRetornoMp();
   }
 
   iniciar();
