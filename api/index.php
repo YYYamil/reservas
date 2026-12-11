@@ -677,6 +677,8 @@ $actionsAdmin = [
     'adminAlbergues', 'adminAlbergueCrear', 'adminAlbergueEditar', 'adminAlbergueSubirImagen',
     'adminAlbergueSubirArchivo', 'adminConfig', 'adminConfigGuardar',
     'adminConfiguraciones', 'adminConfiguracionEditar', 'adminComprobante',
+    'adminMpEstado', 'adminMpConfigGuardar', 'adminMpDesconectar', 'adminMpOAuthUrl',
+    'mpOauthCallback',
 ];
 if (in_array($action, $actionsAdmin, true)) {
     ini_set('session.use_strict_mode', '1');
