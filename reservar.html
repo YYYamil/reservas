@@ -1437,6 +1437,18 @@
             <a class="btn btn--primary btn--lg" id="confirmacion-pago-link" href="pago.html">
               <span class="btn__label">Subir comprobante</span>
             </a>
+            <!-- Pago online: aparece solo si el super_admin vinculó Mercado
+                 Pago (reservar.js consulta mpDisponible). Redirige al
+                 checkout para pagar el total de la reserva. -->
+            <button
+              type="button"
+              class="btn btn--secondary"
+              id="confirmacion-mp-btn"
+              data-accion="pagar-mp"
+              hidden
+            >
+              <span class="btn__label">Pagar con Mercado Pago</span>
+            </button>
             <a class="btn btn--secondary" id="confirmacion-mireserva-link" href="mi-reserva.html">
               Ir a Mi reserva
             </a>
@@ -1531,8 +1543,8 @@
       </div>
     </footer>
 
-    <script src="assets/js/app.js"></script>
+    <script src="assets/js/app.js?v=20261213a"></script>
     <script src="assets/js/validacion.js"></script>
-    <script src="assets/js/reservar.js?v=20261210b"></script>
+    <script src="assets/js/reservar.js?v=20261213a"></script>
   </body>
 </html>

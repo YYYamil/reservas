@@ -1066,6 +1066,20 @@
     return `El plazo se mide contra el día de ingreso: el comprobante se acepta hasta ${ventana} h antes del ingreso.`;
   }
 
+  /* El checkout lo arma la API con el access token del vendedor vinculado; el
+     cliente final paga el total de la reserva con su cuenta de Mercado Pago. */
+  async function pagarMpConfirmacion(boton, codigoReserva, dniResponsable) {
+    if (!boton) return;
+    ponerBotonCargando(boton, true, 'Redirigiendo a Mercado Pago…');
+    limpiarAlerta();
+    try {
+      await V2.irAPagarMp(codigoReserva, dniResponsable);
+    } catch (error) {
+      ponerBotonCargando(boton, false);
+      mostrarAlerta(error.message || 'No se pudo iniciar el pago con Mercado Pago.', 'danger');
+    }
+  }
+
   function mostrarConfirmacion(json, modalidad, datos) {
     const codigo = json.codigoPublico || json.codigo_publico || String(json.idReserva || '');
     const monto = Number(json.montoTotal) || 0;
@@ -1093,6 +1107,24 @@
     const linkMiReserva = $('confirmacion-mireserva-link');
     if (linkPago) linkPago.href = `pago.html?codigo=${encodeURIComponent(codigo)}`;
     if (linkMiReserva) linkMiReserva.href = `mi-reserva.html?codigo=${encodeURIComponent(codigo)}`;
+
+    /* Pago online: la reserva recién creada está en Pre-Reserva. El botón
+       queda oculto hasta confirmar que el super_admin vinculó una cuenta de
+       Mercado Pago (action=mpDisponible). */
+    const mpBoton = $('confirmacion-mp-btn');
+    if (mpBoton) {
+      mpBoton.hidden = true;
+      mpBoton.disabled = false;
+      mpBoton.onclick = null;
+      const dniMp = V2.soloDigitos(datos.dni || '');
+      if (codigo && /^\d{7,8}$/.test(dniMp)) {
+        V2.mpDisponible().then((disponible) => {
+          if (!disponible) return;
+          mpBoton.hidden = false;
+          mpBoton.onclick = () => pagarMpConfirmacion(mpBoton, codigo, dniMp);
+        });
+      }
+    }
 
     const grid = qs('.wizard__grid');
     const steps = qs('.steps');
@@ -1156,7 +1188,8 @@
         mostrarConfirmacion(json, 'alojamiento', {
           cantidad: state.cantidadAlo,
           range: state.alo.range.slice(),
-          email
+          email,
+          dni
         });
       } catch (error) {
         mostrarAlerta(error.message || 'No se pudo crear la reserva. Probá de nuevo.', 'danger');
@@ -1235,7 +1268,8 @@
           fecha: state.visita.fechaISO,
           horaIngreso,
           horaEgreso,
-          email
+          email,
+          dni
         });
       } catch (error) {
         mostrarAlerta(error.message || 'No se pudo crear la visita. Probá de nuevo.', 'danger');

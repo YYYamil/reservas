@@ -274,6 +274,33 @@
     if (nodo) nodo.textContent = texto;
   }
 
+  /* --------------------------------------------------------- Mercado Pago */
+
+  /* El pago online existe solo si el super_admin vinculó una cuenta
+     (action=mpDisponible). Si la consulta falla, se trata como no disponible
+     y el botón de Mercado Pago no se muestra. */
+  async function mpDisponible() {
+    try {
+      const json = await apiGet('mpDisponible');
+      return Boolean(json && json.success && json.disponible);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  /* Crea el checkout con el access token del vendedor vinculado y devuelve el
+     init_point de Mercado Pago, donde el cliente final paga el total de su
+     reserva (puede hacerlo con su propia cuenta de Mercado Pago). La API
+     valida código, DNI, estado y monto antes de crear la preferencia. */
+  async function irAPagarMp(codigo, dni) {
+    const json = await apiPost('crearPagoMp', { codigo, dni });
+    if (!json || !json.success || !json.init_point) {
+      throw new Error((json && json.message) || 'No se pudo iniciar el pago con Mercado Pago.');
+    }
+    window.location.href = json.init_point;
+    return json;
+  }
+
   /* ------------------------------------------------------------- WhatsApp */
 
   function prepararStepper(input) {
@@ -344,6 +371,8 @@
     activarSeccion,
     estadoDeHash,
     textoNodo,
-    prepararStepper
+    prepararStepper,
+    mpDisponible,
+    irAPagarMp
   };
 })();

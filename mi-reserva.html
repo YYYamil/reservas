@@ -318,6 +318,18 @@
                   <svg class="icon icon--sm" aria-hidden="true"><use href="#i-upload"></use></svg>
                   <span class="btn__label">Subir comprobante</span>
                 </a>
+                <!-- Pago online: se habilita solo con la reserva en Pre-Reserva
+                     y si el super_admin vinculó Mercado Pago (mi-reserva.js
+                     consulta mpDisponible). -->
+                <button
+                  class="btn btn--secondary"
+                  type="button"
+                  id="consulta-mp-btn"
+                  data-accion="pagar-mp"
+                  hidden
+                >
+                  <span class="btn__label">Pagar con Mercado Pago</span>
+                </button>
                 <a class="btn btn--secondary" href="#" id="reserva-planilla" data-accion="planilla" hidden>
                   <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
                   <span class="btn__label">Completar Datos</span>
@@ -330,6 +342,7 @@
                   <span class="btn__label">Compartir por WhatsApp</span>
                 </button>
               </div>
+              <p class="field__error" id="consulta-mp-msg" role="alert" hidden></p>
               <p class="estado__help">Cancelar es una acción separada y requiere una confirmación.</p>
             </section>
 
@@ -577,8 +590,8 @@
       </div>
     </footer>
 
-    <script src="assets/js/app.js"></script>
+    <script src="assets/js/app.js?v=20261213a"></script>
     <script src="assets/js/validacion.js"></script>
-    <script src="assets/js/mi-reserva.js?v=20261209a"></script>
+    <script src="assets/js/mi-reserva.js?v=20261213a"></script>
   </body>
 </html>

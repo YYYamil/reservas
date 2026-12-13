@@ -23,6 +23,8 @@
   const alertaTexto = document.getElementById('consulta-alerta-texto');
   const comprobante = document.getElementById('comprobante-link');
   const pagoConsulta = document.getElementById('consulta-pago-link');
+  const pagoMp = document.getElementById('consulta-mp-btn');
+  const pagoMpMsg = document.getElementById('consulta-mp-msg');
   const compartir = document.getElementById('reserva-compartir');
   const planilla = document.getElementById('reserva-planilla');
   const planillaDetalle = document.getElementById('reserva-planilla-detalle');
@@ -159,6 +161,22 @@
       pagoConsulta.querySelector('.btn__label').textContent = habilitado ? 'Subir comprobante' : 'Comprobante no disponible';
       if (!habilitado) pagoConsulta.href = '#reserva-encontrada';
     }
+
+    /* Pago online: mismo criterio que el comprobante (solo Pre-Reserva) y
+       solo si el super_admin vinculó Mercado Pago. La consulta es asincrónica
+       para no demorar el render de los datos de la reserva. */
+    if (pagoMp) {
+      pagoMp.hidden = true;
+      pagoMp.disabled = false;
+      mpMensaje('');
+      if (reserva.estado === 'Pre-Reserva' && codigo && dniValido(dni)) {
+        V2.mpDisponible().then((disponible) => {
+          // Si mientras tanto se buscó otra reserva, no se muestra.
+          if (!disponible || ultimaReserva !== reserva) return;
+          pagoMp.hidden = false;
+        });
+      }
+    }
   }
 
   /* ------------------------------------------------------------ compartir */
@@ -252,7 +270,7 @@
 
   /* -------------------------------------------------------------- cancelar */
 
-  function ponerBotonCargando(boton, cargando) {
+  function ponerBotonCargando(boton, cargando, texto) {
     if (!boton) return;
     const etiqueta = boton.querySelector('.btn__label');
     if (etiqueta && !etiqueta.dataset.original) etiqueta.dataset.original = etiqueta.textContent;
@@ -262,7 +280,9 @@
     if (cargando) boton.setAttribute('aria-busy', 'true');
     else boton.removeAttribute('aria-busy');
     if (etiqueta) {
-      etiqueta.textContent = cargando ? 'Cancelando…' : (etiqueta.dataset.original || 'Cancelar la reserva');
+      etiqueta.textContent = cargando
+        ? (texto || 'Cancelando…')
+        : (etiqueta.dataset.original || 'Cancelar la reserva');
     }
   }
 
@@ -310,6 +330,40 @@
     }
   }
 
+  /* ------------------------------------------------------------- pagar MP */
+
+  /* Error del pago online: se muestra dentro del panel de la reserva
+     encontrada, no en el aviso de la búsqueda (que queda en otro estado). */
+  function mpMensaje(texto) {
+    if (!pagoMpMsg) return;
+    pagoMpMsg.textContent = texto || '';
+    if (texto) pagoMpMsg.removeAttribute('hidden');
+    else pagoMpMsg.setAttribute('hidden', '');
+  }
+
+  /* El checkout lo crea la API con el access token del vendedor vinculado; el
+     cliente final paga el total de la reserva con su cuenta de Mercado Pago. */
+  async function pagarConMercadoPago() {
+    if (!ultimaReserva || ultimaReserva.estado !== 'Pre-Reserva') return;
+
+    // Se usan el código y el DNI con los que se buscó la reserva, no lo que
+    // haya quedado escrito en el formulario después.
+    if (!codigo || !dniValido(dni)) {
+      irA('buscar-reserva');
+      mostrarAlerta('Volvé a buscar la reserva con el código y el DNI antes de pagar.');
+      return;
+    }
+
+    mpMensaje('');
+    ponerBotonCargando(pagoMp, true, 'Redirigiendo a Mercado Pago…');
+    try {
+      await V2.irAPagarMp(codigo, dni);
+    } catch (error) {
+      ponerBotonCargando(pagoMp, false);
+      mpMensaje(error.message || 'No se pudo iniciar el pago con Mercado Pago.');
+    }
+  }
+
   /* --------------------------------------------------------------- eventos */
 
   if (form) form.addEventListener('submit', confirmarBusqueda);
@@ -323,6 +377,7 @@
   if (pagoConsulta) pagoConsulta.addEventListener('click', (evento) => {
     if (pagoConsulta.getAttribute('aria-disabled') === 'true') evento.preventDefault();
   });
+  if (pagoMp) pagoMp.addEventListener('click', pagarConMercadoPago);
   if (planilla) planilla.addEventListener('click', (evento) => {
     if (planilla.getAttribute('aria-disabled') === 'true') evento.preventDefault();
   });
