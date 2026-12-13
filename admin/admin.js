@@ -156,13 +156,30 @@
     var codigo = String(r.codigo_publico || r.id_reserva || '');
     var pago = (pagosMp && codigo) ? pagosMp[codigo] : null;
     if (pago) {
-      // Badge amarillo: el pago está acreditado en la cuenta de Mercado Pago
-      // vinculada (ver action=adminPagosMp). El detalle va en el tooltip.
+      // Estado del pago según action=adminPagosMp (leído de pagos_mp).
+      // Aprobado = amarillo; reembolso/contracargo/anulación = rojo/gris.
+      var estadoPago = String(pago.status || 'approved');
+      var etiqueta = 'Pagado con MP';
+      var clase = 'badge-mp';
       var titulo = 'Pago acreditado en Mercado Pago';
-      if (pago.fecha) { titulo += ' el ' + String(pago.fecha).replace('T', ' ').slice(0, 19); }
+      if (estadoPago === 'refunded') {
+        etiqueta = 'Pago reembolsado';
+        clase = 'badge-mp badge-mp--refund';
+        titulo = 'Mercado Pago informó el reembolso del pago';
+      } else if (estadoPago === 'charged_back') {
+        etiqueta = 'Contracargo';
+        clase = 'badge-mp badge-mp--refund';
+        titulo = 'Mercado Pago informó un contracargo';
+      } else if (estadoPago === 'cancelled') {
+        etiqueta = 'Pago anulado';
+        clase = 'badge-mp badge-mp--void';
+        titulo = 'Mercado Pago informó la anulación del pago';
+      }
+      var fechaEstado = estadoPago === 'approved' ? pago.fecha : (pago.actualizado || pago.fecha);
+      if (fechaEstado) { titulo += ' el ' + String(fechaEstado).replace('T', ' ').slice(0, 19); }
       if (pago.monto) { titulo += ' — ' + formatoMonto(pago.monto); }
       if (pago.metodo) { titulo += ' (' + pago.metodo + ')'; }
-      html += '<br><span class="badge-mp" title="' + esc(titulo) + '">Pagado con MP</span>';
+      html += '<br><span class="' + clase + '" title="' + esc(titulo) + '">' + etiqueta + '</span>';
     }
     if (r.comprobante_id) {
       // Se usa API ('../api/index.php') y no 'api/index.php': este archivo se sirve

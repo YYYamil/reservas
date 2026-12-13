@@ -176,10 +176,12 @@ El panel debe vigilar la cola de `Devolver`: son obligaciones pendientes de pago
 
 Cada corrida:
 
-0. Antes del barrido, concilia los pagos de Mercado Pago de los últimos 7
-   días (`mpConciliarPagos`): guarda/actualiza `pagos_mp` y confirma las
-   `Pre-Reserva` pagadas en término. Si el webhook llegó, esta consulta no
-   encuentra nada nuevo. Nunca corta el barrido si MP no responde.
+0. Antes del barrido, concilia los pagos de Mercado Pago actualizados en los
+   últimos 7 días (`mpConciliarPagos`, filtra por `date_last_updated`): guarda
+   o actualiza `pagos_mp` y confirma las `Pre-Reserva` pagadas en término. Si
+   el webhook llegó, esta consulta no encuentra nada nuevo. Como también
+   detecta reembolsos y contracargos de pagos viejos, el badge del panel se
+   actualiza. Nunca corta el barrido si MP no responde.
 1. Pasa a `Vencido` las `Pre-Reserva` que llegaron a su límite y encola
    `vencimiento`. Libera el cupo.
 2. Encola `recordatorio` para las que vencen dentro de las próximas 12 h
@@ -206,8 +208,8 @@ heartbeat permite detectar que el cron se cayó.
 | `adminEstado` | Acepta `accion` = `aprobar` \| `rechazar` \| `anular` \| `devolver`. Valida la transición y no permite estados arbitrarios. Mantiene compatibilidad con el parámetro `estado` anterior. Al aprobar encola la confirmación al cliente y el aviso `validacion_admin` al administrador. |
 | `adminReservas` | Devuelve `estado_efectivo` (una `Pre-Reserva` vencida se muestra como `Vencido`). |
 | `crearPagoMp` | Crea la preferencia de Checkout Pro con el token de la cuenta vinculada (`notification_url` → `mpWebhook`). Solo acepta reservas en `Pre-Reserva` y dentro del plazo. |
-| `mpWebhook` | Público. No confía en el payload: consulta el pago en MP con el token de la cuenta y lo guarda en `pagos_mp`. Si está aprobado, en término y por el total, confirma la reserva (`Pre-Reserva` → `Confirmado`). Idempotente por `payment_id`. |
-| `adminPagosMp` | Lee `pagos_mp` (no consulta MP). El panel lo usa para el badge "Pagado con MP". |
+| `mpWebhook` | Público. No confía en el payload: consulta el pago en MP con el token de la cuenta y lo guarda en `pagos_mp`. Si está aprobado, en término y por el total, confirma la reserva (`Pre-Reserva` → `Confirmado`). Si MP informa reembolso, contracargo o anulación, actualiza el estado del pago (la reserva no se toca). Idempotente por `payment_id`. |
+| `adminPagosMp` | Lee `pagos_mp` (no consulta MP). Devuelve por código el estado más relevante (aprobado > reembolsado/contracargo > anulado). El panel lo usa para el badge de la columna Monto. |
 | `listarAlbergues` | Expone `horizonte_horas` y `fecha_minima_reserva` (primer día reservable, calculado en el servidor) para que el calendario deshabilite fechas sin depender del reloj del navegador. |
 | `tareasVencimiento` / `procesarNotificaciones` | Ejecutan el barrido. Devuelven `{recordatorios, vencidas, finalizadas, omitido}`. |
 
@@ -320,5 +322,5 @@ heartbeat permite detectar que el cron se cayó.
   (`T4b`), queda registrado en `pagos_mp` y el webhook reemplaza la validación
   manual para esos pagos.
 - Definir el tratamiento automático de reembolsos de Mercado Pago: hoy el pago
-  se actualiza a `refunded` (deja de mostrarse el badge) pero la reserva no
-  cambia de estado; el admin decide si corresponde `Devolver`.
+  se actualiza a `refunded` (el badge del panel pasa a "Pago reembolsado") pero
+  la reserva no cambia de estado; el admin decide si corresponde `Devolver`.

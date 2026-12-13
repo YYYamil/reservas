@@ -269,8 +269,10 @@ function mpPagoProcesar(PDO $pdo, array $pago, array $config): array
 }
 
 /**
- * Conciliación de respaldo: busca en Mercado Pago los pagos de los últimos
- * días y los pasa por mpPagoProcesar. Cubre webhooks perdidos o caídos.
+ * Conciliación de respaldo: busca en Mercado Pago los pagos actualizados en
+ * los últimos días y los pasa por mpPagoProcesar. Cubre webhooks perdidos o
+ * caídos y también reembolsos/contracargos de pagos viejos (por eso filtra por
+ * date_last_updated y no por date_created).
  * Nunca lanza: si MP no responde, devuelve el error en el array.
  */
 function mpConciliarPagos(PDO $pdo, array $config, int $dias = 30): array
@@ -294,12 +296,12 @@ function mpConciliarPagos(PDO $pdo, array $config, int $dias = 30): array
         $paginas = 0;
         do {
             $url = 'https://api.mercadopago.com/v1/payments/search?' . http_build_query([
-                'sort'       => 'date_created',
+                'sort'       => 'date_last_updated',
                 'criteria'   => 'desc',
-                'range'      => 'date_created',
+                'range'      => 'date_last_updated',
                 'begin_date' => $ini->format('Y-m-d\TH:i:s.vP'),
                 'end_date'   => $fin->format('Y-m-d\TH:i:s.vP'),
-                'limit'      => 100,
+                'limit'      => 50,
                 'offset'     => $offset,
             ]);
             $resp = mpHttpJson('GET', $url, null, $token);
@@ -359,9 +361,9 @@ function mpConciliarPagos(PDO $pdo, array $config, int $dias = 30): array
                 }
             }
 
-            $offset += 100;
+            $offset += 50;
             $paginas++;
-        } while (count($lote) === 100 && $paginas < 10);
+        } while (count($lote) === 50 && $paginas < 20);
 
         $res['consultado'] = true;
     } catch (Throwable $e) {

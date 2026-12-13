@@ -1694,9 +1694,11 @@ try {
             ]);
             break;
 
-        // ---------- Pagos acreditados en Mercado Pago (panel) ----------
+        // ---------- Pagos de Mercado Pago (panel) ----------
         // Lee la tabla pagos_mp (la llenan el webhook y la conciliación del
-        // cron). El panel cruza por código para mostrar el badge "Pagado con MP".
+        // cron). Devuelve, por código, el estado más relevante: aprobado >
+        // reembolsado/contracargo > anulado. El panel lo usa para el badge de
+        // la columna Monto.
         case 'adminPagosMp':
             requiereAdmin();
 
@@ -1705,18 +1707,26 @@ try {
                 $desde = '';
             }
 
-            $sqlPagos = "SELECT codigo_reserva, payment_id, monto, metodo, fecha_aprobado,
-                                COALESCE(fecha_aprobado, updated_at, created_at) AS fecha_ref
+            $sqlPagos = "SELECT codigo_reserva, payment_id, monto, metodo, status,
+                                fecha_aprobado, fecha_creado_mp, updated_at,
+                                COALESCE(fecha_aprobado, fecha_creado_mp, created_at) AS fecha_ref,
+                                CASE status
+                                    WHEN 'approved' THEN 3
+                                    WHEN 'refunded' THEN 2
+                                    WHEN 'charged_back' THEN 2
+                                    WHEN 'cancelled' THEN 1
+                                    ELSE 0
+                                END AS prioridad
                            FROM pagos_mp
-                          WHERE status = 'approved'
+                          WHERE status IN ('approved', 'refunded', 'charged_back', 'cancelled')
                             AND codigo_reserva IS NOT NULL
                             AND codigo_reserva <> ''";
             $paramsPagos = [];
             if ($desde !== '') {
-                $sqlPagos .= ' AND COALESCE(fecha_aprobado, updated_at, created_at) >= :desde';
+                $sqlPagos .= ' AND COALESCE(fecha_aprobado, fecha_creado_mp, created_at) >= :desde';
                 $paramsPagos['desde'] = $desde . ' 00:00:00';
             }
-            $sqlPagos .= ' ORDER BY codigo_reserva, fecha_ref DESC';
+            $sqlPagos .= ' ORDER BY codigo_reserva, prioridad DESC, fecha_ref DESC';
 
             $stmtPagos = $pdo->prepare($sqlPagos);
             $stmtPagos->execute($paramsPagos);
@@ -1725,13 +1735,15 @@ try {
             foreach ($stmtPagos->fetchAll(PDO::FETCH_ASSOC) as $filaPago) {
                 $codigoPago = strtoupper((string) $filaPago['codigo_reserva']);
                 if (isset($pagos[$codigoPago])) {
-                    continue; // ya se guardó el pago más reciente de ese código
+                    continue; // ya se guardó el estado más relevante de ese código
                 }
                 $pagos[$codigoPago] = [
-                    'id'     => (string) $filaPago['payment_id'],
-                    'monto'  => (float) $filaPago['monto'],
-                    'fecha'  => (string) ($filaPago['fecha_aprobado'] ?? ''),
-                    'metodo' => (string) ($filaPago['metodo'] ?? ''),
+                    'id'          => (string) $filaPago['payment_id'],
+                    'monto'       => (float) $filaPago['monto'],
+                    'fecha'       => (string) ($filaPago['fecha_aprobado'] ?: $filaPago['fecha_creado_mp'] ?: ''),
+                    'metodo'      => (string) ($filaPago['metodo'] ?? ''),
+                    'status'      => (string) $filaPago['status'],
+                    'actualizado' => (string) ($filaPago['updated_at'] ?? ''),
                 ];
             }
 
