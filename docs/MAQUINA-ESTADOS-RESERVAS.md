@@ -43,6 +43,7 @@ bloquear inventario.
 | T2 | `Pre-Reserva` | el cliente sube comprobante | `ahora < vencimiento` | `Comprobar` | ocupa | `comprobante_recibido` (cliente) + `pago_recibido` (admin, con el plazo de validación) |
 | T3 | `Pre-Reserva` | barrido: llega el vencimiento | `ahora >= vencimiento` | `Vencido` | **libera** | `vencimiento` |
 | T4 | `Comprobar` | admin `aprobar` | — | `Confirmado` | ocupa | `confirmacion` (cliente) + `validacion_admin` (admin, con el nombre de quien validó) |
+| T4b | `Pre-Reserva` | pago aprobado en Mercado Pago (webhook `mpWebhook` o conciliación del cron) | pago aprobado dentro del plazo y por el total o más | `Confirmado` (origen `mercadopago`) | ocupa | `confirmacion` (cliente) |
 | T5 | `Comprobar` | admin `rechazar` | motivo obligatorio | `Pre-Reserva` con nuevo plazo, o `Vencido` si no queda tiempo | ocupa / libera | `rechazo` |
 | T6 | `Pre-Reserva` | cliente cancela | antes del día de ingreso | `Cancelado` | **libera** | `cancelacion_cliente` |
 | T7 | `Comprobar` / `Confirmado` | cliente cancela | antes del día de ingreso | `Devolver` | **libera** | `devolucion` |
@@ -175,6 +176,10 @@ El panel debe vigilar la cola de `Devolver`: son obligaciones pendientes de pago
 
 Cada corrida:
 
+0. Antes del barrido, concilia los pagos de Mercado Pago de los últimos 7
+   días (`mpConciliarPagos`): guarda/actualiza `pagos_mp` y confirma las
+   `Pre-Reserva` pagadas en término. Si el webhook llegó, esta consulta no
+   encuentra nada nuevo. Nunca corta el barrido si MP no responde.
 1. Pasa a `Vencido` las `Pre-Reserva` que llegaron a su límite y encola
    `vencimiento`. Libera el cupo.
 2. Encola `recordatorio` para las que vencen dentro de las próximas 12 h
@@ -200,6 +205,9 @@ heartbeat permite detectar que el cron se cayó.
 | `cancelarReserva` | Aplica la política de devolución y bloquea el día de ingreso. `Pre-Reserva` → `Cancelado`; pagada → `Devolver`. |
 | `adminEstado` | Acepta `accion` = `aprobar` \| `rechazar` \| `anular` \| `devolver`. Valida la transición y no permite estados arbitrarios. Mantiene compatibilidad con el parámetro `estado` anterior. Al aprobar encola la confirmación al cliente y el aviso `validacion_admin` al administrador. |
 | `adminReservas` | Devuelve `estado_efectivo` (una `Pre-Reserva` vencida se muestra como `Vencido`). |
+| `crearPagoMp` | Crea la preferencia de Checkout Pro con el token de la cuenta vinculada (`notification_url` → `mpWebhook`). Solo acepta reservas en `Pre-Reserva` y dentro del plazo. |
+| `mpWebhook` | Público. No confía en el payload: consulta el pago en MP con el token de la cuenta y lo guarda en `pagos_mp`. Si está aprobado, en término y por el total, confirma la reserva (`Pre-Reserva` → `Confirmado`). Idempotente por `payment_id`. |
+| `adminPagosMp` | Lee `pagos_mp` (no consulta MP). El panel lo usa para el badge "Pagado con MP". |
 | `listarAlbergues` | Expone `horizonte_horas` y `fecha_minima_reserva` (primer día reservable, calculado en el servidor) para que el calendario deshabilite fechas sin depender del reloj del navegador. |
 | `tareasVencimiento` / `procesarNotificaciones` | Ejecutan el barrido. Devuelven `{recordatorios, vencidas, finalizadas, omitido}`. |
 
@@ -235,10 +243,11 @@ heartbeat permite detectar que el cron se cayó.
    php api/tests/aplicar_migracion.php api/migrations/2026-10-29_1_maquina_estados_y_liberacion.sql
    php api/tests/aplicar_migracion.php api/migrations/2026-10-29_2_comprobante_recibido_y_plazo_validacion.sql
    php api/tests/aplicar_migracion.php api/migrations/2026-10-29_3_validacion_admin.sql
+   php api/tests/aplicar_migracion.php api/migrations/2026-12-13_pagos_mp.sql
    ```
    Son aditivas e idempotentes. Agregan columnas, backfill de `inicio_at`, CHECK de
-   estados (`NOT VALID`), columnas de comprobantes, tipos de evento y la vista
-   actualizada.
+   estados (`NOT VALID`), columnas de comprobantes, tipos de evento, la vista
+   actualizada y la tabla `pagos_mp` (pagos de Mercado Pago persistidos).
 2. Configurar el cron cada 15 minutos:
    ```
    */15 * * * * curl -s "https://<host>/api/index.php?action=procesarNotificaciones&token=<cron_token>"
@@ -299,6 +308,10 @@ heartbeat permite detectar que el cron se cayó.
 - Evaluar (con datos) si el borde de devolución de 48 h debe alinearse con el
   corte de venta de 66 h para cerrar la ventana en que se devuelve el 100 % y
   el cupo ya no se puede vender online.
-- Si se incorpora pasarela de pago, el estado `Comprobar` pasa a ser un paso
-  automático y el `vencimiento` debe alinearse con la expiración de la
-  preferencia de pago.
+- ~~Si se incorpora pasarela de pago, el estado `Comprobar` pasa a ser un paso
+  automático.~~ **Hecho con Mercado Pago:** el pago aprobado confirma directo
+  (`T4b`), queda registrado en `pagos_mp` y el webhook reemplaza la validación
+  manual para esos pagos.
+- Definir el tratamiento automático de reembolsos de Mercado Pago: hoy el pago
+  se actualiza a `refunded` (deja de mostrarse el badge) pero la reserva no
+  cambia de estado; el admin decide si corresponde `Devolver`.

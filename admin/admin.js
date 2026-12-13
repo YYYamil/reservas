@@ -511,14 +511,8 @@
     });
     if (!desde) { return Promise.resolve({}); }
 
-    var hoy = new Date();
-    var hasta = hoy.getFullYear() + '-' +
-      String(hoy.getMonth() + 1).padStart(2, '0') + '-' +
-      String(hoy.getDate()).padStart(2, '0');
-
     var params = new Map();
     params.set('desde', desde);
-    params.set('hasta', hasta);
     return llamar('adminPagosMp', params).then(function (j) {
       return (j && j.pagos) ? j.pagos : {};
     }).catch(function (e) {

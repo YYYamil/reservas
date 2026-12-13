@@ -111,6 +111,7 @@ $db->exec("TRUNCATE TABLE reserva_alojamiento_dias RESTART IDENTITY CASCADE");
 $db->exec("TRUNCATE TABLE notificaciones_email RESTART IDENTITY CASCADE");
 $db->exec("TRUNCATE TABLE reservas_visitas RESTART IDENTITY CASCADE");
 $db->exec("TRUNCATE TABLE reservas_alojamiento RESTART IDENTITY CASCADE");
+$db->exec("TRUNCATE TABLE pagos_mp");
 $db->exec("ALTER SEQUENCE reserva_publica_seq RESTART WITH 1");
 
 // El envío inmediato se apaga ANTES de crear reservas: este test usa
@@ -902,6 +903,7 @@ $db->exec("TRUNCATE TABLE reservas_visitas RESTART IDENTITY CASCADE");
 $db->exec("TRUNCATE TABLE reservas_alojamiento RESTART IDENTITY CASCADE");
 $db->exec("TRUNCATE TABLE comprobantes RESTART IDENTITY CASCADE");
 $db->exec("TRUNCATE TABLE notificaciones_email RESTART IDENTITY CASCADE");
+$db->exec("TRUNCATE TABLE pagos_mp");
 $db->exec("ALTER SEQUENCE reserva_publica_seq RESTART WITH 1");
 // Claves que crea este mismo test: se eliminan para no dejar configuracion
 // ficticia (los defaults del sistema son 3 meses y un mail_admin vacio).

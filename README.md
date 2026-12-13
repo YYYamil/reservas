@@ -157,10 +157,11 @@ principales:
 
 - Públicas: `listarAlbergues`, `obtenerDisponibilidadDia`,
   `disponibilidadAlojamientoMes`, `crearReserva`, `crearReservaAlojamiento`,
-  `consultarReserva`, `cancelarReserva`, `subirComprobante`.
+  `consultarReserva`, `cancelarReserva`, `subirComprobante`, `crearPagoMp`,
+  `mpDisponible` y `mpWebhook` (avisos de Mercado Pago).
 - Administrativas (sesión): `adminLogin/Logout/Sesion`, `adminReservas`,
   `adminEstado`, `adminComprobante`, `adminAlbergues`, `adminUsuarios`,
-  `adminConfig*`, etc.
+  `adminConfig*`, `adminMp*`, `adminPagosMp`, etc.
 - Operativas/cron (token): `procesarNotificaciones`, `tareasVencimiento`.
 
 La referencia detallada de contratos e IDs de integración está en

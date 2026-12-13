@@ -527,7 +527,7 @@ function plantillaCorreo(string $tipoEvento, array $r, string $appUrl = '', ?PDO
 
         case 'confirmacion':
             $asunto = "Reserva {$codigo} CONFIRMADA - {$alb}";
-            $intro  = 'Verificamos tu comprobante de pago y tu reserva quedó confirmada. ¡Te esperamos!';
+            $intro  = 'Registramos el pago de tu reserva y quedó confirmada. ¡Te esperamos!';
             $nota   = 'Presentate con el código de reserva y el DNI del responsable. Ante cualquier duda comunicate al (0381) 452-6408.';
             return [$asunto, $base('Reserva confirmada', $intro, $nota, null)];
 

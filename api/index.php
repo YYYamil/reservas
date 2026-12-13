@@ -24,6 +24,7 @@ declare(strict_types=1);
 require __DIR__ . '/db.php';
 require __DIR__ . '/notificaciones.php';
 require __DIR__ . '/reservas_estado.php';
+require __DIR__ . '/mercadopago.php';
 
 $config = require __DIR__ . '/config.php';
 date_default_timezone_set($config['timezone']);
@@ -106,53 +107,6 @@ function limitaPublico(string $operacion, int $limite = 20, int $ventana = 900):
  * Si el navegador informa un origen, debe ser el mismo sitio. Esto bloquea
  * formularios cross-site sin exigir cambios en el panel existente.
  */
-function mpHttpJson(string $method, string $url, ?array $body = null, ?string $bearer = null): array
-{
-    $ch = curl_init($url);
-    $headers = ['Accept: application/json'];
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
-    curl_setopt($ch, CURLOPT_TIMEOUT, 20);
-    if ($body !== null) {
-        $payload = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $headers[] = 'Content-Type: application/json';
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-    }
-    if ($bearer) {
-        $headers[] = 'Authorization: Bearer ' . $bearer;
-    }
-    curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-    $raw = curl_exec($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $err = curl_error($ch);
-    curl_close($ch);
-    if ($raw === false) {
-        return ['ok' => false, 'status' => 0, 'error' => $err ?: 'Error de conexión', 'data' => null];
-    }
-    $data = json_decode($raw, true);
-    return ['ok' => $status >= 200 && $status < 300, 'status' => $status, 'error' => null, 'data' => $data];
-}
-
-function mpConfig(PDO $pdo): array
-{
-    $rows = $pdo->query("SELECT clave, valor FROM configuracion_sistema WHERE clave IN ('mp_client_id','mp_client_secret')")
-        ->fetchAll(PDO::FETCH_KEY_PAIR);
-    return [
-        'client_id' => trim((string) ($rows['mp_client_id'] ?? '')),
-        'client_secret' => trim((string) ($rows['mp_client_secret'] ?? '')),
-    ];
-}
-
-function mpRedirectUri(): string
-{
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
-    $base = $scheme . '://' . $host;
-    $script = (string) ($_SERVER['SCRIPT_NAME'] ?? '/api/index.php');
-    $dir = rtrim(str_replace('\\', '/', dirname($script)), '/');
-    if ($dir === '.') { $dir = ''; }
-    return $base . $dir . '/index.php?action=mpOauthCallback';
-}
 
 function validaOrigenMismoSitio(string $action): void
 {
@@ -1740,90 +1694,45 @@ try {
             break;
 
         // ---------- Pagos acreditados en Mercado Pago (panel) ----------
-        // Devuelve los pagos aprobados agrupados por código de reserva
-        // (external_reference de la preferencia). El panel los cruza con la
-        // grilla para mostrar el badge "Pagado con MP". No modifica datos.
+        // Lee la tabla pagos_mp (la llenan el webhook y la conciliación del
+        // cron). El panel cruza por código para mostrar el badge "Pagado con MP".
         case 'adminPagosMp':
             requiereAdmin();
 
-            $cuentaMp = $pdo->query('SELECT access_token FROM mercadopago_cuenta WHERE id = 1')
-                ->fetch(PDO::FETCH_ASSOC);
-            $tokenMp = trim((string) ($cuentaMp['access_token'] ?? ''));
-            if ($tokenMp === '') {
-                responder(['success' => true, 'disponible' => false, 'pagos' => []]);
-            }
-
             $desde = trim(parametro('desde'));
-            $hasta = trim(parametro('hasta'));
-            if ($desde === '' || !esFechaISOValida($desde)) {
-                $desde = date('Y-m-d', strtotime('-365 days'));
-            }
-            if ($hasta === '' || !esFechaISOValida($hasta)) {
-                $hasta = date('Y-m-d');
-            }
-            if ($desde > $hasta) {
-                [$desde, $hasta] = [$hasta, $desde];
-            }
-            // La ventana de consulta a Mercado Pago se acota a 365 días.
-            if (strtotime($desde) < strtotime('-365 days', strtotime($hasta))) {
-                $desde = date('Y-m-d', strtotime('-365 days', strtotime($hasta)));
+            if ($desde !== '' && !esFechaISOValida($desde)) {
+                $desde = '';
             }
 
-            $zonaMp = reservaZona($config);
-            $iniMp = (new DateTimeImmutable($desde . ' 00:00:00', $zonaMp))->format('Y-m-d\TH:i:s.vP');
-            $finMp = (new DateTimeImmutable($hasta . ' 23:59:59', $zonaMp))->format('Y-m-d\TH:i:s.vP');
+            $sqlPagos = "SELECT codigo_reserva, payment_id, monto, metodo, fecha_aprobado,
+                                COALESCE(fecha_aprobado, updated_at, created_at) AS fecha_ref
+                           FROM pagos_mp
+                          WHERE status = 'approved'
+                            AND codigo_reserva IS NOT NULL
+                            AND codigo_reserva <> ''";
+            $paramsPagos = [];
+            if ($desde !== '') {
+                $sqlPagos .= ' AND COALESCE(fecha_aprobado, updated_at, created_at) >= :desde';
+                $paramsPagos['desde'] = $desde . ' 00:00:00';
+            }
+            $sqlPagos .= ' ORDER BY codigo_reserva, fecha_ref DESC';
+
+            $stmtPagos = $pdo->prepare($sqlPagos);
+            $stmtPagos->execute($paramsPagos);
 
             $pagos = [];
-            $offset = 0;
-            $paginas = 0;
-            do {
-                $urlPagos = 'https://api.mercadopago.com/v1/payments/search?' . http_build_query([
-                    'sort'       => 'date_created',
-                    'criteria'   => 'desc',
-                    'range'      => 'date_created',
-                    'begin_date' => $iniMp,
-                    'end_date'   => $finMp,
-                    'status'     => 'approved',
-                    'limit'      => 100,
-                    'offset'     => $offset,
-                ]);
-                $respPagos = mpHttpJson('GET', $urlPagos, null, $tokenMp);
-                if (!$respPagos['ok'] || !is_array($respPagos['data'])) {
-                    $detalle = is_array($respPagos['data'])
-                        ? (string) ($respPagos['data']['message'] ?? $respPagos['data']['error'] ?? '')
-                        : '';
-                    responder([
-                        'success' => false,
-                        'message' => trim('No se pudieron consultar los pagos de Mercado Pago. ' . $detalle),
-                    ]);
+            foreach ($stmtPagos->fetchAll(PDO::FETCH_ASSOC) as $filaPago) {
+                $codigoPago = strtoupper((string) $filaPago['codigo_reserva']);
+                if (isset($pagos[$codigoPago])) {
+                    continue; // ya se guardó el pago más reciente de ese código
                 }
-
-                $lote = $respPagos['data']['results'] ?? [];
-                if (!is_array($lote)) {
-                    $lote = [];
-                }
-                foreach ($lote as $pago) {
-                    $codigoPago = strtoupper(trim((string) ($pago['external_reference'] ?? '')));
-                    if ($codigoPago === '') {
-                        continue;
-                    }
-                    $fechaPago = (string) ($pago['date_approved'] ?? $pago['date_created'] ?? '');
-                    // Ante más de un pago aprobado para la misma reserva se
-                    // conserva el más reciente.
-                    if (isset($pagos[$codigoPago])
-                        && strcmp($pagos[$codigoPago]['fecha'], $fechaPago) >= 0) {
-                        continue;
-                    }
-                    $pagos[$codigoPago] = [
-                        'id'     => (string) ($pago['id'] ?? ''),
-                        'monto'  => (float) ($pago['transaction_amount'] ?? 0),
-                        'fecha'  => $fechaPago,
-                        'metodo' => (string) ($pago['payment_method_id'] ?? ''),
-                    ];
-                }
-                $offset += 100;
-                $paginas++;
-            } while (count($lote) === 100 && $paginas < 10);
+                $pagos[$codigoPago] = [
+                    'id'     => (string) $filaPago['payment_id'],
+                    'monto'  => (float) $filaPago['monto'],
+                    'fecha'  => (string) ($filaPago['fecha_aprobado'] ?? ''),
+                    'metodo' => (string) ($filaPago['metodo'] ?? ''),
+                ];
+            }
 
             // Un lector solo ve las reservas de sus albergues: el mapa de pagos
             // se recorta igual, para no filtrar códigos de otros albergues.
@@ -1846,7 +1755,6 @@ try {
                 'success'    => true,
                 'disponible' => true,
                 'desde'      => $desde,
-                'hasta'      => $hasta,
                 'pagos'      => $pagos,
             ]);
             break;
@@ -2728,6 +2636,62 @@ try {
             break;
 
 
+        // ---------- Webhook de Mercado Pago ----------
+        // Público: MP lo llama desde afuera. No se confía en el payload: se
+        // toma el id del pago y se consulta la API de MP con el token de la
+        // cuenta vinculada. Nunca se procesa otra cosa que no sea 'payment'.
+        case 'mpWebhook':
+            limitaPublico('mpWebhook', 300, 900);
+
+            $crudo = file_get_contents('php://input');
+            $cuerpo = json_decode((string) $crudo, true);
+
+            $tipo = '';
+            $idPago = '';
+            if (is_array($cuerpo)) {
+                $tipo = trim((string) ($cuerpo['type'] ?? $cuerpo['topic'] ?? ''));
+                $idPago = trim((string) ($cuerpo['data']['id'] ?? ''));
+                if ($idPago === '') {
+                    $idPago = trim((string) ($cuerpo['id'] ?? ''));
+                }
+            }
+            if ($tipo === '') {
+                $tipo = trim((string) ($_GET['type'] ?? $_GET['topic'] ?? ''));
+            }
+            if ($idPago === '') {
+                $idPago = trim((string) ($_GET['data_id'] ?? $_GET['id'] ?? ''));
+            }
+
+            if ($tipo !== '' && $tipo !== 'payment') {
+                responder(['success' => true, 'ignorado' => $tipo]);
+            }
+            if ($idPago === '' || !ctype_digit($idPago)) {
+                responder(['success' => false, 'message' => 'Sin id de pago'], 400);
+            }
+
+            $tokenMp = mpCuentaToken($pdo);
+            if ($tokenMp === null) {
+                responder(['success' => false, 'message' => 'Mercado Pago no configurado'], 503);
+            }
+
+            $urlPago = 'https://api.mercadopago.com/v1/payments/' . rawurlencode($idPago);
+            $respPago = mpHttpJson('GET', $urlPago, null, $tokenMp);
+            if (!$respPago['ok'] && (int) ($respPago['status'] ?? 0) === 401) {
+                $tokenNuevo = mpCuentaToken($pdo, true);
+                if ($tokenNuevo !== null && $tokenNuevo !== $tokenMp) {
+                    $tokenMp = $tokenNuevo;
+                    $respPago = mpHttpJson('GET', $urlPago, null, $tokenMp);
+                }
+            }
+            if (!$respPago['ok'] || !is_array($respPago['data'])) {
+                // 500 para que Mercado Pago reintente el aviso.
+                responder(['success' => false, 'message' => 'No se pudo verificar el pago'], 500);
+            }
+
+            $resultadoPago = mpPagoProcesar($pdo, $respPago['data'], $config);
+            responder(['success' => (bool) $resultadoPago['ok'], 'pago' => $resultadoPago]);
+            break;
+
         case 'mpDisponible':
             $cuentaMp = $pdo->query("SELECT 1 FROM mercadopago_cuenta WHERE id = 1 AND access_token IS NOT NULL AND access_token <> ''")->fetchColumn();
             responder(['success' => true, 'disponible' => (bool) $cuentaMp]);
@@ -2743,8 +2707,8 @@ try {
             limitaPublico('crearPagoMp-ip', 30, 900);
             limitaPublico('crearPagoMp-' . $codigo, 10, 900);
 
-            $cuentaMp = $pdo->query('SELECT access_token, public_key FROM mercadopago_cuenta WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
-            if (!$cuentaMp || trim((string) ($cuentaMp['access_token'] ?? '')) === '') {
+            $tokenMp = mpCuentaToken($pdo);
+            if ($tokenMp === null) {
                 responder(['success' => false, 'message' => 'El pago con Mercado Pago no esta disponible en este momento.']);
             }
 
@@ -2802,6 +2766,7 @@ try {
                     'currency_id' => 'ARS',
                 ]],
                 'external_reference' => $codigo,
+                'notification_url' => $baseUrl . '/api/index.php?action=mpWebhook',
                 'payer' => [
                     'email' => (string) ($reserva['email'] ?? ''),
                 ],
@@ -2817,7 +2782,7 @@ try {
                     'modalidad' => $modalidad,
                     'reserva_id' => (int) $reserva['id'],
                 ],
-            ], (string) $cuentaMp['access_token']);
+            ], $tokenMp);
 
             if (!$pref['ok'] || empty($pref['data']['init_point'])) {
                 $msg = 'No se pudo iniciar el pago con Mercado Pago.';
@@ -3043,11 +3008,16 @@ try {
                 responder(['success' => false, 'message' => 'No autorizado'], 401);
             }
             $resultado = procesarNotificaciones($pdo, $config);
+            // Conciliación de pagos MP antes del barrido: si el webhook se
+            // perdió, una reserva pagada se confirma antes de que el barrido
+            // la vea vencida.
+            $pagosMp   = mpConciliarPagos($pdo, $config, 7);
             $barrido   = reservaBarrido($pdo, $config);
             responder([
                 'success'      => true,
                 'enviados'     => $resultado['enviados'],
                 'fallidos'     => $resultado['fallidos'],
+                'pagos_mp'     => $pagosMp,
                 'vencimientos' => $barrido,
             ]);
             break;
@@ -3061,7 +3031,12 @@ try {
             if (!hash_equals($tokEsperado, $token)) {
                 responder(['success' => false, 'message' => 'No autorizado'], 401);
             }
-            responder(['success' => true, 'vencimientos' => reservaBarrido($pdo, $config)]);
+            $pagosMp = mpConciliarPagos($pdo, $config, 7);
+            responder([
+                'success'      => true,
+                'pagos_mp'     => $pagosMp,
+                'vencimientos' => reservaBarrido($pdo, $config),
+            ]);
             break;
 
         // ---------- Acción desconocida ----------
