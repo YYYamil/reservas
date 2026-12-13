@@ -6,7 +6,7 @@
 <title>Administración · Reservas Albergues</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/brand/unt-sello.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=20261211a">
+<link rel="stylesheet" href="admin.css?v=20261213a">
 </head>
 <body>
 
@@ -51,11 +51,11 @@
 
   <!-- Panel -->
   <section id="panel" hidden>
-    <div id="totales" class="cards"></div>
+    <!-- Tarjetas de totales ocultas (vista más limpia). El div se mantiene
+         porque adminTotales también alimenta las opciones de los filtros. -->
+    <div id="totales" class="cards" hidden></div>
 
     <div class="card filtros">
-      <label>Creadas: Desde<br><input type="date" id="fDesde"></label>
-      <label>Hasta<br><input type="date" id="fHasta"></label>
       <label>Modalidad<br>
         <select id="fTipo">
           <option value="">Todas</option>
@@ -332,6 +332,6 @@
  
 
 <script src="xlsx.full.min.js"></script>
-  <script src="admin.js?v=20261211a"></script>
+  <script src="admin.js?v=20261213a"></script>
 </body>
 </html>

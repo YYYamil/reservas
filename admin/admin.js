@@ -16,8 +16,6 @@
     anioActual: f('anioActual'),
     sesionInfo: f('sesionInfo'),
     totales: f('totales'),
-    fDesde: f('fDesde'),
-    fHasta: f('fHasta'),
     fTipo: f('fTipo'),
     fAlbergue: f('fAlbergue'),
     fEstado: f('fEstado'),
@@ -153,8 +151,19 @@
     return '$' + v.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
 
-  function montoCelda(r) {
+  function montoCelda(r, pagosMp) {
     var html = formatoMonto(r.monto_total);
+    var codigo = String(r.codigo_publico || r.id_reserva || '');
+    var pago = (pagosMp && codigo) ? pagosMp[codigo] : null;
+    if (pago) {
+      // Badge amarillo: el pago está acreditado en la cuenta de Mercado Pago
+      // vinculada (ver action=adminPagosMp). El detalle va en el tooltip.
+      var titulo = 'Pago acreditado en Mercado Pago';
+      if (pago.fecha) { titulo += ' el ' + String(pago.fecha).replace('T', ' ').slice(0, 19); }
+      if (pago.monto) { titulo += ' — ' + formatoMonto(pago.monto); }
+      if (pago.metodo) { titulo += ' (' + pago.metodo + ')'; }
+      html += '<br><span class="badge-mp" title="' + esc(titulo) + '">Pagado con MP</span>';
+    }
     if (r.comprobante_id) {
       // Se usa API ('../api/index.php') y no 'api/index.php': este archivo se sirve
       // desde /admin/, por lo que la ruta relativa simple apuntaba a /admin/api/... (404).
@@ -275,8 +284,12 @@
     ui.btnConfig.hidden = (rol === 'lector');
     ui.fEstadoWrap.hidden = esLector;
     if (esLector) { ui.fEstado.value = ''; }
-    ui.totales.hidden = esLector;
-    if (esLector) { ui.totales.innerHTML = ''; } else { cargarTotales(); }
+    // Las tarjetas de totales quedaron ocultas para dejar la vista más limpia.
+    // adminTotales se sigue consultando porque de ahí salen las opciones de
+    // los filtros de albergue y estado.
+    ui.totales.hidden = true;
+    ui.totales.innerHTML = '';
+    if (!esLector) { cargarTotales(); }
     ui.tabla.classList.toggle('solo-lector', esLector);
     aplicarColumnasLector();
     cargarReservas();
@@ -406,29 +419,12 @@
     });
   });
 
-  function tarjeta(num, lbl) {
-    var d = document.createElement('div');
-    d.className = 'cardMini';
-    var n = document.createElement('div');
-    n.className = 'num';
-    n.textContent = num;
-    var l = document.createElement('div');
-    l.className = 'lbl';
-    l.textContent = lbl;
-    d.appendChild(n);
-    d.appendChild(l);
-    return d;
-  }
-
   function cargarTotales() {
     ui.totales.textContent = 'Cargando...';
     llamar('adminTotales', new Map()).then(function (j) {
       ui.totales.textContent = '';
-      var t = j.totales;
-      ui.totales.appendChild(tarjeta(t.visitas, 'Reservas de visita'));
-      ui.totales.appendChild(tarjeta(t.alojamientos, 'Reservas de alojamiento'));
-      ui.totales.appendChild(tarjeta(t.visitas_proximos7, 'Visitas · próximos 7 días'));
-      ui.totales.appendChild(tarjeta(t.aloj_proximos7, 'Alojamiento · próximos 7 días'));
+      // Las tarjetas están ocultas (vista limpia): de este endpoint solo se
+      // usan las opciones de los filtros de albergue y estado.
 
       var listaA = ui.fAlbergue;
       listaA.innerHTML = '<option value="">Todos</option>';
@@ -496,13 +492,43 @@
 
   function parametrosFiltro() {
     var params = new Map();
-    params.set('desde', ui.fDesde.value);
-    params.set('hasta', ui.fHasta.value);
     params.set('tipo', ui.fTipo.value);
     params.set('albergue', esLector ? '' : ui.fAlbergue.value);
     params.set('estado', esLector ? '' : ui.fEstado.value);
     params.set('q', ui.fQ.value.trim());
     return params;
+  }
+
+  /* Pagos acreditados en Mercado Pago (badge de la columna Monto).
+     Se consulta un único rango —desde la reserva más antigua listada hasta
+     hoy— y se cruza por código. Si la cuenta no está vinculada o la consulta
+     falla, la grilla se muestra igual, sin badge. */
+  function cargarPagosMp(lista) {
+    var desde = '';
+    lista.forEach(function (r) {
+      var fecha = String(r.created_at || '').slice(0, 10);
+      if (fecha && (!desde || fecha < desde)) { desde = fecha; }
+    });
+    if (!desde) { return Promise.resolve({}); }
+
+    var hoy = new Date();
+    var hasta = hoy.getFullYear() + '-' +
+      String(hoy.getMonth() + 1).padStart(2, '0') + '-' +
+      String(hoy.getDate()).padStart(2, '0');
+
+    var params = new Map();
+    params.set('desde', desde);
+    params.set('hasta', hasta);
+    return llamar('adminPagosMp', params).then(function (j) {
+      return (j && j.pagos) ? j.pagos : {};
+    }).catch(function (e) {
+      // El badge es información extra: si Mercado Pago no responde, la grilla
+      // se muestra igual y solo queda el aviso en la consola.
+      if (window.console && console.warn) {
+        console.warn('No se pudieron leer los pagos de Mercado Pago:', e);
+      }
+      return {};
+    });
   }
 
   function cargarReservas() {
@@ -547,7 +573,9 @@
           '<td>' + esc(r.email) + '</td>' +
           '<td>' + esc(r.cantidad) + '</td>' +
           celdaPlanilla(r) +
-          '<td>' + montoCelda(r) + '</td>' +
+          '<td class="col-monto" data-codigo="' + esc(r.codigo_publico || r.id_reserva) + '">' +
+            montoCelda(r, null) +
+          '</td>' +
           '<td class="col-detalle">' + esc(detalle(r)) + '</td>' +
           (esLector
             ? '<td>' + celdaEstado + '</td>'
@@ -556,6 +584,25 @@
           (esLector ? '' : celdaObs(r, true)) +
           '</tr>';
       }).join('');
+
+      // La grilla ya está en pantalla: los badges de Mercado Pago se agregan
+      // cuando responde la consulta, sin demorar el listado ni romperlo si MP
+      // no está disponible.
+      cargarPagosMp(lista).then(function (pagosMp) {
+        if (!pagosMp) { return; }
+        var porCodigo = {};
+        lista.forEach(function (r) {
+          porCodigo[String(r.codigo_publico || r.id_reserva)] = r;
+        });
+        Array.prototype.forEach.call(
+          ui.grilla.querySelectorAll('td.col-monto[data-codigo]'),
+          function (celda) {
+            var codigoCelda = celda.getAttribute('data-codigo');
+            if (!pagosMp[codigoCelda] || !porCodigo[codigoCelda]) { return; }
+            celda.innerHTML = montoCelda(porCodigo[codigoCelda], pagosMp);
+          }
+        );
+      });
     }).catch(function (e) {
       ui.grilla.innerHTML = '<tr><td colspan="16" class="error">' + esc(e.message || 'Error') + '</td></tr>';
     });

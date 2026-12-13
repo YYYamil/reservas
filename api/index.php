@@ -671,7 +671,7 @@ validaTokenCronAntesDeDB($action);
 
 $actionsAdmin = [
     'adminLogin', 'adminLogout', 'adminSesion', 'adminReservas', 'adminTotales',
-    'adminPlanillaAlojamiento',
+    'adminPlanillaAlojamiento', 'adminPagosMp',
     'adminEstado', 'adminObservaciones',
     'adminUsuarios', 'adminUsuarioCrear', 'adminUsuarioEditar',
     'adminAlbergues', 'adminAlbergueCrear', 'adminAlbergueEditar', 'adminAlbergueSubirImagen',
@@ -1736,6 +1736,118 @@ try {
                 'totales'      => $totales,
                 'por_albergue' => $porAlbergue,
                 'estados'      => $estados,
+            ]);
+            break;
+
+        // ---------- Pagos acreditados en Mercado Pago (panel) ----------
+        // Devuelve los pagos aprobados agrupados por código de reserva
+        // (external_reference de la preferencia). El panel los cruza con la
+        // grilla para mostrar el badge "Pagado con MP". No modifica datos.
+        case 'adminPagosMp':
+            requiereAdmin();
+
+            $cuentaMp = $pdo->query('SELECT access_token FROM mercadopago_cuenta WHERE id = 1')
+                ->fetch(PDO::FETCH_ASSOC);
+            $tokenMp = trim((string) ($cuentaMp['access_token'] ?? ''));
+            if ($tokenMp === '') {
+                responder(['success' => true, 'disponible' => false, 'pagos' => []]);
+            }
+
+            $desde = trim(parametro('desde'));
+            $hasta = trim(parametro('hasta'));
+            if ($desde === '' || !esFechaISOValida($desde)) {
+                $desde = date('Y-m-d', strtotime('-365 days'));
+            }
+            if ($hasta === '' || !esFechaISOValida($hasta)) {
+                $hasta = date('Y-m-d');
+            }
+            if ($desde > $hasta) {
+                [$desde, $hasta] = [$hasta, $desde];
+            }
+            // La ventana de consulta a Mercado Pago se acota a 365 días.
+            if (strtotime($desde) < strtotime('-365 days', strtotime($hasta))) {
+                $desde = date('Y-m-d', strtotime('-365 days', strtotime($hasta)));
+            }
+
+            $zonaMp = reservaZona($config);
+            $iniMp = (new DateTimeImmutable($desde . ' 00:00:00', $zonaMp))->format('Y-m-d\TH:i:s.vP');
+            $finMp = (new DateTimeImmutable($hasta . ' 23:59:59', $zonaMp))->format('Y-m-d\TH:i:s.vP');
+
+            $pagos = [];
+            $offset = 0;
+            $paginas = 0;
+            do {
+                $urlPagos = 'https://api.mercadopago.com/v1/payments/search?' . http_build_query([
+                    'sort'       => 'date_created',
+                    'criteria'   => 'desc',
+                    'range'      => 'date_created',
+                    'begin_date' => $iniMp,
+                    'end_date'   => $finMp,
+                    'status'     => 'approved',
+                    'limit'      => 100,
+                    'offset'     => $offset,
+                ]);
+                $respPagos = mpHttpJson('GET', $urlPagos, null, $tokenMp);
+                if (!$respPagos['ok'] || !is_array($respPagos['data'])) {
+                    $detalle = is_array($respPagos['data'])
+                        ? (string) ($respPagos['data']['message'] ?? $respPagos['data']['error'] ?? '')
+                        : '';
+                    responder([
+                        'success' => false,
+                        'message' => trim('No se pudieron consultar los pagos de Mercado Pago. ' . $detalle),
+                    ]);
+                }
+
+                $lote = $respPagos['data']['results'] ?? [];
+                if (!is_array($lote)) {
+                    $lote = [];
+                }
+                foreach ($lote as $pago) {
+                    $codigoPago = strtoupper(trim((string) ($pago['external_reference'] ?? '')));
+                    if ($codigoPago === '') {
+                        continue;
+                    }
+                    $fechaPago = (string) ($pago['date_approved'] ?? $pago['date_created'] ?? '');
+                    // Ante más de un pago aprobado para la misma reserva se
+                    // conserva el más reciente.
+                    if (isset($pagos[$codigoPago])
+                        && strcmp($pagos[$codigoPago]['fecha'], $fechaPago) >= 0) {
+                        continue;
+                    }
+                    $pagos[$codigoPago] = [
+                        'id'     => (string) ($pago['id'] ?? ''),
+                        'monto'  => (float) ($pago['transaction_amount'] ?? 0),
+                        'fecha'  => $fechaPago,
+                        'metodo' => (string) ($pago['payment_method_id'] ?? ''),
+                    ];
+                }
+                $offset += 100;
+                $paginas++;
+            } while (count($lote) === 100 && $paginas < 10);
+
+            // Un lector solo ve las reservas de sus albergues: el mapa de pagos
+            // se recorta igual, para no filtrar códigos de otros albergues.
+            $permitidos = alberguesPermitidos();
+            if ($permitidos !== null && count($permitidos) > 0 && $pagos !== []) {
+                $inAlb = implode(',', array_map('intval', $permitidos));
+                $stmtCodigos = $pdo->query(
+                    "SELECT codigo_publico FROM reservas_visitas WHERE albergue_id IN ({$inAlb})
+                     UNION
+                     SELECT codigo_publico FROM reservas_alojamiento WHERE albergue_id IN ({$inAlb})"
+                );
+                $codigosVisibles = array_flip(array_map(
+                    'strtoupper',
+                    $stmtCodigos->fetchAll(PDO::FETCH_COLUMN)
+                ));
+                $pagos = array_intersect_key($pagos, $codigosVisibles);
+            }
+
+            responder([
+                'success'    => true,
+                'disponible' => true,
+                'desde'      => $desde,
+                'hasta'      => $hasta,
+                'pagos'      => $pagos,
             ]);
             break;
 
