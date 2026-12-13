@@ -15,6 +15,10 @@
    8. Página de confirmación: el sello se dibuja (aro y check a trazo) y el
       resto de la página se compone detrás.
    9. Avisos, acordeón de ayuda y filas del pie: piezas que se componen.
+   10. Tarjetas dinámicas: se revelan al entrar en pantalla, una por una.
+   11. Respuesta al puntero: la foto de la tarjeta se acerca apenas y el texto
+       del botón confirma el clic.
+   12. Éxito: el check de comprobante recibido se dibuja a trazo.
 
    Reglas que respeta todo lo de acá:
    - Se animan clip-path, scale (filetes) y translate (flechas). No hay fundidos
@@ -192,6 +196,12 @@
       /* Un poco más largo que el alto de la foto: la copia se revela mientras
          la tarjeta termina de entrar, no de golpe. */
       animation-range: entry 0% cover 30%;
+    }
+
+    /* Cuando index.js revela la tarjeta completa al entrar en pantalla, la
+       foto no se revela aparte: el barrido de la tarjeta ya la incluye. */
+    .card.will-reveal .card__media > img {
+      animation-name: none;
     }
   }
 }
@@ -518,14 +528,16 @@
 
   /* El check del sello dibuja a trazo: la longitud del dash es el largo real
      de cada trazo (aro 2π·10 ≈ 63; check ≈ 9) y tanto en el estado inicial
-     como al terminar queda el icono completo e intacto. */
-  .seal--success .seal__ring {
+     como al terminar queda el icono completo e intacto. Las clases son del
+     trazo, no del contenedor: el mismo check de éxito se usa en el sello de
+     la reserva creada y en el aviso de comprobante recibido. */
+  .seal__ring {
     stroke-dasharray: 63;
     animation: seal-ring-draw 480ms var(--ease-out-soft) both;
     animation-delay: 120ms;
   }
 
-  .seal--success .seal__check {
+  .seal__check {
     stroke-dasharray: 9;
     animation: seal-check-draw 320ms var(--ease-out-soft) both;
     animation-delay: 480ms;
@@ -603,5 +615,92 @@
       animation-timeline: view();
       animation-range: entry 0% cover 25%;
     }
+  }
+}
+
+/* ==========================================================================
+   10. Tarjetas dinámicas: revelado al entrar en pantalla
+   --------------------------------------------------------------------------
+   La grilla se genera después de listarAlbergues, así que el barrido de
+   animation-timeline no puede decidir al cargar. index.js marca cada tarjeta
+   con .will-reveal y le agrega .is-revealed cuando su borde toca el viewport.
+   El .is-reveal queda recortada desde abajo hasta que el observer la libera;
+   el escalonado por columna evita que tres tarjetas entren al mismo tiempo.
+   Sin JS, sin observer o con movimiento reducido, index.js no agrega la clase
+   y la grilla se ve completa: la animación es un extra, nunca un requisito.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* El estado previo usa opacity, no clip-path: Chrome calcula la intersección
+     de un elemento recortado como vacía y el observer nunca lo liberaría. La
+     opacidad no afecta el cálculo; el primer cuadro del keyframe la sube a 1
+     antes de que el ojo vea nada, así el revelado sigue siendo un barrido y no
+     un fundido. */
+  .card.will-reveal {
+    opacity: 0;
+  }
+
+  .card.will-reveal.is-revealed {
+    animation: card-reveal var(--dur-wipe) var(--ease-out-soft) both;
+  }
+
+  /* Tercera columna de la grilla de escritorio: 0, 70 y 140 ms. La demora se
+     mide desde que cada tarjeta entra, no desde la carga de la página. */
+  .results__grid > .card.is-revealed:nth-child(3n + 2) {
+    animation-delay: 70ms;
+  }
+
+  .results__grid > .card.is-revealed:nth-child(3n) {
+    animation-delay: 140ms;
+  }
+}
+
+@keyframes card-reveal {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+
+  1%,
+  100% {
+    opacity: 1;
+  }
+
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ==========================================================================
+   11. Respuesta al puntero
+   --------------------------------------------------------------------------
+   La tarjeta ya responde con borde y sombra (components.css); acá la foto se
+   acerca apenas para confirmar que el bloque está vivo, y el texto del botón
+   baja 1 px mientras se presiona. Nada gira, nada rebota y nada se mueve
+   fuera de su caja.
+   ========================================================================== */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* El zoom de 3 % se recorta en el marco: la foto no invade el borde de la
+     tarjeta ni mueve el layout. */
+  .card__media {
+    overflow: clip;
+  }
+
+  .card__media > img {
+    transition: scale var(--dur-2) var(--ease-out);
+  }
+
+  .card:hover .card__media > img,
+  .card:focus-within .card__media > img {
+    scale: 1.03;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn__label {
+    transition: translate var(--dur-1) var(--ease-out);
+  }
+
+  .btn:not([disabled]):not([aria-disabled="true"]):active .btn__label {
+    translate: 0 1px;
   }
 }

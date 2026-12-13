@@ -13,11 +13,14 @@
    - Devolver el foco al control que abrió la capa.
    - Bloquear el scroll del fondo sin que el contenido salte.
    - No sumar una entrada al historial por cada cierre.
+
+   Las fichas de la home se generan después de listarAlbergues, así que no se
+   puede decidir al cargar si hay modales: los listeners viven en document y
+   funcionan con las capas que se inserten más tarde. index.js avisa con un
+   hashchange sintético cuando termina de renderizar.
    ========================================================================== */
 (function () {
   'use strict';
-
-  if (!document.querySelector('.modal')) return;
 
   var RED_MS = 320;
   var cerrando = new WeakSet();

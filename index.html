@@ -28,8 +28,8 @@
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/components.css?v=20261205a" />
-    <link rel="stylesheet" href="assets/css/hero.css" />
-    <link rel="stylesheet" href="assets/css/motion.css?v=20261106b" />
+    <link rel="stylesheet" href="assets/css/hero.css?v=20261213a" />
+    <link rel="stylesheet" href="assets/css/motion.css?v=20261213a" />
   </head>
   <body>
     <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -179,6 +179,37 @@
       </div>
     </header>
 
+    <!--
+      Mini-buscador sticky. index.js lo completa con la modalidad, el albergue
+      y la cantidad que ya están elegidos en #buscador, y lo muestra recién
+      cuando el buscador sale de pantalla y hay un albergue seleccionado. No
+      tiene campos propios: el resumen se lee del formulario y el CTA arma la
+      misma URL que enviaría el buscador. Sin JS queda oculto.
+    -->
+    <div
+      class="quickbar"
+      id="resumen-busqueda"
+      role="region"
+      aria-label="Resumen de la búsqueda"
+      hidden
+    >
+      <div class="container quickbar__inner">
+        <p class="quickbar__resumen">
+          <span class="quickbar__dato" data-rol="resumen-modalidad">Visita de un día</span>
+          <span class="quickbar__sep" aria-hidden="true">·</span>
+          <span class="quickbar__dato" data-rol="resumen-albergue"></span>
+          <span class="quickbar__sep" aria-hidden="true">·</span>
+          <span class="quickbar__dato" data-rol="resumen-cantidad"></span>
+        </p>
+        <div class="quickbar__actions">
+          <a class="link" href="#buscador" data-rol="resumen-cambiar">Cambiar</a>
+          <a class="btn btn--primary btn--sm" href="reservar.html" data-rol="resumen-cta">
+            <span class="btn__label">Reservar</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
     <main id="contenido" tabindex="-1">
       <!--
         Hero de reserva. Falta el resto de la home: línea de confianza,
@@ -277,13 +308,11 @@
                 <div class="field hero__field hero__field--albergue">
                   <label class="field__label" for="albergue">Albergue</label>
                   <div class="select">
+                    <!-- Las opciones las genera index.js desde listarAlbergues:
+                         sólo los albergues habilitados, con su clave real como
+                         value. La primera opción queda como placeholder. -->
                     <select class="input select__control" id="albergue" name="albergue" required>
                       <option value="" selected disabled>Elegí un albergue</option>
-                      <option value="maestro">Maestro José Fierro</option>
-                      <option value="tinku">Tinku Huasi</option>
-                      <option value="aquilina">Aquilina Soldati</option>
-                      <option value="altoverde">Alto Verde</option>
-                      <option value="albergue-unt">Quinta Agronomica</option>
                     </select>
                     <svg class="icon select__chevron" aria-hidden="true">
                       <use href="#i-chevron-down"></use>
@@ -353,13 +382,11 @@
 
       <!--
         ALBERGUES
-        Una tarjeta por albergue habilitado. Acá se replican a mano porque es
-        una maqueta estática: en integración el bloque se repite por cada item
-        de listarAlbergues. Contrato en partials/venue-card.html (una tarjeta)
-        y partials/venue-modal.html (una ficha).
-
-        La cantidad es dinámica. La grilla está probada con 3, 5 y más; el
-        conteo se actualiza con data-rol="total".
+        Una tarjeta por albergue habilitado. La grilla, las fichas y el
+        contador se generan desde listarAlbergues con las plantillas de más
+        abajo: una clave nueva aparece sin tocar el HTML y una oculta no se
+        renderiza. Contrato en partials/venue-card.html (una tarjeta) y
+        partials/venue-modal.html (una ficha).
       -->
       <section class="results" id="albergues" aria-labelledby="albergues-titulo">
         <div class="container">
@@ -373,7 +400,8 @@
               </p>
             </div>
             <p class="section-heading__meta">
-              <span data-rol="total">5</span> albergues habilitados
+              <span data-rol="total">0</span>
+              <span data-rol="total-etiqueta">albergues habilitados</span>
             </p>
           </header>
 
@@ -396,8 +424,8 @@
             </svg>
             <div class="notice__body">
               <p class="notice__text" id="resultados-aviso-texto">
-                No pudimos cargar los datos de los albergues. El mapa y el
-                reglamento pueden no estar disponibles.
+                No pudimos cargar los albergues. Revisá la conexión y volvé a
+                intentar.
               </p>
             </div>
           </div>
@@ -434,821 +462,166 @@
             </article>
           </div>
 
-          <div class="results__grid" id="resultados-grilla">
-            <!-- maestro -->
-            <article class="card" id="albergue-maestro" data-albergue="maestro">
-              <div class="card__media">
-                <img
-                  src="assets/img/maestro/01.jpg"
-                  alt="Albergue Maestro José Fierro"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="card__body">
-                <h3 class="card__title">Maestro José Fierro</h3>
-                <ul class="spec-list">
-                  <li class="spec" data-modalidad="estadia">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    <span class="spec-mode">Estadía</span>
-                    <span class="spec-cap" data-rol="capacidad">92 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$5.000</span> <span class="spec-unit">por cama</span></span>
-                  </li>
-                  <li class="spec" data-modalidad="visita">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    <span class="spec-mode">Visita</span>
-                    <span class="spec-cap" data-rol="capacidad">150 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$2.000</span> <span class="spec-unit">por persona</span></span>
-                  </li>
-                </ul>
-                <p class="card__text">
-                  El Albergue Escolar Maestro José Fierro se encuentra ubicado al
-                  sureste de la ciudad capital.
-                </p>
-                <!-- La tarjeta hereda modalidad y cantidad del buscador:
-                     index.js reescribe este href y el texto del botón. Sin
-                     script queda la modalidad con la que abre el buscador. -->
-                <div class="card__actions">
-                  <a class="btn btn--primary btn--sm" href="reservar.html?albergue=maestro&modalidad=visita" data-accion="reservar" data-cta-hereda>
-                    <span class="btn__label">Reservar</span>
-                  </a>
-                  <a class="btn btn--ghost btn--sm" href="#modal-maestro" data-accion="ver-detalle">
-                    <span class="btn__label">Ver detalle</span>
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <!-- tinku -->
-            <article class="card" id="albergue-tinku" data-albergue="tinku">
-              <div class="card__media">
-                <img
-                  src="assets/img/tinku/01.jpg"
-                  alt="Albergue Tinku Huasi"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="card__body">
-                <h3 class="card__title">Tinku Huasi</h3>
-                <ul class="spec-list">
-                  <li class="spec" data-modalidad="estadia">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    <span class="spec-mode">Estadía</span>
-                    <span class="spec-cap" data-rol="capacidad">49 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$5.000</span> <span class="spec-unit">por cama</span></span>
-                  </li>
-                  <li class="spec" data-modalidad="visita">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    <span class="spec-mode">Visita</span>
-                    <span class="spec-cap" data-rol="capacidad">100 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$2.000</span> <span class="spec-unit">por persona</span></span>
-                  </li>
-                </ul>
-                <p class="card__text">
-                  El Albergue Escolar Tinku Huasi, se encuentra ubicado en
-                  Avenida Central y Diagonal 1 (CEF N.º 18).
-                </p>
-                <div class="card__actions">
-                  <a class="btn btn--primary btn--sm" href="reservar.html?albergue=tinku&modalidad=visita" data-accion="reservar" data-cta-hereda>
-                    <span class="btn__label">Reservar</span>
-                  </a>
-                  <a class="btn btn--ghost btn--sm" href="#modal-tinku" data-accion="ver-detalle">
-                    <span class="btn__label">Ver detalle</span>
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <!-- aquilina -->
-            <article class="card" id="albergue-aquilina" data-albergue="aquilina">
-              <div class="card__media">
-                <img
-                  src="assets/img/aquilina/01.jpg"
-                  alt="Albergue Aquilina Soldati"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="card__body">
-                <h3 class="card__title">Aquilina Soldati</h3>
-                <ul class="spec-list">
-                  <li class="spec" data-modalidad="estadia">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    <span class="spec-mode">Estadía</span>
-                    <span class="spec-cap" data-rol="capacidad">58 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$5.000</span> <span class="spec-unit">por cama</span></span>
-                  </li>
-                  <li class="spec" data-modalidad="visita">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    <span class="spec-mode">Visita</span>
-                    <span class="spec-cap" data-rol="capacidad">100 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$2.000</span> <span class="spec-unit">por persona</span></span>
-                  </li>
-                </ul>
-                <p class="card__text">
-                  El Albergue Aquilina Soldati se encuentra ubicado en Las Heras
-                  4124 – San Pedro de Colalao.
-                </p>
-                <div class="card__actions">
-                  <a class="btn btn--primary btn--sm" href="reservar.html?albergue=aquilina&modalidad=visita" data-accion="reservar" data-cta-hereda>
-                    <span class="btn__label">Reservar</span>
-                  </a>
-                  <a class="btn btn--ghost btn--sm" href="#modal-aquilina" data-accion="ver-detalle">
-                    <span class="btn__label">Ver detalle</span>
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <!-- altoverde: descripción corta tal como está en la BD, sin retocar -->
-            <article class="card" id="albergue-altoverde" data-albergue="altoverde">
-              <div class="card__media">
-                <img
-                  src="assets/img/altoverde/01.jpg"
-                  alt="Albergue Alto Verde"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="card__body">
-                <h3 class="card__title">Alto Verde</h3>
-                <ul class="spec-list">
-                  <li class="spec" data-modalidad="estadia">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    <span class="spec-mode">Estadía</span>
-                    <span class="spec-cap" data-rol="capacidad">50 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$5.000</span> <span class="spec-unit">por cama</span></span>
-                  </li>
-                  <li class="spec" data-modalidad="visita">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    <span class="spec-mode">Visita</span>
-                    <span class="spec-cap" data-rol="capacidad">100 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$2.000</span> <span class="spec-unit">por persona</span></span>
-                  </li>
-                </ul>
-                <p class="card__text">Nuevo albergue 2026 test desde BD pg</p>
-                <div class="card__actions">
-                  <a class="btn btn--primary btn--sm" href="reservar.html?albergue=altoverde&modalidad=visita" data-accion="reservar" data-cta-hereda>
-                    <span class="btn__label">Reservar</span>
-                  </a>
-                  <a class="btn btn--ghost btn--sm" href="#modal-altoverde" data-accion="ver-detalle">
-                    <span class="btn__label">Ver detalle</span>
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <!-- albergue-unt: reglamento general (todavía sin reglamento propio) -->
-            <article class="card" id="albergue-albergue-unt" data-albergue="albergue-unt">
-              <div class="card__media">
-                <img
-                  src="assets/img/albergue-unt/01.jpg"
-                  alt="Albergue Quinta Agronomica"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="card__body">
-                <h3 class="card__title">Quinta Agronomica</h3>
-                <ul class="spec-list">
-                  <li class="spec" data-modalidad="estadia">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    <span class="spec-mode">Estadía</span>
-                    <span class="spec-cap" data-rol="capacidad">150 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$8.000</span> <span class="spec-unit">por cama</span></span>
-                  </li>
-                  <li class="spec" data-modalidad="visita">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    <span class="spec-mode">Visita</span>
-                    <span class="spec-cap" data-rol="capacidad">250 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$3.000</span> <span class="spec-unit">por persona</span></span>
-                  </li>
-                </ul>
-                <p class="card__text">
-                  El Centro Universitario Herrera, más conocido como Quinta
-                  Agronómica, ya cuenta con un corredor seguro.
-                </p>
-                <div class="card__actions">
-                  <a class="btn btn--primary btn--sm" href="reservar.html?albergue=albergue-unt&modalidad=visita" data-accion="reservar" data-cta-hereda>
-                    <span class="btn__label">Reservar</span>
-                  </a>
-                  <a class="btn btn--ghost btn--sm" href="#modal-albergue-unt" data-accion="ver-detalle">
-                    <span class="btn__label">Ver detalle</span>
-                  </a>
-                </div>
-              </div>
-            </article>
-          </div>
+          <div class="results__grid" id="resultados-grilla"></div>
+          <div id="resultados-vacio" hidden></div>
 
           <!--
-            Estado vacío: reemplaza a la grilla, nunca convive con ella. No se
-            puede decidir sin consultar la API, así que queda como plantilla
-            para que la integración la clone cuando la búsqueda no devuelva
-            items. La versión visible, con la variante de error de red, está en
-            styleguide.html y en partials/venues-empty.html.
+            Estado vacío: reemplaza a la grilla, nunca convive con ella.
+            index.js lo clona cuando listarAlbergues no devuelve ningún
+            albergue habilitado. La versión visible, con la variante de error de
+            red, está en styleguide.html y en partials/venues-empty.html.
           -->
           <template id="resultados-vacios">
             <div class="empty">
               <span class="empty__icon" aria-hidden="true">
                 <svg class="icon icon--sm"><use href="#i-search-x"></use></svg>
               </span>
-              <h3 class="empty__title">Ningún albergue entra en esas fechas</h3>
+              <h3 class="empty__title">No hay albergues habilitados</h3>
               <p class="empty__text">
-                Probá con otro albergue, otra fecha o menos personas. El cupo se
-                libera cuando se cancelan reservas.
+                En este momento no hay albergues disponibles para reservar. La
+                lista se actualiza cuando se habilitan desde el panel.
               </p>
               <div class="empty__actions">
-                <a class="btn btn--primary btn--sm" href="index.html#albergues">
-                  <span class="btn__label">Ver todos los albergues</span>
-                </a>
-                <a class="btn btn--ghost btn--sm" href="#" data-placeholder="contacto">
-                  <span class="btn__label">Consultar disponibilidad</span>
+                <a class="btn btn--ghost btn--sm" href="index.html#ayuda">
+                  <span class="btn__label">Ver condiciones de reserva</span>
                 </a>
               </div>
-              <p class="empty__hint">Se puede reservar con hasta 3 meses de anticipación.</p>
             </div>
           </template>
         </div>
 
         <!--
           FICHAS
-          Una por albergue y fuera de la grilla: un modal dentro de .card queda
-          recortado. Se abren con :target, sin JS (#modal-{clave}), y todo lo
-          que cierra vuelve a #albergue-{clave}. Datos de listarAlbergues.
-          Contrato en partials/venue-modal.html.
+          Una por albergue habilitado, generada por index.js desde
+          listarAlbergues. Vive fuera de la grilla porque un modal dentro de
+          .card queda recortado. Se abren con :target (#modal-{clave}) y todo
+          lo que cierra vuelve a #albergue-{clave}.
         -->
+        <div id="fichas-albergues"></div>
 
-        <!-- maestro -->
-        <div
-          class="modal"
-          id="modal-maestro"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-maestro-title"
-          tabindex="-1"
-        >
-          <a class="modal__backdrop" href="#albergue-maestro" tabindex="-1" aria-hidden="true"></a>
-          <div class="modal__panel">
-            <header class="modal__head">
-              <h2 class="modal__title" id="modal-maestro-title">Maestro José Fierro</h2>
-              <div class="modal__head-actions">
-                <button class="modal__share" type="button" data-compartir-albergue="maestro">
-                  <span class="visually-hidden">Compartir la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
-                </button>
-                <a class="modal__close" href="#albergue-maestro">
-                  <span class="visually-hidden">Cerrar la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-                </a>
-              </div>
-            </header>
-            <div class="modal__galeria">
-              <div class="modal__media">
-                <a class="modal__media-link" href="#foto-maestro-1">
-                  <img src="assets/img/maestro/01.jpg" alt="Maestro José Fierro, foto 1" loading="lazy" decoding="async" />
-                </a>
-              </div>
-              <ul class="modal__tira" aria-label="Más fotos de Maestro José Fierro">
-                <li><a href="#foto-maestro-2"><img src="assets/img/maestro/02.jpg" alt="Maestro José Fierro, foto 2" loading="lazy" decoding="async" /></a></li>
-                <li><a href="#foto-maestro-3"><img src="assets/img/maestro/03.jpeg" alt="Maestro José Fierro, foto 3" loading="lazy" decoding="async" /></a></li>
-                <li><a href="#foto-maestro-4"><img src="assets/img/maestro/04.jpeg" alt="Maestro José Fierro, foto 4" loading="lazy" decoding="async" /></a></li>
-              </ul>
+        <!--
+          PLANTILLAS
+          index.js clona una tarjeta y una ficha por cada albergue que devuelve
+          listarAlbergues. Claves, textos, fotos, precios y enlaces salen de la
+          API: una clave nueva aparece sin tocar el HTML y una que el panel deja
+          con `habilitado = false` no se renderiza. Se conservan los hooks del
+          contrato (data-albergue, data-modalidad, data-rol, data-cta-hereda,
+          data-compartir-albergue).
+        -->
+        <template id="tarjeta-albergue">
+          <article class="card">
+            <div class="card__media">
+              <img src="" alt="" loading="lazy" decoding="async" />
             </div>
-            <div class="modal__body">
-              <!-- Una fila por modalidad: modalidad, capacidad y precio en la
-                   misma frase, igual que en la tarjeta. La capacidad y el precio
-                   llevan data-rol porque los escribe listarAlbergues
-                   (assets/js/index.js); modalidad y unidad son texto fijo. -->
-              <dl class="modal__facts">
-                <div class="modal__fact spec" data-modalidad="estadia">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    Estadía
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">92 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$5.000</span> <span class="spec-unit">por cama y noche</span></span>
-                  </dd>
-                </div>
-                <div class="modal__fact spec" data-modalidad="visita">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    Visita de un día
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">150 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$2.000</span> <span class="spec-unit">por persona</span></span>
-                  </dd>
-                </div>
-              </dl>
-              <ul class="modal__features">
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Comedor con capacidad para 150 personas.
+            <div class="card__body">
+              <h3 class="card__title"></h3>
+              <ul class="spec-list">
+                <li class="spec" data-modalidad="estadia">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
+                  <span class="spec-mode">Estadía</span>
+                  <span class="spec-cap" data-rol="capacidad"></span>
+                  <span class="spec-price"><span data-rol="precio"></span> <span class="spec-unit">por cama</span></span>
                 </li>
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Dormitorios compartidos en 6 habitaciones.
-                </li>
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Áreas recreativas iluminadas.
+                <li class="spec" data-modalidad="visita">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
+                  <span class="spec-mode">Visita</span>
+                  <span class="spec-cap" data-rol="capacidad"></span>
+                  <span class="spec-price"><span data-rol="precio"></span> <span class="spec-unit">por persona</span></span>
                 </li>
               </ul>
-              <p class="card__text">
-                El Albergue Escolar Maestro José Fierro se encuentra ubicado al
-                sureste de la ciudad capital.
-              </p>
+              <p class="card__text"></p>
+              <div class="card__actions">
+                <a class="btn btn--primary btn--sm" href="" data-accion="reservar" data-cta-hereda>
+                  <span class="btn__label">Reservar</span>
+                </a>
+                <a class="btn btn--ghost btn--sm" href="" data-accion="ver-detalle">
+                  <span class="btn__label">Ver detalle</span>
+                </a>
+              </div>
             </div>
-            <footer class="modal__foot">
-              <a class="link link--with-icon" href="#" data-placeholder="mapa-maestro" data-accion="ver-mapa">
-                Ver mapa
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-              </a>
-              <a class="btn btn--ghost btn--sm" href="#" data-placeholder="reglamento-maestro">
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
-                <span class="btn__label">Reglamento</span>
-              </a>
-              <!-- La ficha es el único lugar donde se ven los dos precios
-                   juntos: acá se elige cuál se reserva, sin heredar nada. -->
-              <div class="modal__foot-ctas">
-                <a class="btn btn--primary btn--sm" href="reservar.html?albergue=maestro&modalidad=visita" data-accion="reservar">
-                  <span class="btn__label">Reservar visita</span>
-                </a>
-                <a class="btn btn--secondary btn--sm" href="reservar.html?albergue=maestro&modalidad=alojamiento" data-accion="reservar">
-                  <span class="btn__label">Reservar estadía</span>
-                </a>
-              </div>
-            </footer>
-          </div>
+          </article>
+        </template>
 
-          <!-- Visor: se abre con el hash de cada foto y no cierra la ficha. -->
-          <div class="visor" role="dialog" aria-label="Foto ampliada">
-            <a class="visor__backdrop" href="#modal-maestro" tabindex="-1" aria-hidden="true"></a>
-            <figure class="visor__marco">
-              <img id="foto-maestro-1" src="assets/img/maestro/01.jpg" alt="Maestro José Fierro, foto 1" loading="lazy" decoding="async" />
-              <img id="foto-maestro-2" src="assets/img/maestro/02.jpg" alt="Maestro José Fierro, foto 2" loading="lazy" decoding="async" />
-              <img id="foto-maestro-3" src="assets/img/maestro/03.jpeg" alt="Maestro José Fierro, foto 3" loading="lazy" decoding="async" />
-              <img id="foto-maestro-4" src="assets/img/maestro/04.jpeg" alt="Maestro José Fierro, foto 4" loading="lazy" decoding="async" />
-            </figure>
-            <a class="visor__close" href="#modal-maestro">
-              <span class="visually-hidden">Cerrar la foto</span>
-              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-            </a>
-          </div>
-        </div>
-
-        <!-- tinku -->
-        <div
-          class="modal"
-          id="modal-tinku"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-tinku-title"
-          tabindex="-1"
-        >
-          <a class="modal__backdrop" href="#albergue-tinku" tabindex="-1" aria-hidden="true"></a>
-          <div class="modal__panel">
-            <header class="modal__head">
-              <h2 class="modal__title" id="modal-tinku-title">Tinku Huasi</h2>
-              <div class="modal__head-actions">
-                <button class="modal__share" type="button" data-compartir-albergue="tinku">
-                  <span class="visually-hidden">Compartir la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
-                </button>
-                <a class="modal__close" href="#albergue-tinku">
-                  <span class="visually-hidden">Cerrar la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-                </a>
-              </div>
-            </header>
-            <div class="modal__galeria">
-              <div class="modal__media">
-                <a class="modal__media-link" href="#foto-tinku-1">
-                  <img src="assets/img/tinku/01.jpg" alt="Tinku Huasi, foto 1" loading="lazy" decoding="async" />
-                </a>
-              </div>
-              <ul class="modal__tira" aria-label="Más fotos de Tinku Huasi">
-                <li><a href="#foto-tinku-2"><img src="assets/img/tinku/02.jpg" alt="Tinku Huasi, foto 2" loading="lazy" decoding="async" /></a></li>
-                <li><a href="#foto-tinku-3"><img src="assets/img/tinku/03.jpg" alt="Tinku Huasi, foto 3" loading="lazy" decoding="async" /></a></li>
-                <li><a href="#foto-tinku-4"><img src="assets/img/tinku/04.jpg" alt="Tinku Huasi, foto 4" loading="lazy" decoding="async" /></a></li>
-              </ul>
-            </div>
-            <div class="modal__body">
-              <dl class="modal__facts">
-                <div class="modal__fact spec" data-modalidad="estadia">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    Estadía
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">49 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$5.000</span> <span class="spec-unit">por cama y noche</span></span>
-                  </dd>
+        <template id="ficha-albergue">
+          <div class="modal" role="dialog" aria-modal="true" tabindex="-1">
+            <a class="modal__backdrop" href="#albergues" tabindex="-1" aria-hidden="true"></a>
+            <div class="modal__panel">
+              <header class="modal__head">
+                <h2 class="modal__title"></h2>
+                <div class="modal__head-actions">
+                  <button class="modal__share" type="button">
+                    <span class="visually-hidden">Compartir la ficha</span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
+                  </button>
+                  <a class="modal__close" href="#albergues">
+                    <span class="visually-hidden">Cerrar la ficha</span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                  </a>
                 </div>
-                <div class="modal__fact spec" data-modalidad="visita">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    Visita de un día
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">100 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$2.000</span> <span class="spec-unit">por persona</span></span>
-                  </dd>
+              </header>
+              <div class="modal__galeria">
+                <div class="modal__media">
+                  <a class="modal__media-link" href="">
+                    <img src="" alt="" loading="lazy" decoding="async" />
+                  </a>
                 </div>
-              </dl>
-              <ul class="modal__features">
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Cocina equipada.
-                </li>
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Salón comedor equipado para 50 personas.
-                </li>
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Baños con duchas.
-                </li>
-              </ul>
-              <p class="card__text">
-                El Albergue Escolar Tinku Huasi, se encuentra ubicado en Avenida
-                Central y Diagonal 1 (CEF N.º 18).
-              </p>
-            </div>
-            <footer class="modal__foot">
-              <a class="link link--with-icon" href="#" data-placeholder="mapa-tinku" data-accion="ver-mapa">
-                Ver mapa
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-              </a>
-              <a class="btn btn--ghost btn--sm" href="#" data-placeholder="reglamento-tinku">
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
-                <span class="btn__label">Reglamento</span>
-              </a>
-              <div class="modal__foot-ctas">
-                <a class="btn btn--primary btn--sm" href="reservar.html?albergue=tinku&modalidad=visita" data-accion="reservar">
-                  <span class="btn__label">Reservar visita</span>
-                </a>
-                <a class="btn btn--secondary btn--sm" href="reservar.html?albergue=tinku&modalidad=alojamiento" data-accion="reservar">
-                  <span class="btn__label">Reservar estadía</span>
-                </a>
+                <ul class="modal__tira" aria-label=""></ul>
               </div>
-            </footer>
-          </div>
-
-          <div class="visor" role="dialog" aria-label="Foto ampliada">
-            <a class="visor__backdrop" href="#modal-tinku" tabindex="-1" aria-hidden="true"></a>
-            <figure class="visor__marco">
-              <img id="foto-tinku-1" src="assets/img/tinku/01.jpg" alt="Tinku Huasi, foto 1" loading="lazy" decoding="async" />
-              <img id="foto-tinku-2" src="assets/img/tinku/02.jpg" alt="Tinku Huasi, foto 2" loading="lazy" decoding="async" />
-              <img id="foto-tinku-3" src="assets/img/tinku/03.jpg" alt="Tinku Huasi, foto 3" loading="lazy" decoding="async" />
-              <img id="foto-tinku-4" src="assets/img/tinku/04.jpg" alt="Tinku Huasi, foto 4" loading="lazy" decoding="async" />
-            </figure>
-            <a class="visor__close" href="#modal-tinku">
-              <span class="visually-hidden">Cerrar la foto</span>
-              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-            </a>
-          </div>
-        </div>
-
-        <!-- aquilina -->
-        <div
-          class="modal"
-          id="modal-aquilina"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-aquilina-title"
-          tabindex="-1"
-        >
-          <a class="modal__backdrop" href="#albergue-aquilina" tabindex="-1" aria-hidden="true"></a>
-          <div class="modal__panel">
-            <header class="modal__head">
-              <h2 class="modal__title" id="modal-aquilina-title">Aquilina Soldati</h2>
-              <div class="modal__head-actions">
-                <button class="modal__share" type="button" data-compartir-albergue="aquilina">
-                  <span class="visually-hidden">Compartir la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
-                </button>
-                <a class="modal__close" href="#albergue-aquilina">
-                  <span class="visually-hidden">Cerrar la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-                </a>
+              <div class="modal__body">
+                <dl class="modal__facts">
+                  <div class="modal__fact spec" data-modalidad="estadia">
+                    <dt class="spec-mode">
+                      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
+                      Estadía
+                    </dt>
+                    <dd>
+                      <span class="spec-cap" data-rol="capacidad"></span>
+                      <span class="spec-price"><span data-rol="precio"></span> <span class="spec-unit">por cama y noche</span></span>
+                    </dd>
+                  </div>
+                  <div class="modal__fact spec" data-modalidad="visita">
+                    <dt class="spec-mode">
+                      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
+                      Visita de un día
+                    </dt>
+                    <dd>
+                      <span class="spec-cap" data-rol="capacidad"></span>
+                      <span class="spec-price"><span data-rol="precio"></span> <span class="spec-unit">por persona</span></span>
+                    </dd>
+                  </div>
+                </dl>
+                <ul class="modal__features"></ul>
+                <p class="card__text"></p>
               </div>
-            </header>
-            <div class="modal__galeria">
-              <div class="modal__media">
-                <a class="modal__media-link" href="#foto-aquilina-1">
-                  <img src="assets/img/aquilina/01.jpg" alt="Aquilina Soldati, foto 1" loading="lazy" decoding="async" />
+              <footer class="modal__foot">
+                <a class="link link--with-icon" data-rol="mapa" href="" target="_blank" rel="noopener">
+                  Ver mapa
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
                 </a>
-              </div>
-              <ul class="modal__tira" aria-label="Más fotos de Aquilina Soldati">
-                <li><a href="#foto-aquilina-2"><img src="assets/img/aquilina/02.jpg" alt="Aquilina Soldati, foto 2" loading="lazy" decoding="async" /></a></li>
-                <li><a href="#foto-aquilina-3"><img src="assets/img/aquilina/03.webp" alt="Aquilina Soldati, foto 3" loading="lazy" decoding="async" /></a></li>
-                <li><a href="#foto-aquilina-4"><img src="assets/img/aquilina/04.webp" alt="Aquilina Soldati, foto 4" loading="lazy" decoding="async" /></a></li>
-              </ul>
-            </div>
-            <div class="modal__body">
-              <dl class="modal__facts">
-                <div class="modal__fact spec" data-modalidad="estadia">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    Estadía
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">58 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$5.000</span> <span class="spec-unit">por cama y noche</span></span>
-                  </dd>
+                <a class="btn btn--ghost btn--sm" data-rol="reglamento" href="reglamento.html">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
+                  <span class="btn__label">Reglamento</span>
+                </a>
+                <div class="modal__foot-ctas">
+                  <a class="btn btn--primary btn--sm" data-rol="cta-visita" href="">
+                    <span class="btn__label">Reservar visita</span>
+                  </a>
+                  <a class="btn btn--secondary btn--sm" data-rol="cta-estadia" href="">
+                    <span class="btn__label">Reservar estadía</span>
+                  </a>
                 </div>
-                <div class="modal__fact spec" data-modalidad="visita">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    Visita de un día
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">100 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$2.000</span> <span class="spec-unit">por persona</span></span>
-                  </dd>
-                </div>
-              </dl>
-              <ul class="modal__features">
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Quincho con asador y horno ecológico.
-                </li>
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Zona parquizada para el esparcimiento.
-                </li>
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Cuenta con 2 vestuarios y duchas.
-                </li>
-              </ul>
-              <p class="card__text">
-                El Albergue Aquilina Soldati se encuentra ubicado en Las Heras
-                4124 – San Pedro de Colalao.
-              </p>
+              </footer>
             </div>
-            <footer class="modal__foot">
-              <a class="link link--with-icon" href="#" data-placeholder="mapa-aquilina" data-accion="ver-mapa">
-                Ver mapa
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            <div class="visor" role="dialog" aria-label="Foto ampliada">
+              <a class="visor__backdrop" href="" tabindex="-1" aria-hidden="true"></a>
+              <figure class="visor__marco"></figure>
+              <a class="visor__close" href="">
+                <span class="visually-hidden">Cerrar la foto</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
               </a>
-              <a class="btn btn--ghost btn--sm" href="#" data-placeholder="reglamento-aquilina">
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
-                <span class="btn__label">Reglamento</span>
-              </a>
-              <div class="modal__foot-ctas">
-                <a class="btn btn--primary btn--sm" href="reservar.html?albergue=aquilina&modalidad=visita" data-accion="reservar">
-                  <span class="btn__label">Reservar visita</span>
-                </a>
-                <a class="btn btn--secondary btn--sm" href="reservar.html?albergue=aquilina&modalidad=alojamiento" data-accion="reservar">
-                  <span class="btn__label">Reservar estadía</span>
-                </a>
-              </div>
-            </footer>
-          </div>
-
-          <div class="visor" role="dialog" aria-label="Foto ampliada">
-            <a class="visor__backdrop" href="#modal-aquilina" tabindex="-1" aria-hidden="true"></a>
-            <figure class="visor__marco">
-              <img id="foto-aquilina-1" src="assets/img/aquilina/01.jpg" alt="Aquilina Soldati, foto 1" loading="lazy" decoding="async" />
-              <img id="foto-aquilina-2" src="assets/img/aquilina/02.jpg" alt="Aquilina Soldati, foto 2" loading="lazy" decoding="async" />
-              <img id="foto-aquilina-3" src="assets/img/aquilina/03.webp" alt="Aquilina Soldati, foto 3" loading="lazy" decoding="async" />
-              <img id="foto-aquilina-4" src="assets/img/aquilina/04.webp" alt="Aquilina Soldati, foto 4" loading="lazy" decoding="async" />
-            </figure>
-            <a class="visor__close" href="#modal-aquilina">
-              <span class="visually-hidden">Cerrar la foto</span>
-              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-            </a>
-          </div>
-        </div>
-
-        <!-- altoverde -->
-        <div
-          class="modal"
-          id="modal-altoverde"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-altoverde-title"
-          tabindex="-1"
-        >
-          <a class="modal__backdrop" href="#albergue-altoverde" tabindex="-1" aria-hidden="true"></a>
-          <div class="modal__panel">
-            <header class="modal__head">
-              <h2 class="modal__title" id="modal-altoverde-title">Alto Verde</h2>
-              <div class="modal__head-actions">
-                <button class="modal__share" type="button" data-compartir-albergue="altoverde">
-                  <span class="visually-hidden">Compartir la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
-                </button>
-                <a class="modal__close" href="#albergue-altoverde">
-                  <span class="visually-hidden">Cerrar la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-                </a>
-              </div>
-            </header>
-            <div class="modal__galeria">
-              <div class="modal__media">
-                <a class="modal__media-link" href="#foto-altoverde-1">
-                  <img src="assets/img/altoverde/01.jpg" alt="Alto Verde, foto 1" loading="lazy" decoding="async" />
-                </a>
-              </div>
-              <ul class="modal__tira" aria-label="Más fotos de Alto Verde">
-                <li><a href="#foto-altoverde-2"><img src="assets/img/altoverde/02.jpg" alt="Alto Verde, foto 2" loading="lazy" decoding="async" /></a></li>
-                <li><a href="#foto-altoverde-3"><img src="assets/img/altoverde/03.jpg" alt="Alto Verde, foto 3" loading="lazy" decoding="async" /></a></li>
-                <li><a href="#foto-altoverde-4"><img src="assets/img/altoverde/04.jpg" alt="Alto Verde, foto 4" loading="lazy" decoding="async" /></a></li>
-              </ul>
             </div>
-
-            <div class="modal__body">
-              <dl class="modal__facts">
-                <div class="modal__fact spec" data-modalidad="estadia">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    Estadía
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">50 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$5.000</span> <span class="spec-unit">por cama y noche</span></span>
-                  </dd>
-                </div>
-                <div class="modal__fact spec" data-modalidad="visita">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    Visita de un día
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">100 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$2.000</span> <span class="spec-unit">por persona</span></span>
-                  </dd>
-                </div>
-              </dl>
-              <ul class="modal__features">
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Quincho
-                </li>
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Comedor
-                </li>
-              </ul>
-              <p class="card__text">Nuevo albergue 2026 test desde BD pg</p>
-            </div>
-            <footer class="modal__foot">
-              <a class="link link--with-icon" href="#" data-placeholder="mapa-altoverde" data-accion="ver-mapa">
-                Ver mapa
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-              </a>
-              <a
-                class="btn btn--ghost btn--sm"
-                href="docs/REGLAMENTO%20GENERAL%20ALBERGUE%20ALTO%20VERDE.pdf"
-                target="_blank"
-                rel="noopener"
-              >
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
-                <span class="btn__label">Reglamento</span>
-              </a>
-              <div class="modal__foot-ctas">
-                <a class="btn btn--primary btn--sm" href="reservar.html?albergue=altoverde&modalidad=visita" data-accion="reservar">
-                  <span class="btn__label">Reservar visita</span>
-                </a>
-                <a class="btn btn--secondary btn--sm" href="reservar.html?albergue=altoverde&modalidad=alojamiento" data-accion="reservar">
-                  <span class="btn__label">Reservar estadía</span>
-                </a>
-              </div>
-            </footer>
           </div>
-
-          <div class="visor" role="dialog" aria-label="Foto ampliada">
-            <a class="visor__backdrop" href="#modal-altoverde" tabindex="-1" aria-hidden="true"></a>
-            <figure class="visor__marco">
-              <img id="foto-altoverde-1" src="assets/img/altoverde/01.jpg" alt="Alto Verde, foto 1" loading="lazy" decoding="async" />
-              <img id="foto-altoverde-2" src="assets/img/altoverde/02.jpg" alt="Alto Verde, foto 2" loading="lazy" decoding="async" />
-              <img id="foto-altoverde-3" src="assets/img/altoverde/03.jpg" alt="Alto Verde, foto 3" loading="lazy" decoding="async" />
-              <img id="foto-altoverde-4" src="assets/img/altoverde/04.jpg" alt="Alto Verde, foto 4" loading="lazy" decoding="async" />
-            </figure>
-            <a class="visor__close" href="#modal-altoverde">
-              <span class="visually-hidden">Cerrar la foto</span>
-              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-            </a>
-          </div>
-        </div>
-
-        <!-- albergue-unt: reglamento general -->
-        <div
-          class="modal"
-          id="modal-albergue-unt"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-albergue-unt-title"
-          tabindex="-1"
-        >
-          <a class="modal__backdrop" href="#albergue-albergue-unt" tabindex="-1" aria-hidden="true"></a>
-          <div class="modal__panel">
-            <header class="modal__head">
-              <h2 class="modal__title" id="modal-albergue-unt-title">Quinta Agronomica</h2>
-              <div class="modal__head-actions">
-                <button class="modal__share" type="button" data-compartir-albergue="albergue-unt">
-                  <span class="visually-hidden">Compartir la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
-                </button>
-                <a class="modal__close" href="#albergue-albergue-unt">
-                  <span class="visually-hidden">Cerrar la ficha</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-                </a>
-              </div>
-            </header>
-            <div class="modal__galeria">
-              <div class="modal__media">
-                <a class="modal__media-link" href="#foto-unt-1">
-                  <img
-                    src="assets/img/albergue-unt/01.jpg"
-                    alt="Quinta Agronomica, foto 1"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </a>
-              </div>
-              <ul class="modal__tira" aria-label="Más fotos de Quinta Agronomica">
-                <li><a href="#foto-unt-2"><img src="assets/img/albergue-unt/02.jpg" alt="Quinta Agronomica, foto 2" loading="lazy" decoding="async" /></a></li>
-                <li><a href="#foto-unt-3"><img src="assets/img/albergue-unt/03.jpg" alt="Quinta Agronomica, foto 3" loading="lazy" decoding="async" /></a></li>
-              </ul>
-            </div>
-            <div class="modal__body">
-              <dl class="modal__facts">
-                <div class="modal__fact spec" data-modalidad="estadia">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bed"></use></svg>
-                    Estadía
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">150 camas</span>
-                    <span class="spec-price"><span data-rol="precio">$8.000</span> <span class="spec-unit">por cama y noche</span></span>
-                  </dd>
-                </div>
-                <div class="modal__fact spec" data-modalidad="visita">
-                  <dt class="spec-mode">
-                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>
-                    Visita de un día
-                  </dt>
-                  <dd>
-                    <span class="spec-cap" data-rol="capacidad">250 lugares</span>
-                    <span class="spec-price"><span data-rol="precio">$3.000</span> <span class="spec-unit">por persona</span></span>
-                  </dd>
-                </div>
-              </dl>
-              <ul class="modal__features">
-                <li>
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
-                  Comedor
-                </li>
-              </ul>
-              <p class="card__text">
-                El Centro Universitario Herrera, más conocido como Quinta
-                Agronómica, ya cuenta con un corredor seguro.
-              </p>
-            </div>
-            <footer class="modal__foot">
-              <a class="link link--with-icon" href="#" data-placeholder="mapa-albergue-unt" data-accion="ver-mapa">
-                Ver mapa
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-              </a>
-              <a
-                class="btn btn--ghost btn--sm"
-                href="docs/REGLAMENTO%20GENERAL%20ALBERGUE%20QUINTA%20AGRONOMICA.pdf"
-                target="_blank"
-                rel="noopener"
-              >
-                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg>
-                <span class="btn__label">Reglamento</span>
-              </a>
-              <div class="modal__foot-ctas">
-                <a class="btn btn--primary btn--sm" href="reservar.html?albergue=albergue-unt&modalidad=visita" data-accion="reservar">
-                  <span class="btn__label">Reservar visita</span>
-                </a>
-                <a class="btn btn--secondary btn--sm" href="reservar.html?albergue=albergue-unt&modalidad=alojamiento" data-accion="reservar">
-                  <span class="btn__label">Reservar estadía</span>
-                </a>
-              </div>
-            </footer>
-          </div>
-
-          <div class="visor" role="dialog" aria-label="Foto ampliada">
-            <a class="visor__backdrop" href="#modal-albergue-unt" tabindex="-1" aria-hidden="true"></a>
-            <figure class="visor__marco">
-              <img id="foto-unt-1" src="assets/img/albergue-unt/01.jpg" alt="Quinta Agronomica, foto 1" loading="lazy" decoding="async" />
-              <img id="foto-unt-2" src="assets/img/albergue-unt/02.jpg" alt="Quinta Agronomica, foto 2" loading="lazy" decoding="async" />
-              <img id="foto-unt-3" src="assets/img/albergue-unt/03.jpg" alt="Quinta Agronomica, foto 3" loading="lazy" decoding="async" />
-            </figure>
-            <a class="visor__close" href="#modal-albergue-unt">
-              <span class="visually-hidden">Cerrar la foto</span>
-              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-            </a>
-          </div>
-        </div>
+        </template>
       </section>
 
       <!--
@@ -1306,16 +679,17 @@
 
       <!--
         FRANJA DE FOTOS
-        Una <li> por foto de cualquier albergue: el render arma la tira con las
-        imágenes de listarAlbergues, así que sumar o sacar fotos no cambia el
-        layout. El alt es el nombre y la posición, nunca una descripción. Si un
-        albergue no tiene fotos, la sección no se muestra.
+        Una <li> por foto: el render arma la tira con dos imágenes de cada
+        albergue de listarAlbergues (o una, si es la única que tiene), así que
+        sumar, sacar o cambiar fotos no toca el layout. El alt es el nombre y la
+        posición, nunca una descripción. Si ningún albergue tiene fotos, la
+        sección no se muestra.
 
         Cada foto es un enlace al hash de su copia ampliada, el mismo patrón
         :target de las fichas, y el script desliza la tira sola (index.js,
         iniciarFranja).
       -->
-      <section class="gallery" id="fotos" aria-labelledby="fotos-titulo">
+      <section class="gallery" id="fotos" aria-labelledby="fotos-titulo" hidden>
         <div class="container">
           <header class="section-heading">
             <div class="section-intro">
@@ -1326,48 +700,9 @@
 
         <!-- tabindex: la tira tiene scroll horizontal propio y sin esto el
              teclado no puede recorrerla (regla scrollable-region-focusable). -->
-        <ul class="gallery__tira" aria-label="Fotos de los albergues" tabindex="0">
-          <li class="gallery__item">
-            <a class="gallery__link" href="#foto-galeria-1">
-              <img src="assets/img/maestro/03.jpeg" alt="Maestro José Fierro, foto 3" loading="lazy" decoding="async" />
-            </a>
-          </li>
-          <li class="gallery__item">
-            <a class="gallery__link" href="#foto-galeria-2">
-              <img src="assets/img/tinku/03.jpg" alt="Tinku Huasi, foto 3" loading="lazy" decoding="async" />
-            </a>
-          </li>
-          <li class="gallery__item">
-            <a class="gallery__link" href="#foto-galeria-3">
-              <img src="assets/img/altoverde/03.jpg" alt="Alto Verde, foto 3" loading="lazy" decoding="async" />
-            </a>
-          </li>
-          <li class="gallery__item">
-            <a class="gallery__link" href="#foto-galeria-4">
-              <img src="assets/img/aquilina/02.jpg" alt="Aquilina Soldati, foto 2" loading="lazy" decoding="async" />
-            </a>
-          </li>
-          <li class="gallery__item">
-            <a class="gallery__link" href="#foto-galeria-5">
-              <img src="assets/img/maestro/02.jpg" alt="Maestro José Fierro, foto 2" loading="lazy" decoding="async" />
-            </a>
-          </li>
-          <li class="gallery__item">
-            <a class="gallery__link" href="#foto-galeria-6">
-              <img src="assets/img/albergue-unt/02.jpg" alt="Quinta Agronomica, foto 2" loading="lazy" decoding="async" />
-            </a>
-          </li>
-          <li class="gallery__item">
-            <a class="gallery__link" href="#foto-galeria-7">
-              <img src="assets/img/tinku/04.jpg" alt="Tinku Huasi, foto 4" loading="lazy" decoding="async" />
-            </a>
-          </li>
-          <li class="gallery__item">
-            <a class="gallery__link" href="#foto-galeria-8">
-              <img src="assets/img/altoverde/01.jpg" alt="Alto Verde, foto 1" loading="lazy" decoding="async" />
-            </a>
-          </li>
-        </ul>
+        <!-- Una <li> por foto, generada por index.js desde `imagenes` de
+             listarAlbergues. La sección entera queda oculta si no hay fotos. -->
+        <ul class="gallery__tira" aria-label="Fotos de los albergues" tabindex="0"></ul>
 
         <!--
           Visor de la franja: la capa vive en la página (no dentro de una
@@ -1378,16 +713,7 @@
         -->
         <div class="visor" role="dialog" aria-label="Foto ampliada">
           <a class="visor__backdrop" href="#fotos" tabindex="-1" aria-hidden="true"></a>
-          <figure class="visor__marco">
-            <img id="foto-galeria-1" src="assets/img/maestro/03.jpeg" alt="Maestro José Fierro, foto 3" loading="lazy" decoding="async" />
-            <img id="foto-galeria-2" src="assets/img/tinku/03.jpg" alt="Tinku Huasi, foto 3" loading="lazy" decoding="async" />
-            <img id="foto-galeria-3" src="assets/img/altoverde/03.jpg" alt="Alto Verde, foto 3" loading="lazy" decoding="async" />
-            <img id="foto-galeria-4" src="assets/img/aquilina/02.jpg" alt="Aquilina Soldati, foto 2" loading="lazy" decoding="async" />
-            <img id="foto-galeria-5" src="assets/img/maestro/02.jpg" alt="Maestro José Fierro, foto 2" loading="lazy" decoding="async" />
-            <img id="foto-galeria-6" src="assets/img/albergue-unt/02.jpg" alt="Quinta Agronomica, foto 2" loading="lazy" decoding="async" />
-            <img id="foto-galeria-7" src="assets/img/tinku/04.jpg" alt="Tinku Huasi, foto 4" loading="lazy" decoding="async" />
-            <img id="foto-galeria-8" src="assets/img/altoverde/01.jpg" alt="Alto Verde, foto 1" loading="lazy" decoding="async" />
-          </figure>
+          <figure class="visor__marco"></figure>
           <a class="visor__close" href="#fotos">
             <span class="visually-hidden">Cerrar la foto</span>
             <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
@@ -1567,10 +893,10 @@
         <div class="footer__col">
           <h3 class="footer__col-title">Condiciones</h3>
           <ul class="footer__list">
-            <li><a href="index.html#ayuda">Cancelación y devoluciones</a></li>
+            <!-- <li><a href="index.html#ayuda">Cancelación y devoluciones</a></li>
             <li><a href="index.html#ayuda">Horarios de ingreso y salida</a></li>
-            <li><a href="index.html#ayuda">Duración máxima de la estadía</a></li>
-            <li><a href="reglamento.html" data-placeholder="reglamento">Reglamento</a></li>
+            <li><a href="index.html#ayuda">Duración máxima de la estadía</a></li> -->
+            <li><a href="reglamento.html">Reglamento</a></li>
           </ul>
         </div>
 
@@ -1619,7 +945,7 @@
     </footer>
 
     <script src="assets/js/app.js"></script>
-    <script src="assets/js/index.js?v=20261210b"></script>
-    <script src="assets/js/overlays.js?v=20261106a"></script>
+    <script src="assets/js/index.js?v=20261213a"></script>
+    <script src="assets/js/overlays.js?v=20261211b"></script>
   </body>
 </html>

@@ -209,3 +209,112 @@
     padding-bottom: 0;
   }
 }
+
+/* ==========================================================================
+   Mini-buscador sticky
+   --------------------------------------------------------------------------
+   Cuando el buscador del hero sale de pantalla, esta barra recuerda la
+   modalidad, el albergue y la cantidad ya elegidos y deja volver a cambiarlos
+   o seguir directo a reservar. No duplica campos ni IDs: lee el formulario de
+   #buscador y escribe un resumen. Sólo aparece con un albergue elegido, así
+   que sin selección no tapa contenido ni promete una reserva imposible.
+
+   Vive debajo de la nav (z-index menor) y se oculta con visibility + translate:
+   no ocupa lugar en el flujo, por lo que no mueve el layout al aparecer.
+   ========================================================================== */
+.quickbar {
+  position: fixed;
+  inset-inline: 0;
+  /* Arranca debajo del borde de la nav: --nav-h mide el contenido y la barra
+     suma 1 px de borde inferior. */
+  top: calc(var(--nav-h) + var(--bw));
+  z-index: calc(var(--z-nav) - 1);
+  background-color: var(--c-surface);
+  border-bottom: var(--bw) solid var(--c-border);
+  box-shadow: var(--shadow-1);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -100%;
+  transition: opacity var(--dur-2) var(--ease-out),
+    translate var(--dur-2) var(--ease-out),
+    visibility 0s linear var(--dur-2);
+}
+
+.quickbar[hidden] {
+  display: none;
+}
+
+.quickbar.is-visible {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition: opacity var(--dur-2) var(--ease-out),
+    translate var(--dur-2) var(--ease-out),
+    visibility 0s;
+}
+
+.quickbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  padding-block: var(--sp-2);
+}
+
+.quickbar__resumen {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+  color: var(--c-text-subtle);
+  font-size: var(--fs-200);
+  line-height: var(--lh-snug);
+}
+
+/* El nombre del albergue es el dato que más se necesita releer. */
+.quickbar__dato[data-rol="resumen-albergue"] {
+  color: var(--c-text);
+  font-weight: var(--fw-bold);
+}
+
+.quickbar__sep {
+  color: var(--c-text-muted);
+}
+
+.quickbar__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+/* El enlace "Cambiar" no compite con el CTA: mismo peso que los enlaces del
+   sistema. Aunque sea de texto, conserva el objetivo táctil de 44 px porque
+   está en una barra fija que se usa en movimiento. */
+.quickbar__actions .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding-inline: var(--sp-1);
+  font-size: var(--fs-200);
+}
+
+@media (max-width: 479px) {
+  /* En pantallas muy angostas el resumen y las acciones se reparten en dos
+     filas, pero la barra sigue sin tapar el CTA de la tarjeta. */
+  .quickbar__inner {
+    padding-block: var(--sp-2);
+  }
+
+  .quickbar__resumen {
+    flex-basis: 100%;
+  }
+
+  .quickbar__actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
