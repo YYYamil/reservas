@@ -70,7 +70,8 @@ function exigePost(string $action): void
         'adminAlbergueSubirImagen', 'adminAlbergueSubirArchivo', 'adminConfigGuardar',
         'adminConfiguracionEditar', 'adminMpConfigGuardar', 'adminMpDesconectar', 'adminMpOAuthUrl',
         'crearPagoMp',
-        'procesarNotificaciones', 'tareasVencimiento',
+        // procesarNotificaciones y tareasVencimiento quedan fuera a propósito:
+        // el cron documentado las invoca por GET y ya exigen cron_token.
     ];
     if (in_array($action, $soloPost, true) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
         header('Allow: POST');

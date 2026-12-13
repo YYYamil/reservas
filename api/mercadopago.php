@@ -275,12 +275,13 @@ function mpPagoProcesar(PDO $pdo, array $pago, array $config): array
  */
 function mpConciliarPagos(PDO $pdo, array $config, int $dias = 30): array
 {
-    $res = ['consultado' => false, 'pagos' => 0, 'confirmadas' => 0, 'error' => null];
+    $res = ['consultado' => false, 'pagos' => 0, 'confirmadas' => 0, 'error' => null, 'error_detalle' => null];
 
     try {
         $token = mpCuentaToken($pdo);
         if ($token === null) {
             $res['error'] = 'sin_cuenta';
+            $res['error_detalle'] = 'No hay una cuenta de Mercado Pago vinculada.';
             return $res;
         }
 
@@ -311,6 +312,29 @@ function mpConciliarPagos(PDO $pdo, array $config, int $dias = 30): array
             }
             if (!$resp['ok'] || !is_array($resp['data'])) {
                 $res['error'] = 'consulta_mp';
+                $res['error_detalle'] = 'HTTP ' . (int) ($resp['status'] ?? 0);
+                $detalleMp = '';
+                if (is_array($resp['data'])) {
+                    foreach (['message', 'error'] as $claveMp) {
+                        if (isset($resp['data'][$claveMp]) && is_scalar($resp['data'][$claveMp])) {
+                            $detalleMp = trim((string) $resp['data'][$claveMp]);
+                            if ($detalleMp !== '') {
+                                break;
+                            }
+                        }
+                    }
+                    if ($detalleMp === '' && isset($resp['data']['cause']) && is_array($resp['data']['cause'])) {
+                        $causa = $resp['data']['cause'][0] ?? null;
+                        if (is_array($causa) && isset($causa['description'])) {
+                            $detalleMp = trim((string) $causa['description']);
+                        }
+                    }
+                } elseif (!empty($resp['error'])) {
+                    $detalleMp = (string) $resp['error'];
+                }
+                if ($detalleMp !== '') {
+                    $res['error_detalle'] .= ' — ' . $detalleMp;
+                }
                 break;
             }
 

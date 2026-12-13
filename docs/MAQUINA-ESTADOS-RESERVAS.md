@@ -253,6 +253,13 @@ heartbeat permite detectar que el cron se cayó.
    */15 * * * * curl -s "https://<host>/api/index.php?action=procesarNotificaciones&token=<cron_token>"
    ```
 3. Verificar en el panel que `ultimo_barrido_at` avance.
+   Si ya había pagos de Mercado Pago hechos antes de activar el webhook,
+   cargarlos una vez a mano:
+   ```
+   php api/tests/sincronizar_pagos_mp.php 90
+   ```
+   (Es idempotente; después, el webhook y la conciliación del cron mantienen
+   `pagos_mp` al día.)
 4. Pruebas:
    ```
    php api/tests/smoke_test.php --destructivo
