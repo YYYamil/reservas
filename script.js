@@ -956,7 +956,7 @@ function mostrarConfirmacion(albergue, formData, idReserva, codigoPublico, monto
     <p><strong>Hora de egreso:</strong> ${esc(formData.horaEgreso)}</p>
     <div class="confirmacion-alerta"><strong>${esc(plazoTxt)}</strong><br>
       Podés subirlo desde <a href="pago.html">Pago y comprobante</a> con tu código de reserva.<br>
-      Ante dudas, llamar al: <span style="color:#b30000;font-weight:600">(0381)452-6408</span></div>
+      Ante dudas, escribinos a: <span style="color:#b30000;font-weight:600">yamiltolaba@gmail.com</span></div>
   `;
   const modal = document.getElementById('modal-confirmacion');
   const datosDiv = document.getElementById('datos-reserva-confirmacion');
@@ -1924,7 +1924,7 @@ function mostrarConfirmacionAlo(albergue, formData, idReserva, codigoPublico, mo
     ${montoTxt ? `<p><strong>Monto a abonar:</strong> <span style="color:#b30000;font-weight:600">${esc(montoTxt)}</span><br><small>${esc(detalleMonto)}</small></p>` : ''}
     <div class="confirmacion-alerta"><strong>${esc(plazoTxt)}</strong><br>
       Podés subirlo desde <a href="pago.html">Pago y comprobante</a> con tu código de reserva.<br>
-      Ante dudas, llamar al: <span style="color:#b30000;font-weight:600">(0381)452-6408</span></div>
+      Ante dudas, escribinos a: <span style="color:#b30000;font-weight:600">yamiltolaba@gmail.com</span></div>
   `;
   const modal = document.getElementById('modal-confirmacion');
   const datosDiv = document.getElementById('datos-reserva-confirmacion');

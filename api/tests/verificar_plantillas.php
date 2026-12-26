@@ -62,6 +62,19 @@ $revisar = static function (string $nombre, array $r, array $esperados) use ($di
             $faltan[] = $texto;
         }
     }
+    // Todos los enlaces deben apuntar a la interfaz actual en la raíz.
+    if (str_contains($html, '/v2/')) {
+        $faltan[] = 'sin enlaces a /v2/';
+    }
+    if (!str_contains($html, 'https://reservas.yamy.fun/mi-reserva.html')) {
+        $faltan[] = 'enlace a mi-reserva.html en la raíz';
+    }
+    if (str_contains($html, '452-6408') || str_contains($html, '(0381)')) {
+        $faltan[] = 'sin teléfono de contacto';
+    }
+    if (!str_contains($html, 'yamiltolaba@gmail.com')) {
+        $faltan[] = 'correo de contacto yamiltolaba@gmail.com';
+    }
     $ok = $faltan === [];
     if (!$ok) {
         $fallos++;

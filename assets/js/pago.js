@@ -330,7 +330,7 @@
 
   function consultarMpDisponible() {
     if (!mpBox) return;
-    var url = (window.V2 && V2.API_URL) ? V2.API_URL : '../api/index.php';
+    var url = (window.V2 && V2.API_URL) ? V2.API_URL : 'api/index.php';
     fetch(url + '?action=mpDisponible', { method: 'GET', headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -354,7 +354,7 @@
     datos.append('action', 'crearPagoMp');
     datos.append('codigo', codigo);
     datos.append('dni', dni);
-    var url = (window.V2 && V2.API_URL) ? V2.API_URL : '../api/index.php';
+    var url = (window.V2 && V2.API_URL) ? V2.API_URL : 'api/index.php';
     fetch(url, { method: 'POST', body: datos, headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {

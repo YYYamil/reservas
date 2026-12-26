@@ -1,5 +1,5 @@
 /* ==========================================================================
-   index.js — home de la v2
+   index.js — home del sitio
    --------------------------------------------------------------------------
    La home es dinámica: listarAlbergues manda. Una tarjeta, una ficha, una
    opción del buscador y las fotos de la franja se generan desde la respuesta

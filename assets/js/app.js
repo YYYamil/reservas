@@ -1,22 +1,20 @@
 /* ==========================================================================
-   Runtime de la v2 — utilidades compartidas
+   Runtime del sitio — utilidades compartidas
    --------------------------------------------------------------------------
-   La v2 no carga script.js. Estas páginas hablan con la misma API
+   Estas páginas no cargan script.js. Hablan con la misma API
    (api/index.php) usando los endpoints públicos que ya existen:
    listarAlbergues, obtenerDisponibilidadDia, obtenerDisponibilidadDiaAlojamiento,
    disponibilidadAlojamientoMes, crearReserva, crearReservaAlojamiento,
    subirComprobante y cancelarReserva.
 
-   La base de la API se resuelve según dónde esté la página: en local la v2 se
-   sirve desde /v2/, así que la API queda en ../api/index.php. Si más adelante
-   la v2 se mueve a la raíz del sitio, la misma función usa api/index.php.
+   La API y los recursos del sitio se resuelven desde la raíz, donde se sirve
+   la interfaz pública.
    ========================================================================== */
 (function () {
   'use strict';
 
-  const EN_V2 = /\/v2(\/|$)/.test(window.location.pathname);
-  const API_URL = EN_V2 ? '../api/index.php' : 'api/index.php';
-  const SITE_PREFIX = EN_V2 ? '../' : '';
+  const API_URL = 'api/index.php';
+  const SITE_PREFIX = '';
 
   const MESES = [
     'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',

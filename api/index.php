@@ -717,7 +717,7 @@ try {
                 responder([
                     'success' => false,
                     'message' => 'La fecha de ingreso queda dentro del plazo mínimo de reserva ('
-                        . $horizonte . ' h). Para fechas más próximas, comunicate con el albergue.',
+                        . $horizonte . ' h). Para fechas más próximas, escribinos a yamiltolaba@gmail.com.',
                 ]);
             }
 
@@ -1134,7 +1134,7 @@ try {
                 responder([
                     'success' => false,
                     'message' => 'La fecha de ingreso queda dentro del plazo mínimo de reserva ('
-                        . $horizonte . ' h). Para fechas más próximas, comunicate con el albergue.',
+                        . $horizonte . ' h). Para fechas más próximas, escribinos a yamiltolaba@gmail.com.',
                 ]);
             }
 
@@ -2417,7 +2417,7 @@ try {
             }
             // CBU de cobro: texto libre (CBU, alias o CVU) que se incluye en
             // los correos de pre-reserva y recordatorio. Vacío = leyenda
-            // "Pedir CBU a la entidad telefonicamente".
+            // "Pedir CBU por correo a yamiltolaba@gmail.com".
             if (array_key_exists('cbu_cobro', $_POST)) {
                 $cbuCobro = trim((string) $_POST['cbu_cobro']);
                 if (mb_strlen($cbuCobro) > 80) {

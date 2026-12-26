@@ -66,7 +66,7 @@ Reemplaza al modal de confirmación actual.
 - Próximos pasos: "Tenés 7 días para abonar y subir el comprobante".
 - Botón primario `Cargar comprobante` (va a `pago.html` con el código cargado) y
   secundario `Volver al inicio`.
-- Teléfono de contacto: (0381) 452-6408.
+- Correo de contacto: yamiltolaba@gmail.com.
 
 Entregables:
 

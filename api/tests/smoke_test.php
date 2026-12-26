@@ -485,6 +485,9 @@ check('52. el mail incluye el DETALLE completo de la pre-reserva',
 check('53. el mail de creación incluye el enlace para subir el comprobante',
     str_contains($cuerpoCre, 'pago.html') && str_contains($cuerpoCre, rawurlencode($codNV)),
     'link pago.html?codigo=' . $codNV);
+check('53b. el mail enlaza a mi-reserva.html en la raíz y no a /v2/',
+    str_contains($cuerpoCre, '/mi-reserva.html') && !str_contains($cuerpoCre, '/v2/'),
+    'enlaces de mi-reserva sin prefijo /v2/');
 
 // ---------- 52b/52c/52d/52e. CBU de cobro en los correos que piden pagar ----------
 // adminConfigGuardar solo toca las claves que vienen en el pedido: con
@@ -536,7 +539,7 @@ $cuerpoSinCbu = $pkSinCbu > 0 ? (string) $db->query("SELECT cuerpo FROM notifica
     WHERE reserva_modalidad='visita' AND reserva_pk=$pkSinCbu AND tipo_evento='creacion'")->fetchColumn() : '';
 check('52e. sin CBU configurado el mail muestra la leyenda pedida',
     ($setCbuVacio['success'] ?? false) === true
-    && str_contains($cuerpoSinCbu, 'Pedir CBU a la entidad telefonicamente')
+    && str_contains($cuerpoSinCbu, 'Pedir CBU por correo a yamiltolaba@gmail.com')
     && !str_contains($cuerpoSinCbu, $cbuEjemplo),
     'pk=' . $pkSinCbu);
 

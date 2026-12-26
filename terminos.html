@@ -160,15 +160,31 @@
       </div>
     </main>
 
-    <footer class="footer" aria-label="Pie de página">
+    <footer class="footer">
       <div class="container footer__top">
         <div class="footer__brand">
-          <div class="brand brand--inverse">
-            <img class="brand__mark" src="assets/img/brand/unt-sello.png" alt="" width="96" height="118" decoding="async" />
+          <a class="brand brand--footer" href="index.html">
             <span class="brand__name">Albergues recreativos</span>
-          </div>
-          <p class="footer__tagline">Estadías y visitas para grupos educativos.</p>
+          </a>
+          <p class="footer__claim">
+            Estadías y visitas de un día en los albergues recreativos.
+          </p>
+          <!-- Firma institucional. El archivo trae fondo blanco propio, así que
+               se apoya sobre una placa de superficie en lugar de recortarlo: el
+               rectángulo blanco es parte de la pieza, no un error de recorte. -->
+          <p class="footer__entidad">
+            <img
+              class="footer__entidad-logo"
+              src="assets/img/brand/selloMayorLogo.png"
+              alt="Universidad Nacional de Tucumán"
+              width="400"
+              height="203"
+              loading="lazy"
+              decoding="async"
+            />
+          </p>
         </div>
+
         <div class="footer__col">
           <h3 class="footer__col-title">Reservas</h3>
           <ul class="footer__list">
@@ -178,27 +194,24 @@
             <li><a href="mi-reserva.html">Mi reserva</a></li>
           </ul>
         </div>
+
         <div class="footer__col">
           <h3 class="footer__col-title">Condiciones</h3>
           <ul class="footer__list">
-            <li><a href="index.html#ayuda">Cancelación y devoluciones</a></li>
-            <li><a href="index.html#ayuda">Horarios de ingreso y salida</a></li>
-            <li><a href="index.html#ayuda">Duración máxima de la estadía</a></li>
             <li><a href="reglamento.html" data-placeholder="reglamento">Reglamento</a></li>
           </ul>
         </div>
+
         <div class="footer__col">
           <h3 class="footer__col-title">Contacto</h3>
           <ul class="footer__contact">
             <li class="footer__contact-row">
-              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"></use></svg>
-              <a class="footer__pending" href="#" data-placeholder="telefono">Teléfono a confirmar</a>
-            </li>
-            <li class="footer__contact-row">
               <svg class="icon icon--sm" aria-hidden="true"><use href="#i-mail"></use></svg>
-              <a class="footer__pending" href="#" data-placeholder="correo">Correo a confirmar</a>
+              <a href="mailto:yamiltolaba@gmail.com">yamiltolaba@gmail.com</a>
             </li>
           </ul>
+
+          <!-- Horarios: dato del sistema, no un relleno. -->
           <dl class="footer__hours">
             <div class="footer__hours-row">
               <svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"></use></svg>
@@ -213,6 +226,7 @@
           </dl>
         </div>
       </div>
+
       <div class="footer__legal">
         <div class="container footer__legal-inner">
           <p>

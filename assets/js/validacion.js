@@ -1,5 +1,5 @@
 /* ==========================================================================
-   validacion.js — controles de los formularios de la v2
+   validacion.js — controles de los formularios del sitio
    --------------------------------------------------------------------------
    Cada campo declara su regla en el markup con data-regla y este archivo la
    aplica. No inventa markup nuevo: los mensajes se crean debajo del campo que

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   reservar.js — flujo de reserva de la v2
+   reservar.js — flujo de reserva del sitio
    --------------------------------------------------------------------------
    Dos modalidades sobre el mismo markup:
 
@@ -11,7 +11,7 @@
    La API es la de siempre (api/index.php). No se toca script.js: este archivo
    arma los payloads y llama a los endpoints públicos.
 
-   Los ids fijos -maestro son los hooks de la v2 para cualquier albergue; el
+   Los ids fijos -maestro son los hooks del sitio para cualquier albergue; el
    albergue concreto se resuelve por `?albergue=` y viaja a la API por nombre
    completo, que es lo que espera `alberguePorNombre()`.
    ========================================================================== */

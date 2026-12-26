@@ -19,7 +19,7 @@ declare(strict_types=1);
  * Todos los correos incluyen el detalle completo de la reserva (código, albergue,
  * institución, responsable, fechas, cantidad, monto, vencimiento y estado).
  *
- * Identidad visual (tokens del sistema v2, ver v2/assets/css/tokens.css):
+ * Identidad visual (tokens del sistema visual, ver assets/css/tokens.css):
  * fondo marfil, cabecera con el escudo de la UNT, caja blanca de 600 px,
  * acento terracota y tono semántico por tipo de evento (verde/ámbar/rojo/arena).
  * Las imágenes se sirven desde Img/brand/ por URL absoluta: el mailer no
@@ -320,7 +320,7 @@ function detalleReserva(array $r): array
     return $filas;
 }
 
-/** Paleta semántica de los correos (tokens del sistema visual v2).
+/** Paleta semántica de los correos (tokens del sistema visual).
  *
  * Cada tono trae fondo, borde y texto: se usa en la caja de nota, en el
  * eyebrow y en el chip de estado. Los valores están verificados contra
@@ -451,7 +451,7 @@ function metaCorreo(string $tipoEvento, array $r, string $appUrl): array
 
     // Enlace secundario: el panel para los avisos al administrador, una nueva
     // reserva cuando no queda nada que hacer, y la ficha de la reserva para
-    // el usuario final (mi-reserva.html?codigo=..., prefilado por la v2).
+    // el usuario final (mi-reserva.html?codigo=...).
     $link = null;
     if ($appUrl !== '') {
         if (in_array($tipoEvento, ['pago_recibido', 'validacion_admin', 'aviso_admin'], true)) {
@@ -459,7 +459,7 @@ function metaCorreo(string $tipoEvento, array $r, string $appUrl): array
         } elseif (in_array($tipoEvento, ['vencimiento', 'cancelacion'], true)) {
             $link = ['texto' => 'Reservar de nuevo', 'url' => $appUrl . '/index.html'];
         } else {
-            $link = ['texto' => 'Ver mi reserva en el sitio', 'url' => $appUrl . '/v2/mi-reserva.html'
+            $link = ['texto' => 'Ver mi reserva en el sitio', 'url' => $appUrl . '/mi-reserva.html'
                 . ($cod !== '' ? '?codigo=' . rawurlencode($cod) : '')];
         }
     }
@@ -484,7 +484,7 @@ function plantillaCorreo(string $tipoEvento, array $r, string $appUrl = '', ?PDO
     // vacíos, así que la leyenda nunca se perdería igual).
     if (($tipoEvento === 'creacion' || $tipoEvento === 'recordatorio') && $pdo instanceof PDO) {
         $cbu   = trim(configSistema($pdo, 'cbu_cobro', ''));
-        $fila  = ['CBU para transferir', $cbu !== '' ? $cbu : 'Pedir CBU a la entidad telefonicamente'];
+        $fila  = ['CBU para transferir', $cbu !== '' ? $cbu : 'Pedir CBU por correo a yamiltolaba@gmail.com'];
         $pos   = false;
         foreach ($filas as $i => $f) {
             if (($f[0] ?? '') === 'Monto total') {
@@ -528,19 +528,19 @@ function plantillaCorreo(string $tipoEvento, array $r, string $appUrl = '', ?PDO
         case 'confirmacion':
             $asunto = "Reserva {$codigo} CONFIRMADA - {$alb}";
             $intro  = 'Registramos el pago de tu reserva y quedó confirmada. ¡Te esperamos!';
-            $nota   = 'Presentate con el código de reserva y el DNI del responsable. Ante cualquier duda comunicate al (0381) 452-6408.';
+            $nota   = 'Presentate con el código de reserva y el DNI del responsable. Ante cualquier duda, escribinos a yamiltolaba@gmail.com.';
             return [$asunto, $base('Reserva confirmada', $intro, $nota, null)];
 
         case 'cancelacion_cliente':
             $asunto = "Pre-reserva {$codigo} cancelada - {$alb}";
             $intro  = 'Registramos la cancelación de tu pre-reserva. A continuación el detalle de la reserva cancelada:';
-            $nota   = 'El cupo fue liberado. Si la cancelación no fue solicitada por vos, comunicate de inmediato al (0381) 452-6408.';
+            $nota   = 'El cupo fue liberado. Si la cancelación no fue solicitada por vos, escribinos de inmediato a yamiltolaba@gmail.com.';
             return [$asunto, $base('Pre-reserva cancelada', $intro, $nota, null)];
 
         case 'cancelacion':
             $asunto = "Pre-reserva {$codigo} cancelada - {$alb}";
             $intro  = 'Tu pre-reserva quedó cancelada. Este es el detalle:';
-            $nota   = 'El cupo fue liberado. Si querés volver a reservar, podés iniciar una nueva pre-reserva desde el sitio. Ante dudas comunicate al (0381) 452-6408.';
+            $nota   = 'El cupo fue liberado. Si querés volver a reservar, podés iniciar una nueva pre-reserva desde el sitio. Ante dudas, escribinos a yamiltolaba@gmail.com.';
             return [$asunto, $base('Pre-reserva cancelada', $intro, $nota, null)];
 
         case 'pago_recibido':
@@ -627,7 +627,7 @@ function plantillaCorreo(string $tipoEvento, array $r, string $appUrl = '', ?PDO
 /**
  * Devuelve un closure que arma el HTML final del correo.
  *
- * Estructura (sistema visual v2): preheader, cabecera con el escudo de la UNT,
+ * Estructura (sistema visual): preheader, cabecera con el escudo de la UNT,
  * eyebrow semántico, título, chip de estado, detalle agrupado en tres bloques,
  * caja de nota con el tono del evento, CTA y pie institucional con el logo.
  *
@@ -759,7 +759,7 @@ function correoBase(array $filas, string $appUrl = '', array $opts = []): callab
         $htmlLinksPie = '';
         if ($appUrl !== '') {
             $pie = [
-                ['Mi reserva', $appUrl . '/v2/mi-reserva.html'],
+                ['Mi reserva', $appUrl . '/mi-reserva.html'],
                 ['Reglamento', $appUrl . '/reglamento.html'],
                 ['Ir al sitio', $appUrl . '/index.html'],
             ];
@@ -805,7 +805,7 @@ function correoBase(array $filas, string $appUrl = '', array $opts = []): callab
           <td style="padding:20px 24px;background:#f6f0e5;border-top:1px solid #e9e1d3;">
             {$htmlLogo}
             <p style="margin:0;font-size:13px;line-height:1.6;color:#4c463d;">Universidad Nacional de Tucumán · Reservas de los albergues recreativos</p>
-            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#4c463d;">Consultas: (0381) 452-6408</p>
+            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#4c463d;">Consultas: <a href="mailto:yamiltolaba@gmail.com" style="color:#a84c27;text-decoration:underline;">yamiltolaba@gmail.com</a></p>
             {$htmlLinksPie}
             <p style="margin:14px 0 0;font-size:11px;line-height:1.5;color:#8e8474;">Este es un mensaje automático del sistema de reservas. No responder a este correo.</p>
           </td>

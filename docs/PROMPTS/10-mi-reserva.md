@@ -40,7 +40,7 @@ Estados:
 - Cancelación exitosa: confirmación con el monto de devolución que corresponde y
   qué pasa después (el cupo se libera; la devolución la procesa la Universidad Nacional de Tucumán).
 - Pre-reserva sin pago: se cancela sin devolución y el mensaje lo dice.
-- No cancelable (día de ingreso o después): explica el motivo y ofrece el teléfono
+- No cancelable (día de ingreso o después): explica el motivo y ofrece el correo
   de contacto. No es un error del sistema.
 - Código o DNI incorrectos: mensaje único, sin revelar cuál de los dos falló.
 - Error de conexión: mensaje con `Reintentar`.

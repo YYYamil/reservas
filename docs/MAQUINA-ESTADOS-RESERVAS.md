@@ -306,8 +306,8 @@ heartbeat permite detectar que el cron se cayó.
 - **CBU de cobro en los correos que piden pagar:** `configuracion_sistema.
   cbu_cobro` (texto libre, editable por el super_admin en el panel) se agrega
   como fila "CBU para transferir" debajo de "Monto total" en `creacion` y
-  `recordatorio`. Sin dato, la fila muestra "Pedir CBU a la entidad
-  telefonicamente"; nunca queda vacía porque `correoBase` omite los valores
+  `recordatorio`. Sin dato, la fila muestra "Pedir CBU por correo a
+  yamiltolaba@gmail.com"; nunca queda vacía porque `correoBase` omite los valores
   vacíos. Los otros eventos no la incluyen.
 
 ## 11. Pendientes / próximos pasos
