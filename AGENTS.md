@@ -26,7 +26,7 @@ Estas reglas no se negocian sin instrucción explícita del humano:
 4. **No ejecutar migraciones ni seeds.**
 5. **No hacer `push --force`** ni reescribir historia.
 6. **Probar siempre contra `reserva_albergue_dev`**, nunca contra producción.
-7. Trabar en la rama `feature/landing-v2`. `main` es la única rama de deploy.
+7. Trabajar en una rama de trabajo; `main` es la única rama de deploy.
 
 ## El rediseño, en dos oraciones
 
@@ -48,9 +48,6 @@ legales no cambian.
 | `docs/FLUJO-GIT.md` | Entornos, ramas, deploy |
 | `docs/MAQUINA-ESTADOS-RESERVAS.md` | Estados de una reserva |
 
-`v2/` es el espacio de trabajo del rediseño. El sitio actual no se toca hasta que
-`v2/` esté terminado, probado y aprobado.
-
 ## Entorno local
 
 - Túnel SSH a PostgreSQL (ver `docs/FLUJO-GIT.md`).
@@ -71,7 +68,7 @@ legales no cambian.
 
 ## Reparto entre herramientas
 
-- **Kombai (VS Code)**: genera la capa visual dentro de `v2/`.
+- **Kombai (VS Code)**: genera la capa visual del sitio.
 - **OpenCode (terminal)**: entorno, git, servidor, verificación, integración de
   datos (`data-*` ↔ `script.js`), smoke tests, commits.
 - **Humano**: decide marca y alcance, aprueba merges.

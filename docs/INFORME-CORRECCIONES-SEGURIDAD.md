@@ -33,7 +33,6 @@
 
 - `pago.html` solicita el DNI del responsable.
 - `pago.js` envía el DNI junto con el comprobante.
-- Se actualizó también la copia de trabajo `v2/` para evitar divergencias.
 
 ### Servidor y artefactos
 

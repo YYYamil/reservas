@@ -1,7 +1,7 @@
 # Informe de pruebas y auditoría de seguridad
 
 **Fecha:** 26 de noviembre de 2026  
-**Alcance:** interfaz pública v2 en la raíz, API PHP y flujo de reservas.  
+**Alcance:** interfaz pública actual en la raíz, API PHP y flujo de reservas.  
 **Entorno:** `reserva_albergue_dev`, mediante túnel local. No se probó contra producción ni se desplegó nada.
 
 ## 1. Resultado ejecutivo
@@ -29,12 +29,12 @@ La nueva corrida del smoke test ejecutó **95 controles: 95 aprobados y 0 fallid
 
 ### Fallos encontrados en la auditoría inicial
 
-1. **Check 29:** el smoke test busca `cancel-id` y `cancel-dni` en `index.html`. La v2 los trasladó correctamente a `mi-reserva.html`; el test quedó obsoleto y debe actualizarse.
+1. **Check 29:** el smoke test busca `cancel-id` y `cancel-dni` en `index.html`. La interfaz actual los trasladó correctamente a `mi-reserva.html`; el test quedó obsoleto y debe actualizarse.
 2. **Check 52:** el correo de creación no incluye literalmente `Estado=Pre-Reserva`. Es una diferencia de plantilla que conviene corregir o ajustar en el test para que el detalle comunicado sea explícito.
 
 El resultado quedó registrado por el test en `api/tests/resultados_smoke.json`.
 
-Estos dos checks fueron actualizados para reflejar la arquitectura v2 y el formato vigente de las plantillas; no representan fallos en la corrida final.
+Estos dos checks fueron actualizados para reflejar la arquitectura actual y el formato vigente de las plantillas; no representan fallos en la corrida final.
 
 ## 3. Hallazgos de seguridad
 

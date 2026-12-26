@@ -1,9 +1,9 @@
 # Prompt 01 — Fundamentos del sistema visual
 
-**Cómo usarlo:** abrí VS Code con la carpeta `v2/` como raíz (ventana aparte, no el
-repo completo). Adjuntá a Kombai: el contenido de `docs/BRIEF-KOMBAI.md`, el de
-`docs/datos-mock.md` y 3 capturas de referencia. La decisión de marca ya está
-completada más abajo. Las rutas del prompt son relativas a `v2/`.
+**Cómo usarlo:** trabajá en la raíz del repo. Adjuntá a Kombai: el contenido de
+`docs/BRIEF-KOMBAI.md`, el de `docs/datos-mock.md` y 3 capturas de referencia. La
+decisión de marca ya está completada más abajo. Las rutas del prompt son
+relativas a la raíz del repo.
 
 **Qué esperás de vuelta:** 3 archivos CSS + `styleguide.html`. Ninguna página del
 sitio todavía.

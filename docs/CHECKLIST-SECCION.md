@@ -61,4 +61,4 @@ en el mismo pedido; no se acumula para el final.
 ## Commit
 
 Un commit por sección, con el nombre de la sección en el mensaje. Ejemplo:
-`feat(landing-v2): hero y buscador`.
+`feat(landing): hero y buscador`.

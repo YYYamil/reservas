@@ -18,26 +18,24 @@ visual nuevo. La lógica (`api/`, reglas de negocio, `admin/`) no se modifica.
 | [CHECKLIST-SECCION.md](CHECKLIST-SECCION.md) | Qué verificar antes de cada commit | En cada entrega |
 | [PROMPTS/README.md](PROMPTS/README.md) | Los 12 pedidos, en orden | Para arrancar |
 | [PROMPTS/01..12](PROMPTS/) | Los textos a pegarle a Kombai | Uno por vez |
-| [../v2/README.md](../v2/README.md) | Cómo aislar el workspace del agente | Al abrir VS Code |
 | [FLUJO-GIT.md](FLUJO-GIT.md) | Ramas, deploy, entornos | Para publicar |
 | [MAQUINA-ESTADOS-RESERVAS.md](MAQUINA-ESTADOS-RESERVAS.md) | Estados de una reserva | Si tocás el flujo |
 
 ## Puesta en marcha (una sola vez)
 
-1. **Congelar el estado actual**: tag `landing-v1` y rama `feature/landing-v2`.
+1. **Congelar el estado actual**: tag `landing-v1`.
 2. **Completar los datos**: pegar el JSON completo de
    `api/index.php?action=listarAlbergues` en `datos-mock.md` (hecho: 5 albergues
    al 2026-10-30).
 3. **Definir la marca**: ¿el azul `#005CA2` sigue como acento o se reemplaza? Tres
    referencias visuales de alojamiento, no de gobierno.
-4. **Aislar el workspace**: abrir VS Code con `v2/` como raíz, en una ventana
-   aparte.
+4. **Abrir VS Code** en la raíz del repo.
 5. **Correr el prompt 01** con el brief y los datos adjuntos.
 
 ## Ciclo por sección
 
 ```
-prompt 0N  ->  Kombai escribe en v2/  ->  revisar con CHECKLIST-SECCION
+prompt 0N  ->  Kombai escribe en la raíz  ->  revisar con CHECKLIST-SECCION
                                           |
                                           +--> si falla: corregir en el mismo pedido
                                           +--> si pasa: commit + prompt siguiente
@@ -49,8 +47,8 @@ resultados que no se pueden integrar.
 
 ## Después del diseño
 
-1. Conectar los `data-*` con el runtime de la v2 (ver sección 9 del contrato).
-   La v2 no carga `script.js`: usa `v2/assets/js/` contra la misma API.
+1. Conectar los `data-*` con el runtime actual (ver sección 9 del contrato).
+   La interfaz actual no carga `script.js`: usa `assets/js/` contra la misma API.
 2. Ajustar el bootstrap de cada página (ver secciones 7 y 9 del contrato).
 3. Probar el flujo completo contra `reserva_albergue_dev`.
 4. Mergear a `main` y deployar.
@@ -67,7 +65,7 @@ resultados que no se pueden integrar.
 - Prompts: 12 de 12 escritos.
 - Brief, datos mock, contrato y checklist: listos (datos al 2026-10-30).
 - Línea base: smoke test 90/90 PASS contra `reserva_albergue_dev` (2026-10-30).
-- Páginas: las 5 del brief generadas en `v2/` y con runtime propio de reserva,
+- Páginas: las 5 del brief generadas en la raíz y con runtime propio de reserva,
   pago y cancelación.
 - Datos reales de los albergues: 5 de 5 (capturados el 2026-10-30).
 - Integración: flujo visita y alojamiento verificado de punta a punta contra

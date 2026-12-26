@@ -63,7 +63,6 @@ Diagramas de arquitectura y flujos:
 │   └── tests/              # Smoke test y utilidades de verificación
 ├── docs/                   # Contratos, diagramas, auditoría, prompts y guías
 ├── scripts/                # Scripts operativos (ej. deploy)
-├── v2/                     # Workspace histórico del rediseño (referencia)
 └── Img/                    # Recursos de imagen
 ```
 
@@ -174,7 +173,6 @@ La referencia detallada de contratos e IDs de integración está en
 - [`docs/MAQUINA-ESTADOS-RESERVAS.md`](docs/MAQUINA-ESTADOS-RESERVAS.md) — estados, transiciones y reglas de cupo/tiempo.
 - [`docs/FLUJO-GIT.md`](docs/FLUJO-GIT.md) — entornos y flujo de desarrollo/despliegue.
 - [`docs/INFORME-AUDITORIA-SEGURIDAD.md`](docs/INFORME-AUDITORIA-SEGURIDAD.md) — auditoría y controles de seguridad.
-- [`v2/INFORME-ACCESIBILIDAD.md`](v2/INFORME-ACCESIBILIDAD.md) — accesibilidad y responsive.
 
 ## Seguridad y datos
 

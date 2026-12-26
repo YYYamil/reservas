@@ -7,7 +7,7 @@ Los diagramas están escritos en Mermaid para poder versionarlos junto con el c�
 ```mermaid
 flowchart LR
     U[Usuario navegador] --> WEB[Nginx / servidor web]
-    WEB --> UI[HTML CSS JS v2 en raíz]
+    WEB --> UI[HTML CSS JS en raíz]
     UI --> API[api/index.php]
     API --> DB[(PostgreSQL reserva_albergue)]
     API --> FS[(comprobantes/ e imágenes)]

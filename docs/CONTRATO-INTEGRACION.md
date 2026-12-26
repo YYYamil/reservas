@@ -1,11 +1,11 @@
 # Contrato de integración — markup nuevo ↔ lógica actual
 
-> **Estado del rediseño (v2).** La v2 ya no carga `script.js`. Usa un runtime
-> propio y mínimo (`v2/assets/js/app.js`, `reservar.js`, `pago.js` y
-> `mi-reserva.js`) que habla con los **mismos endpoints públicos** de
+> **Estado de la interfaz actual.** La interfaz pública en la raíz ya no carga
+> `script.js`. Usa un runtime propio y mínimo (`assets/js/app.js`, `reservar.js`,
+> `pago.js` y `mi-reserva.js`) que habla con los **mismos endpoints públicos** de
 > `api/index.php`. Las tablas de `script.js` de este documento quedan como
-> referencia del sitio actual y como inventario histórico; para la v2 manda la
-> sección **9. Runtime propio de la v2**, al final.
+> inventario histórico; para la interfaz actual manda la sección
+> **9. Runtime propio de la raíz**, al final.
 
 El rediseño del sitio actual **no reescribe** `script.js`: lo reutiliza. Para
 eso, el markup que genere Kombai tiene que exponer los identificadores que el JS
@@ -197,8 +197,9 @@ Estas clases son **hooks técnicos, no estilos**. Se conservan junto a las visua
 un elemento puede ser `class="cal-day dia verde"` y verse como se quiera. Si se
 renombran, hay que actualizar `script.js` en el mismo commit.
 
-Verificación: antes de dar por integrada una pantalla, buscar en `v2/` cada cadena
-de las dos tablas. Si falta alguna, esa función no va a encontrar el elemento.
+Verificación: antes de dar por integrada una pantalla, buscar en la raíz del repo
+cada cadena de las dos tablas. Si falta alguna, esa función no va a encontrar el
+elemento.
 
 ---
 
@@ -246,26 +247,27 @@ Cada punto se prueba contra `reserva_albergue_dev`, nunca contra producción.
 
 ---
 
-## 9. Runtime propio de la v2
+## 9. Runtime propio de la raíz
 
-Decisión de integración: la v2 **no carga `script.js`** y no reutiliza sus
-funciones. Cada página trae un script pequeño que consume la API pública ya
-existente. No se agregaron endpoints, no se tocó `api/` y no se tocó `admin/`.
+Decisión de integración: la interfaz pública **no carga `script.js`** y no
+reutiliza sus funciones. Cada página trae un script pequeño que consume la API
+pública ya existente. No se agregaron endpoints, no se tocó `api/` y no se tocó
+`admin/`.
 
 | Archivo | Alcance |
 |---|---|
-| `v2/assets/js/app.js` | Utilidades compartidas: `V2.apiGet`, `V2.apiPost`, `V2.cargarAlbergues`, fechas locales, formato de dinero y escape. |
-| `v2/assets/js/index.js` | Enlaces de mapa y reglamento de las fichas de la home, desde `mapa` y `pdf` de `listarAlbergues`. El PDF solo se usa si está en `docs/`; si no, la ficha conserva su enlace fijo al reglamento general. |
-| `v2/assets/js/reservar.js` | Hidratación del albergue, modalidad, wizard de 4 pasos, calendarios, validación y creación de la reserva. |
-| `v2/assets/js/pago.js` | Selección del archivo, validación (PDF/JPG/PNG, 8 MB), subida con progreso y estados del comprobante. |
-| `v2/assets/js/mi-reserva.js` | Búsqueda por código + DNI, confirmación y cancelación. |
+| `assets/js/app.js` | Utilidades compartidas: `V2.apiGet`, `V2.apiPost`, `V2.cargarAlbergues`, fechas locales, formato de dinero y escape. |
+| `assets/js/index.js` | Enlaces de mapa y reglamento de las fichas de la home, desde `mapa` y `pdf` de `listarAlbergues`. El PDF solo se usa si está en `docs/`; si no, la ficha conserva su enlace fijo al reglamento general. |
+| `assets/js/reservar.js` | Hidratación del albergue, modalidad, wizard de 4 pasos, calendarios, validación y creación de la reserva. |
+| `assets/js/pago.js` | Selección del archivo, validación (PDF/JPG/PNG, 8 MB), subida con progreso y estados del comprobante. |
+| `assets/js/mi-reserva.js` | Búsqueda por código + DNI, confirmación y cancelación. |
 
-La base de la API se detecta en `app.js`: desde `/v2/` usa `../api/index.php`;
-si la v2 se sirve desde la raíz, usa `api/index.php`.
+La API se resuelve en `app.js` con la ruta relativa `api/index.php` desde la raíz
+del sitio.
 
 ### 9.1 Endpoints y payloads
 
-| Acción | Parámetros | Respuesta que usa la v2 |
+| Acción | Parámetros | Respuesta que usa la interfaz |
 |---|---|---|
 | `listarAlbergues` | — | `albergues`, `fecha_minima_reserva`, `meses_anticipacion`, `ventana_pago_horas`, `ventana_pago_min_horas`. |
 | `obtenerDisponibilidadDia` | `albergue`, `fecha` | `capacidad`, `ocupados`, `disponibles`. |
@@ -295,7 +297,7 @@ Formularios y botones que no hay que renombrar:
 | `pago.html` | `pagoForm`, `pago-codigo`, `pago-archivo`, `pagoBtn`, `pagoMsg`, `pagoMsg-texto`. |
 | `mi-reserva.html` | `cancelForm`, `cancel-id`, `cancel-dni`, `btn-cancelar-enviar`, `consulta-alerta`. |
 
-### 9.3 Calendarios de la v2
+### 9.3 Calendarios de la interfaz actual
 
 Los calendarios los dibuja `reservar.js` dentro de `#calendario-alo-maestro` y
 `#calendario-maestro`. Cada día es un `button.cal__day` con `data-fecha` y
@@ -338,5 +340,5 @@ en la API (15/11 al 18/11 = 4 días).
 1. Túnel SSH a PostgreSQL y `api/config.local.php` apuntando a
    `reserva_albergue_dev`.
 2. `C:\php\php.exe -S 127.0.0.1:8000` desde la raíz del repo.
-3. `http://127.0.0.1:8000/v2/reservar.html?modalidad=visita&albergue=maestro`.
+3. `http://127.0.0.1:8000/reservar.html?modalidad=visita&albergue=maestro`.
 4. Flujo completo: crear → subir comprobante → cancelar, siempre en dev.

@@ -1,11 +1,10 @@
 # Prompts — orden de trabajo
 
 Un pedido por archivo. Se copia el bloque "PROMPT" completo, se adjuntan las
-entradas que indica cada archivo y se le pide a Kombai que escriba **solo** dentro
-de `v2/`.
+entradas que indica cada archivo y se le pide a Kombai que escriba **solo** en los
+archivos indicados por el prompt.
 
-Antes de empezar: abrí VS Code con `v2/` como raíz del workspace, en una ventana
-aparte. Así el agente no ve `api/`, `admin/` ni el CSS viejo.
+Antes de empezar: abrí VS Code en la raíz del repo.
 
 ## Secuencia
 
