@@ -13,9 +13,12 @@ declare(strict_types=1);
  *   - cancelarReserva                     (POST)  Cancelar reserva (visita o alojamiento).
  *   - obtenerDisponibilidadDiaAlojamiento (GET)   Disponibilidad de alojamiento.
  *   - crearReservaAlojamiento             (POST)  Crear reserva de alojamiento.
- *   - consultarPlanillaAlojamiento        (POST)  Planilla de personas de una reserva.
- *   - guardarPlanillaAlojamiento          (POST)  Guardar la planilla completa.
+ *   - consultarPlanillaAlojamiento        (POST)  Planilla de personas de una reserva de alojamiento.
+ *   - guardarPlanillaAlojamiento          (POST)  Guardar la planilla completa de alojamiento.
+ *   - consultarPlanilla                   (POST)  Planilla de personas de una reserva (alojamiento o visita).
+ *   - guardarPlanilla                     (POST)  Guardar la planilla completa (alojamiento o visita).
  *   - adminPlanillaAlojamiento            (POST)  Planilla completa para el panel (admin/lector).
+ *   - adminPlanilla                       (POST)  Planilla completa para el panel según modalidad.
  *
  * Las respuestas JSON mantienen la misma estructura que devolvía Apps Script
  * para no alterar el frontend.
@@ -64,8 +67,9 @@ function exigePost(string $action): void
     $soloPost = [
         'crearReserva', 'crearReservaAlojamiento', 'consultarReserva', 'cancelarReserva', 'subirComprobante',
         'consultarPlanillaAlojamiento', 'guardarPlanillaAlojamiento',
+        'consultarPlanilla', 'guardarPlanilla',
         'adminLogin', 'adminLogout', 'adminEstado', 'adminObservaciones',
-        'adminPlanillaAlojamiento',
+        'adminPlanillaAlojamiento', 'adminPlanilla',
         'adminUsuarioCrear', 'adminUsuarioEditar', 'adminAlbergueCrear', 'adminAlbergueEditar',
         'adminAlbergueSubirImagen', 'adminAlbergueSubirArchivo', 'adminConfigGuardar',
         'adminConfiguracionEditar', 'adminMpConfigGuardar', 'adminMpDesconectar', 'adminMpOAuthUrl',
@@ -190,7 +194,7 @@ function alberguePorClave(PDO $pdo, string $clave): ?array
 }
 
 /* -------------------------------------------------------------------------
- * Planilla de datos del contingente (solo alojamiento)
+ * Planilla de datos del contingente (alojamiento y visita diaria)
  * ---------------------------------------------------------------------- */
 
 /** La planilla se puede editar mientras la reserva ocupa cupo (antes del cierre). */
@@ -200,14 +204,27 @@ function planillaEditable(string $estadoGuardado, ?string $pagoVenceAt, ?string 
     return in_array($efectivo, RESERVA_ESTADOS_OCUPA, true);
 }
 
-/** Personas guardadas de una reserva, en el orden de la planilla. */
-function planillaPersonasDe(PDO $pdo, int $reservaId): array
+/** Tabla de personas de la planilla según la modalidad. */
+function planillaTablaPersonas(string $modalidad): string
 {
+    return $modalidad === 'visita' ? 'reserva_visita_personas' : 'reserva_alojamiento_personas';
+}
+
+/** Tabla de reservas según la modalidad. */
+function planillaTablaReserva(string $modalidad): string
+{
+    return $modalidad === 'visita' ? 'reservas_visitas' : 'reservas_alojamiento';
+}
+
+/** Personas guardadas de una reserva, en el orden de la planilla. */
+function planillaPersonasDe(PDO $pdo, int $reservaId, string $modalidad = 'alojamiento'): array
+{
+    $tabla = planillaTablaPersonas($modalidad);
     $stmt = $pdo->prepare(
-        'SELECT orden, nombre, apellido, dni
-           FROM reserva_alojamiento_personas
+        "SELECT orden, nombre, apellido, dni
+           FROM {$tabla}
           WHERE reserva_id = ?
-          ORDER BY orden'
+          ORDER BY orden"
     );
     $stmt->execute([$reservaId]);
     return array_map(static fn (array $f): array => [
@@ -216,6 +233,157 @@ function planillaPersonasDe(PDO $pdo, int $reservaId): array
         'apellido' => (string) $f['apellido'],
         'dni'      => (string) $f['dni'],
     ], $stmt->fetchAll(PDO::FETCH_ASSOC));
+}
+
+/**
+ * Reserva (alojamiento o visita) por código público y DNI del responsable.
+ * Si $modalidad es null busca en las dos modalidades.
+ */
+function planillaReservaDe(PDO $pdo, string $codigo, string $dni, ?string $modalidad = null): ?array
+{
+    $modalidades = $modalidad === null
+        ? ['alojamiento', 'visita']
+        : (in_array($modalidad, ['alojamiento', 'visita'], true) ? [$modalidad] : []);
+
+    foreach ($modalidades as $mod) {
+        $tabla = planillaTablaReserva($mod);
+        $camposFecha = $mod === 'visita'
+            ? 'r.fecha_ingreso, r.hora_ingreso, r.hora_egreso, NULL::text AS rango_fechas'
+            : 'NULL::date AS fecha_ingreso, NULL::time AS hora_ingreso, NULL::time AS hora_egreso, r.rango_fechas';
+        $stmt = $pdo->prepare(
+            "SELECT r.id, r.codigo_publico, r.institucion, r.responsable, r.dni,
+                    r.contacto, r.email, r.cantidad, r.estado, r.pago_vence_at,
+                    r.inicio_at, r.monto_total, {$camposFecha}, a.nombre AS albergue
+               FROM {$tabla} r
+               JOIN albergues a ON a.id = r.albergue_id
+              WHERE r.codigo_publico = ? AND r.dni = ?"
+        );
+        $stmt->execute([$codigo, $dni]);
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($fila !== false) {
+            $fila['modalidad'] = $mod;
+            return $fila;
+        }
+    }
+
+    return null;
+}
+
+/** Respuesta pública de la planilla (reserva + personas + estado de edición). */
+function planillaRespuesta(PDO $pdo, array $reservaPlanilla): array
+{
+    $modalidad = (string) $reservaPlanilla['modalidad'];
+    $polPlanilla = reservaPolitica($pdo);
+    $estadoPlanilla = reservaEstadoEfectivo(
+        (string) $reservaPlanilla['estado'],
+        $reservaPlanilla['pago_vence_at'] !== null ? (string) $reservaPlanilla['pago_vence_at'] : null,
+        $reservaPlanilla['inicio_at'] !== null ? (string) $reservaPlanilla['inicio_at'] : null,
+        $polPlanilla
+    );
+    $personasPlanilla = planillaPersonasDe($pdo, (int) $reservaPlanilla['id'], $modalidad);
+    $cantidadPlanilla = (int) $reservaPlanilla['cantidad'];
+
+    return [
+        'success' => true,
+        'reserva' => [
+            'codigo'        => (string) $reservaPlanilla['codigo_publico'],
+            'albergue'      => (string) $reservaPlanilla['albergue'],
+            'modalidad'     => $modalidad,
+            'institucion'   => (string) $reservaPlanilla['institucion'],
+            'responsable'   => (string) $reservaPlanilla['responsable'],
+            'dni'           => (string) $reservaPlanilla['dni'],
+            'contacto'      => (string) $reservaPlanilla['contacto'],
+            'email'         => (string) $reservaPlanilla['email'],
+            'cantidad'      => $cantidadPlanilla,
+            'rangoFechas'   => (string) ($reservaPlanilla['rango_fechas'] ?? ''),
+            'fechaIngreso'  => $reservaPlanilla['fecha_ingreso'] ?? null,
+            'horaIngreso'   => $reservaPlanilla['hora_ingreso'] ?? null,
+            'horaEgreso'    => $reservaPlanilla['hora_egreso'] ?? null,
+            'estado'        => $estadoPlanilla,
+            'inicioAt'      => $reservaPlanilla['inicio_at'],
+            'montoTotal'    => (float) $reservaPlanilla['monto_total'],
+        ],
+        'personas'         => $personasPlanilla,
+        'personasCargadas' => count($personasPlanilla),
+        'planillaCompleta' => count($personasPlanilla) === $cantidadPlanilla,
+        'planillaEditable' => in_array($estadoPlanilla, RESERVA_ESTADOS_OCUPA, true),
+    ];
+}
+
+/** Planilla completa para el panel (admin/lector). */
+function responderPlanillaAdmin(PDO $pdo, string $modalidad, int $pk): void
+{
+    $tabla = planillaTablaReserva($modalidad);
+    $camposFecha = $modalidad === 'visita'
+        ? 'r.fecha_ingreso, r.hora_ingreso, r.hora_egreso, NULL::text AS rango_fechas'
+        : 'NULL::date AS fecha_ingreso, NULL::time AS hora_ingreso, NULL::time AS hora_egreso, r.rango_fechas';
+    $stmt = $pdo->prepare(
+        "SELECT r.id, r.codigo_publico, r.institucion, r.responsable, r.dni,
+                r.contacto, r.email, r.cantidad, r.estado, r.pago_vence_at,
+                r.inicio_at, r.monto_total, {$camposFecha},
+                r.albergue_id, a.nombre AS albergue
+           FROM {$tabla} r
+           JOIN albergues a ON a.id = r.albergue_id
+          WHERE r.id = ?"
+    );
+    $stmt->execute([$pk]);
+    $reservaPlanilla = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($reservaPlanilla === false) {
+        responder(['success' => false, 'message' => 'Reserva no encontrada'], 404);
+    }
+
+    // El lector solo accede a las planillas de sus albergues.
+    $permitidos = alberguesPermitidos();
+    if ($permitidos !== null
+        && !in_array((int) $reservaPlanilla['albergue_id'], $permitidos, true)) {
+        responder(['success' => false, 'message' => 'Permiso denegado'], 403);
+    }
+
+    $personasPlanilla = planillaPersonasDe($pdo, (int) $reservaPlanilla['id'], $modalidad);
+    $cantidadPlanilla = (int) $reservaPlanilla['cantidad'];
+    if (count($personasPlanilla) !== $cantidadPlanilla) {
+        responder([
+            'success' => false,
+            'message' => 'La planilla todavía no está completa.',
+        ], 409);
+    }
+
+    $polPlanilla = reservaPolitica($pdo);
+    $estadoPlanilla = reservaEstadoEfectivo(
+        (string) $reservaPlanilla['estado'],
+        $reservaPlanilla['pago_vence_at'] !== null ? (string) $reservaPlanilla['pago_vence_at'] : null,
+        $reservaPlanilla['inicio_at'] !== null ? (string) $reservaPlanilla['inicio_at'] : null,
+        $polPlanilla
+    );
+
+    // El lector solo trabaja con reservas confirmadas; su grilla oculta
+    // el resto. Se replica en el endpoint para que no se saltee por URL.
+    if (rolActual() === 'lector' && $estadoPlanilla !== 'Confirmado') {
+        responder(['success' => false, 'message' => 'Permiso denegado'], 403);
+    }
+
+    responder([
+        'success' => true,
+        'reserva' => [
+            'codigo'       => (string) $reservaPlanilla['codigo_publico'],
+            'albergue'     => (string) $reservaPlanilla['albergue'],
+            'modalidad'    => $modalidad,
+            'institucion'  => (string) $reservaPlanilla['institucion'],
+            'responsable'  => (string) $reservaPlanilla['responsable'],
+            'dni'          => (string) $reservaPlanilla['dni'],
+            'contacto'     => (string) $reservaPlanilla['contacto'],
+            'email'        => (string) $reservaPlanilla['email'],
+            'cantidad'     => $cantidadPlanilla,
+            'rangoFechas'  => (string) ($reservaPlanilla['rango_fechas'] ?? ''),
+            'fechaIngreso' => $reservaPlanilla['fecha_ingreso'] ?? null,
+            'horaIngreso'  => $reservaPlanilla['hora_ingreso'] ?? null,
+            'horaEgreso'   => $reservaPlanilla['hora_egreso'] ?? null,
+            'estado'       => $estadoPlanilla,
+            'inicioAt'     => $reservaPlanilla['inicio_at'],
+            'montoTotal'   => (float) $reservaPlanilla['monto_total'],
+        ],
+        'personas' => $personasPlanilla,
+    ]);
 }
 
 /**
@@ -626,7 +794,7 @@ validaTokenCronAntesDeDB($action);
 
 $actionsAdmin = [
     'adminLogin', 'adminLogout', 'adminSesion', 'adminReservas', 'adminTotales',
-    'adminPlanillaAlojamiento', 'adminPagosMp',
+    'adminPlanillaAlojamiento', 'adminPlanilla', 'adminPagosMp',
     'adminEstado', 'adminObservaciones',
     'adminUsuarios', 'adminUsuarioCrear', 'adminUsuarioEditar',
     'adminAlbergues', 'adminAlbergueCrear', 'adminAlbergueEditar', 'adminAlbergueSubirImagen',
@@ -847,16 +1015,15 @@ try {
                 responder(['success' => false, 'message' => 'No encontramos una reserva con esos datos.']);
             }
 
-            // La planilla solo existe para alojamiento. Se informa el estado
+            // La planilla existe para las dos modalidades. Se informa el estado
             // para que mi-reserva muestre "Completar Datos" o "Ver planilla".
-            $personasCargadas = 0;
-            $planillaCompleta = false;
-            $planillaEditable = false;
-            if ($reservaConsulta['modalidad'] === 'alojamiento') {
-                $personasCargadas = count(planillaPersonasDe($pdo, (int) $reservaConsulta['reserva_pk']));
-                $planillaCompleta = $personasCargadas === (int) $reservaConsulta['cantidad'];
-                $planillaEditable = in_array((string) $reservaConsulta['estado'], RESERVA_ESTADOS_OCUPA, true);
-            }
+            $personasCargadas = count(planillaPersonasDe(
+                $pdo,
+                (int) $reservaConsulta['reserva_pk'],
+                (string) $reservaConsulta['modalidad']
+            ));
+            $planillaCompleta = $personasCargadas === (int) $reservaConsulta['cantidad'];
+            $planillaEditable = in_array((string) $reservaConsulta['estado'], RESERVA_ESTADOS_OCUPA, true);
 
             responder([
                 'success' => true,
@@ -1231,66 +1398,41 @@ try {
             responder(['success' => true, 'idReserva' => $nuevoId]);
             break;
 
-        // ---------- Planilla de datos del contingente (alojamiento) ----------
+        // ---------- Planilla de datos del contingente (alojamiento y visita) ----------
         case 'consultarPlanillaAlojamiento':
-            limitaPublico('consultarPlanillaAlojamiento-ip', 30, 900);
+        case 'consultarPlanilla':
+            limitaPublico('consultarPlanilla-ip', 30, 900);
             $codigoPlanilla = strtoupper(trim(parametro('idReserva')));
             $dniPlanilla    = trim(parametro('dni'));
 
             if (!preg_match('/^R-\d{6}$/', $codigoPlanilla) || !preg_match('/^\d{7,8}$/', $dniPlanilla)) {
                 responder(['success' => false, 'message' => 'No encontramos una reserva con esos datos.']);
             }
-            limitaPublico('consultarPlanillaAlojamiento-' . $codigoPlanilla, 20, 900);
+            limitaPublico('consultarPlanilla-' . $codigoPlanilla, 20, 900);
 
-            $stmt = $pdo->prepare(
-                "SELECT r.id, r.codigo_publico, r.institucion, r.responsable, r.dni,
-                        r.contacto, r.email, r.cantidad, r.rango_fechas, r.estado,
-                        r.pago_vence_at, r.inicio_at, r.monto_total, a.nombre AS albergue
-                   FROM reservas_alojamiento r
-                   JOIN albergues a ON a.id = r.albergue_id
-                  WHERE r.codigo_publico = ? AND r.dni = ?"
-            );
-            $stmt->execute([$codigoPlanilla, $dniPlanilla]);
-            $reservaPlanilla = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($reservaPlanilla === false) {
-                responder(['success' => false, 'message' => 'No encontramos una reserva de alojamiento con esos datos.']);
+            $modalidadSolicitada = $action === 'consultarPlanillaAlojamiento'
+                ? 'alojamiento'
+                : strtolower(trim(parametro('modalidad')));
+            $modalidadFiltro = in_array($modalidadSolicitada, ['alojamiento', 'visita'], true)
+                ? $modalidadSolicitada
+                : null;
+
+            $reservaPlanilla = planillaReservaDe($pdo, $codigoPlanilla, $dniPlanilla, $modalidadFiltro);
+            if ($reservaPlanilla === null) {
+                $mensaje = $modalidadFiltro === 'visita'
+                    ? 'No encontramos una reserva de visita diaria con esos datos.'
+                    : ($modalidadFiltro === 'alojamiento'
+                        ? 'No encontramos una reserva de alojamiento con esos datos.'
+                        : 'No encontramos una reserva con esos datos.');
+                responder(['success' => false, 'message' => $mensaje]);
             }
 
-            $polPlanilla   = reservaPolitica($pdo);
-            $estadoPlanilla = reservaEstadoEfectivo(
-                (string) $reservaPlanilla['estado'],
-                $reservaPlanilla['pago_vence_at'] !== null ? (string) $reservaPlanilla['pago_vence_at'] : null,
-                $reservaPlanilla['inicio_at'] !== null ? (string) $reservaPlanilla['inicio_at'] : null,
-                $polPlanilla
-            );
-            $personasPlanilla = planillaPersonasDe($pdo, (int) $reservaPlanilla['id']);
-            $cantidadPlanilla = (int) $reservaPlanilla['cantidad'];
-
-            responder([
-                'success' => true,
-                'reserva' => [
-                    'codigo'        => (string) $reservaPlanilla['codigo_publico'],
-                    'albergue'      => (string) $reservaPlanilla['albergue'],
-                    'institucion'   => (string) $reservaPlanilla['institucion'],
-                    'responsable'   => (string) $reservaPlanilla['responsable'],
-                    'dni'           => (string) $reservaPlanilla['dni'],
-                    'contacto'      => (string) $reservaPlanilla['contacto'],
-                    'email'         => (string) $reservaPlanilla['email'],
-                    'cantidad'      => $cantidadPlanilla,
-                    'rangoFechas'   => (string) $reservaPlanilla['rango_fechas'],
-                    'estado'        => $estadoPlanilla,
-                    'inicioAt'      => $reservaPlanilla['inicio_at'],
-                    'montoTotal'    => (float) $reservaPlanilla['monto_total'],
-                ],
-                'personas'         => $personasPlanilla,
-                'personasCargadas' => count($personasPlanilla),
-                'planillaCompleta' => count($personasPlanilla) === $cantidadPlanilla,
-                'planillaEditable' => in_array($estadoPlanilla, RESERVA_ESTADOS_OCUPA, true),
-            ]);
+            responder(planillaRespuesta($pdo, $reservaPlanilla));
             break;
 
         case 'guardarPlanillaAlojamiento':
-            limitaPublico('guardarPlanillaAlojamiento-ip', 20, 900);
+        case 'guardarPlanilla':
+            limitaPublico('guardarPlanilla-ip', 20, 900);
             $codigoPlanilla = strtoupper(trim(parametro('idReserva')));
             $dniPlanilla    = trim(parametro('dni'));
             $personasJson   = (string) parametro('personas');
@@ -1301,21 +1443,38 @@ try {
             if ($personasJson === '' || strlen($personasJson) > 1048576) {
                 responder(['success' => false, 'message' => 'El listado de personas no es válido.'], 422);
             }
-            limitaPublico('guardarPlanillaAlojamiento-' . $codigoPlanilla, 20, 900);
+            limitaPublico('guardarPlanilla-' . $codigoPlanilla, 20, 900);
+
+            $modalidadSolicitada = $action === 'guardarPlanillaAlojamiento'
+                ? 'alojamiento'
+                : strtolower(trim(parametro('modalidad')));
+            $modalidadesPlanilla = in_array($modalidadSolicitada, ['alojamiento', 'visita'], true)
+                ? [$modalidadSolicitada]
+                : ['alojamiento', 'visita'];
 
             $pdo->beginTransaction();
             try {
-                $sel = $pdo->prepare(
-                    'SELECT r.id, r.cantidad, r.estado, r.pago_vence_at, r.inicio_at
-                       FROM reservas_alojamiento r
-                      WHERE r.codigo_publico = ? AND r.dni = ?
-                      FOR UPDATE'
-                );
-                $sel->execute([$codigoPlanilla, $dniPlanilla]);
-                $reservaPlanilla = $sel->fetch(PDO::FETCH_ASSOC);
+                $reservaPlanilla = false;
+                $modalidadPlanilla = '';
+                foreach ($modalidadesPlanilla as $mod) {
+                    $tabla = planillaTablaReserva($mod);
+                    $sel = $pdo->prepare(
+                        "SELECT r.id, r.cantidad, r.estado, r.pago_vence_at, r.inicio_at
+                           FROM {$tabla} r
+                          WHERE r.codigo_publico = ? AND r.dni = ?
+                          FOR UPDATE"
+                    );
+                    $sel->execute([$codigoPlanilla, $dniPlanilla]);
+                    $fila = $sel->fetch(PDO::FETCH_ASSOC);
+                    if ($fila !== false) {
+                        $reservaPlanilla = $fila;
+                        $modalidadPlanilla = $mod;
+                        break;
+                    }
+                }
                 if ($reservaPlanilla === false) {
                     $pdo->rollBack();
-                    responder(['success' => false, 'message' => 'No encontramos una reserva de alojamiento con esos datos.']);
+                    responder(['success' => false, 'message' => 'No encontramos una reserva con esos datos.']);
                 }
 
                 $polPlanilla = reservaPolitica($pdo);
@@ -1339,12 +1498,13 @@ try {
                 }
 
                 $reservaId = (int) $reservaPlanilla['id'];
-                $pdo->prepare('DELETE FROM reserva_alojamiento_personas WHERE reserva_id = ?')
+                $tablaPersonas = planillaTablaPersonas($modalidadPlanilla);
+                $pdo->prepare("DELETE FROM {$tablaPersonas} WHERE reserva_id = ?")
                     ->execute([$reservaId]);
 
                 $ins = $pdo->prepare(
-                    'INSERT INTO reserva_alojamiento_personas (reserva_id, orden, nombre, apellido, dni)
-                     VALUES (?, ?, ?, ?, ?)'
+                    "INSERT INTO {$tablaPersonas} (reserva_id, orden, nombre, apellido, dni)
+                     VALUES (?, ?, ?, ?, ?)"
                 );
                 foreach ($validacion['personas'] as $persona) {
                     $ins->execute([
@@ -1361,6 +1521,7 @@ try {
                 responder([
                     'success'          => true,
                     'message'          => 'Planilla guardada correctamente.',
+                    'modalidad'        => $modalidadPlanilla,
                     'personas'         => $validacion['personas'],
                     'personasCargadas' => count($validacion['personas']),
                     'planillaCompleta' => true,
@@ -1502,26 +1663,31 @@ try {
             // aunque el barrido todavía no la haya pasado de estado.
             $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Planilla del contingente: solo para alojamiento. Se cuenta en una
-            // sola consulta para no repetirla por cada fila de la grilla.
-            $idsAlojamiento = [];
+            // Planilla del contingente (alojamiento y visita): se cuenta en una
+            // sola consulta por modalidad para no repetirla por cada fila.
+            $idsPorModalidad = ['visita' => [], 'alojamiento' => []];
             foreach ($filas as $fila) {
-                if ($fila['modalidad'] === 'alojamiento' && (int) $fila['pk'] > 0) {
-                    $idsAlojamiento[] = (int) $fila['pk'];
+                $mod = (string) $fila['modalidad'];
+                if (isset($idsPorModalidad[$mod]) && (int) $fila['pk'] > 0) {
+                    $idsPorModalidad[$mod][] = (int) $fila['pk'];
                 }
             }
-            $idsAlojamiento = array_values(array_unique($idsAlojamiento));
-            $personasPorReserva = [];
-            if ($idsAlojamiento !== []) {
-                $in = implode(',', $idsAlojamiento);
+            $personasPorReserva = ['visita' => [], 'alojamiento' => []];
+            foreach (['visita', 'alojamiento'] as $mod) {
+                $idsMod = array_values(array_unique($idsPorModalidad[$mod]));
+                if ($idsMod === []) {
+                    continue;
+                }
+                $tablaPersonas = planillaTablaPersonas($mod);
+                $in = implode(',', $idsMod);
                 $stmtPersonas = $pdo->query(
                     "SELECT reserva_id, count(*) AS personas
-                       FROM reserva_alojamiento_personas
+                       FROM {$tablaPersonas}
                       WHERE reserva_id IN ({$in})
                       GROUP BY reserva_id"
                 );
                 foreach ($stmtPersonas->fetchAll(PDO::FETCH_ASSOC) as $filaPersonas) {
-                    $personasPorReserva[(int) $filaPersonas['reserva_id']] = (int) $filaPersonas['personas'];
+                    $personasPorReserva[$mod][(int) $filaPersonas['reserva_id']] = (int) $filaPersonas['personas'];
                 }
             }
 
@@ -1535,15 +1701,10 @@ try {
                     $pol
                 );
 
-                // En visitas no existe planilla: se responde null para que el
-                // panel muestre "—" en lugar de un estado falso.
-                $fila['personas_cargadas'] = null;
-                $fila['planilla_completa'] = null;
-                if ($fila['modalidad'] === 'alojamiento') {
-                    $cargadas = $personasPorReserva[(int) $fila['pk']] ?? 0;
-                    $fila['personas_cargadas'] = $cargadas;
-                    $fila['planilla_completa'] = $cargadas > 0 && $cargadas === (int) $fila['cantidad'];
-                }
+                $mod = (string) $fila['modalidad'];
+                $cargadas = $personasPorReserva[$mod][(int) $fila['pk']] ?? 0;
+                $fila['personas_cargadas'] = $cargadas;
+                $fila['planilla_completa'] = $cargadas > 0 && $cargadas === (int) $fila['cantidad'];
 
                 // Plazo de validación del comprobante, ya formateado en la zona
                 // del sistema (el timestamptz llega en UTC desde PostgreSQL).
@@ -1565,75 +1726,16 @@ try {
             break;
 
         case 'adminPlanillaAlojamiento':
+        case 'adminPlanilla':
             requiereRol(['admin', 'lector']);
             $pk = (int) parametro('pk');
             if ($pk <= 0) {
                 responder(['success' => false, 'message' => 'ID inválido']);
             }
-
-            $stmt = $pdo->prepare(
-                'SELECT r.id, r.codigo_publico, r.institucion, r.responsable, r.dni,
-                        r.contacto, r.email, r.cantidad, r.rango_fechas, r.estado,
-                        r.pago_vence_at, r.inicio_at, r.monto_total,
-                        r.albergue_id, a.nombre AS albergue
-                   FROM reservas_alojamiento r
-                   JOIN albergues a ON a.id = r.albergue_id
-                  WHERE r.id = ?'
-            );
-            $stmt->execute([$pk]);
-            $reservaPlanilla = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($reservaPlanilla === false) {
-                responder(['success' => false, 'message' => 'Reserva no encontrada'], 404);
-            }
-
-            // El lector solo accede a las planillas de sus albergues.
-            $permitidos = alberguesPermitidos();
-            if ($permitidos !== null
-                && !in_array((int) $reservaPlanilla['albergue_id'], $permitidos, true)) {
-                responder(['success' => false, 'message' => 'Permiso denegado'], 403);
-            }
-
-            $personasPlanilla = planillaPersonasDe($pdo, (int) $reservaPlanilla['id']);
-            $cantidadPlanilla = (int) $reservaPlanilla['cantidad'];
-            if (count($personasPlanilla) !== $cantidadPlanilla) {
-                responder([
-                    'success' => false,
-                    'message' => 'La planilla todavía no está completa.',
-                ], 409);
-            }
-
-            $polPlanilla = reservaPolitica($pdo);
-            $estadoPlanilla = reservaEstadoEfectivo(
-                (string) $reservaPlanilla['estado'],
-                $reservaPlanilla['pago_vence_at'] !== null ? (string) $reservaPlanilla['pago_vence_at'] : null,
-                $reservaPlanilla['inicio_at'] !== null ? (string) $reservaPlanilla['inicio_at'] : null,
-                $polPlanilla
-            );
-
-            // El lector solo trabaja con reservas confirmadas; su grilla oculta
-            // el resto. Se replica en el endpoint para que no se saltee por URL.
-            if (rolActual() === 'lector' && $estadoPlanilla !== 'Confirmado') {
-                responder(['success' => false, 'message' => 'Permiso denegado'], 403);
-            }
-
-            responder([
-                'success' => true,
-                'reserva' => [
-                    'codigo'      => (string) $reservaPlanilla['codigo_publico'],
-                    'albergue'    => (string) $reservaPlanilla['albergue'],
-                    'institucion' => (string) $reservaPlanilla['institucion'],
-                    'responsable' => (string) $reservaPlanilla['responsable'],
-                    'dni'         => (string) $reservaPlanilla['dni'],
-                    'contacto'    => (string) $reservaPlanilla['contacto'],
-                    'email'       => (string) $reservaPlanilla['email'],
-                    'cantidad'    => $cantidadPlanilla,
-                    'rangoFechas' => (string) $reservaPlanilla['rango_fechas'],
-                    'estado'      => $estadoPlanilla,
-                    'inicioAt'    => $reservaPlanilla['inicio_at'],
-                    'montoTotal'  => (float) $reservaPlanilla['monto_total'],
-                ],
-                'personas' => $personasPlanilla,
-            ]);
+            $modalidadPlanilla = $action === 'adminPlanillaAlojamiento'
+                ? 'alojamiento'
+                : (strtolower(trim(parametro('modalidad'))) === 'visita' ? 'visita' : 'alojamiento');
+            responderPlanillaAdmin($pdo, $modalidadPlanilla, $pk);
             break;
 
         case 'adminTotales':

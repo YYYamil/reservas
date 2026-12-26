@@ -93,24 +93,28 @@
     return `${reserva.cantidad || 0} ${unidad}`;
   }
 
-  /* La planilla solo existe para alojamiento. El botón dice "Completar Datos"
-     mientras la reserva ocupa cupo, "Ver planilla" cuando ya está completa y
-     queda deshabilitado si la reserva se cerró sin planilla. El DNI viaja en el
-     fragmento, igual que en el enlace para compartir. */
-  function urlPlanilla() {
+  /* La planilla existe para alojamiento y visita diaria. El botón dice
+     "Completar Datos" mientras la reserva ocupa cupo, "Ver planilla" cuando
+     ya está completa y queda deshabilitado si la reserva se cerró sin
+     planilla. El DNI viaja en el fragmento, igual que en el enlace para
+     compartir. */
+  function urlPlanilla(modalidad) {
     const url = new URL('datos-contingente.html', window.location.href);
     url.search = '';
     url.hash = '';
     if (codigo) url.searchParams.set('codigo', codigo);
+    if (modalidad === 'visita' || modalidad === 'alojamiento') {
+      url.searchParams.set('modalidad', modalidad);
+    }
     if (dniValido(dni)) url.hash = `dni=${dni}`;
     return url.href;
   }
 
   function actualizarPlanilla(reserva) {
-    const esAlojamiento = reserva.modalidad === 'alojamiento';
-    if (planillaDetalle) planillaDetalle.hidden = !esAlojamiento;
-    if (planilla) planilla.hidden = !esAlojamiento;
-    if (!esAlojamiento || !planilla) return;
+    const modalidad = reserva.modalidad === 'visita' ? 'visita' : 'alojamiento';
+    if (planillaDetalle) planillaDetalle.hidden = false;
+    if (planilla) planilla.hidden = false;
+    if (!planilla) return;
 
     const total = Number(reserva.cantidad) || 0;
     const cargadas = Number(reserva.personasCargadas) || 0;
@@ -125,7 +129,7 @@
     const etiqueta = planilla.querySelector('.btn__label');
     planilla.classList.remove('is-disabled');
     planilla.removeAttribute('aria-disabled');
-    planilla.href = urlPlanilla();
+    planilla.href = urlPlanilla(modalidad);
 
     if (completa) {
       if (etiqueta) etiqueta.textContent = 'Ver planilla';

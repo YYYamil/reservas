@@ -483,25 +483,23 @@
     return r.rango_fechas || '';
   }
 
-  // Estado de la planilla del contingente (solo alojamiento).
+  // Estado de la planilla del contingente (alojamiento y visita diaria).
   function textoPlanilla(r) {
-    if (r.modalidad !== 'alojamiento') { return ''; }
     var total = parseInt(r.cantidad, 10) || 0;
     var cargadas = parseInt(r.personas_cargadas, 10) || 0;
     return (r.planilla_completa ? 'Completa' : 'Incompleta') + ' (' + cargadas + '/' + total + ')';
   }
 
   function celdaPlanilla(r) {
-    if (r.modalidad !== 'alojamiento') {
-      return '<td class="col-planilla">—</td>';
-    }
     var total = parseInt(r.cantidad, 10) || 0;
     var cargadas = parseInt(r.personas_cargadas, 10) || 0;
     var completa = !!r.planilla_completa;
+    var modalidad = r.modalidad === 'visita' ? 'visita' : 'alojamiento';
     var html = '<span class="badge-planilla ' + (completa ? 'completa' : 'incompleta') + '">' +
       (completa ? 'Completa' : 'Incompleta') + ' (' + cargadas + '/' + total + ')</span>';
     if (completa) {
       html += ' <a class="ver-planilla" href="planilla.html?pk=' + encodeURIComponent(r.pk) +
+        '&modalidad=' + modalidad +
         '" target="_blank" rel="noopener" title="Abrir la planilla para imprimir o guardar en PDF">Ver</a>';
     }
     return '<td class="col-planilla">' + html + '</td>';

@@ -15,6 +15,9 @@
   };
 
   var pk = new URLSearchParams(window.location.search).get('pk');
+  var modalidad = new URLSearchParams(window.location.search).get('modalidad') === 'visita'
+    ? 'visita'
+    : 'alojamiento';
 
   function fechaLegible(iso) {
     if (!iso) return '—';
@@ -29,6 +32,15 @@
       .filter(Boolean)
       .map(fechaLegible);
     return fechas.length ? fechas.join(' al ') : '—';
+  }
+
+  function fechasDeReserva(r) {
+    if (r.modalidad === 'visita') {
+      var fecha = fechaLegible(r.fechaIngreso);
+      var horario = [r.horaIngreso, r.horaEgreso].filter(Boolean).join(' a ');
+      return horario ? fecha + ' · ' + horario : fecha;
+    }
+    return fechasLegibles(r.rangoFechas);
   }
 
   function mostrarError(mensaje) {
@@ -56,7 +68,8 @@
       return Number(a.orden) - Number(b.orden);
     });
 
-    ui.hojaAlbergue.textContent = r.albergue || '';
+    ui.hojaAlbergue.textContent = (r.albergue || '') +
+      (r.modalidad === 'visita' ? ' · Visita diaria' : ' · Alojamiento');
 
     ui.resumen.textContent = '';
     dato(ui.resumen, 'Código', r.codigo || '—');
@@ -66,7 +79,7 @@
     dato(ui.resumen, 'DNI responsable', r.dni || '—');
     dato(ui.resumen, 'Contacto', r.contacto || '—');
     dato(ui.resumen, 'Email', r.email || '—');
-    dato(ui.resumen, 'Fechas', fechasLegibles(r.rangoFechas));
+    dato(ui.resumen, r.modalidad === 'visita' ? 'Fecha y horario' : 'Fechas', fechasDeReserva(r));
     dato(ui.resumen, 'Estado', r.estado || '—');
 
     ui.personas.textContent = '';
@@ -94,7 +107,8 @@
     }
 
     var body = new FormData();
-    body.set('action', 'adminPlanillaAlojamiento');
+    body.set('action', 'adminPlanilla');
+    body.set('modalidad', modalidad);
     body.set('pk', pk);
 
     fetch(API, { method: 'POST', body: body, credentials: 'same-origin' })

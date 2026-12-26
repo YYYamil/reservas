@@ -1,9 +1,10 @@
 /* ==========================================================================
-   datos-contingente.js — planilla de personas de una reserva de alojamiento
+   datos-contingente.js — planilla de personas de una reserva
    --------------------------------------------------------------------------
-   Lee ?codigo=R-000000 y #dni=12345678 (el DNI viaja en el fragmento, igual que
-   en el enlace para compartir de mi-reserva). Consulta
-   consultarPlanillaAlojamiento y guarda con guardarPlanillaAlojamiento.
+   Lee ?codigo=R-000000, ?modalidad=visita|alojamiento (opcional) y
+   #dni=12345678 (el DNI viaja en el fragmento, igual que en el enlace para
+   compartir de mi-reserva). Consulta consultarPlanilla y guarda con
+   guardarPlanilla.
 
    La planilla es independiente del wizard: solo se completa desde acá. Se
    guarda completa y, cuando la reserva se cierra, queda en solo lectura.
@@ -32,6 +33,7 @@
 
   let codigo = '';
   let dniAcceso = '';
+  let modalidadUrl = '';
   let reserva = null;
   let personasGuardadas = [];
   let planillaCompleta = false;
@@ -73,6 +75,24 @@
       .filter(Boolean)
       .map(fechaLegible);
     return fechas.length ? fechas.join(' al ') : '—';
+  }
+
+  function fechasDeReserva(r) {
+    if (!r) return '—';
+    if (r.modalidad === 'visita') {
+      const fecha = fechaLegible(r.fechaIngreso);
+      const horario = [r.horaIngreso, r.horaEgreso].filter(Boolean).join(' a ');
+      return horario ? `${fecha} · ${horario}` : fecha;
+    }
+    return fechasLegibles(r.rangoFechas);
+  }
+
+  function cantidadDeReserva(r) {
+    const cantidad = Number(r && r.cantidad) || 0;
+    if (r && r.modalidad === 'visita') {
+      return `${cantidad} ${cantidad === 1 ? 'persona' : 'personas'}`;
+    }
+    return `${cantidad} cama(s)`;
   }
 
   function urlMiReserva() {
@@ -128,8 +148,8 @@
     texto('planilla-albergue', reserva.albergue || '—');
     texto('planilla-institucion', reserva.institucion || '—');
     texto('planilla-responsable', reserva.responsable || '—');
-    texto('planilla-fechas', fechasLegibles(reserva.rangoFechas));
-    texto('planilla-cantidad', `${reserva.cantidad} cama(s)`);
+    texto('planilla-fechas', fechasDeReserva(reserva));
+    texto('planilla-cantidad', cantidadDeReserva(reserva));
     texto('planilla-estado', reserva.estado || '—');
 
     if (estadoBadge) {
@@ -257,8 +277,14 @@
     texto('impresion-albergue', reserva.albergue || '—');
     texto('impresion-institucion', reserva.institucion || '—');
     texto('impresion-responsable', reserva.responsable || '—');
-    texto('impresion-fechas', fechasLegibles(reserva.rangoFechas));
-    texto('impresion-cantidad', `${reserva.cantidad} cama(s)`);
+    texto('impresion-fechas', fechasDeReserva(reserva));
+    texto('impresion-cantidad', cantidadDeReserva(reserva));
+    texto(
+      'planilla-impresion-sub',
+      reserva.modalidad === 'visita'
+        ? 'Albergues recreativos · Visita diaria'
+        : 'Albergues recreativos · Alojamiento'
+    );
 
     const tbody = $('planilla-impresion-filas');
     if (tbody) {
@@ -299,9 +325,10 @@
 
   async function cargarPlanilla() {
     try {
-      const json = await V2.apiPost('consultarPlanillaAlojamiento', {
+      const json = await V2.apiPost('consultarPlanilla', {
         idReserva: codigo,
-        dni: dniAcceso
+        dni: dniAcceso,
+        modalidad: modalidadUrl
       });
       if (!json.success || !json.reserva) {
         throw new Error(json.message || 'No encontramos la reserva.');
@@ -385,9 +412,10 @@
 
     ponerGuardando(true);
     try {
-      const json = await V2.apiPost('guardarPlanillaAlojamiento', {
+      const json = await V2.apiPost('guardarPlanilla', {
         idReserva: codigo,
         dni: dniAcceso,
+        modalidad: reserva.modalidad || modalidadUrl,
         personas: JSON.stringify(personas)
       });
       if (!json.success) {
@@ -422,6 +450,8 @@
 
     codigo = String(params.get('codigo') || '').trim().toUpperCase();
     dniAcceso = soloDigitos(hash.get('dni') || params.get('dni') || '', 8);
+    const modalidad = String(params.get('modalidad') || '').trim().toLowerCase();
+    modalidadUrl = modalidad === 'visita' || modalidad === 'alojamiento' ? modalidad : '';
 
     if (!/^R-\d{6}$/.test(codigo) || !/^\d{7,8}$/.test(dniAcceso)) {
       mostrarErrorGeneral(

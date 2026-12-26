@@ -6,7 +6,7 @@
     <title>Planilla de datos — Albergues recreativos</title>
     <meta
       name="description"
-      content="Planilla con nombre, apellido y DNI de cada persona del contingente de una reserva de alojamiento."
+      content="Planilla con nombre, apellido y DNI de cada persona del contingente de una reserva de albergue."
     />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/unt-sello.png" />
@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/components.css?v=20261205a" />
-    <link rel="stylesheet" href="assets/css/datos-contingente.css?v=20261209a" />
+    <link rel="stylesheet" href="assets/css/datos-contingente.css?v=20261226a" />
   </head>
   <body class="page-planilla">
     <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -147,8 +147,8 @@
           </a>
           <h1 class="planilla__title">Planilla de datos</h1>
           <p class="planilla__lead">
-            Cargá nombre, apellido y DNI de cada persona que va a ocupar una cama.
-            La planilla se guarda completa y después se puede descargar o imprimir
+            Cargá nombre, apellido y DNI de cada persona del contingente. La
+            planilla se guarda completa y después se puede descargar o imprimir
             en PDF.
           </p>
         </div>
@@ -264,7 +264,7 @@
             <div>
               <p class="planilla-impresion__org">Universidad Nacional de Tucumán</p>
               <h1 class="planilla-impresion__title">Planilla de datos del contingente</h1>
-              <p class="planilla-impresion__sub">Albergues recreativos</p>
+              <p class="planilla-impresion__sub" id="planilla-impresion-sub">Albergues recreativos</p>
             </div>
           </header>
 
@@ -382,6 +382,6 @@
 
     <script src="assets/js/app.js"></script>
     <script src="assets/js/validacion.js"></script>
-    <script src="assets/js/datos-contingente.js?v=20261209a"></script>
+    <script src="assets/js/datos-contingente.js?v=20261226a"></script>
   </body>
 </html>
