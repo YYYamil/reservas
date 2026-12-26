@@ -51,7 +51,8 @@ Requisitos:
 
 - Los `data-*` del brief deben estar en el markup (al menos `data-albergue` y
   `data-accion`).
-- La tarjeta entera no es clickeable: el click va al CTA y al enlace de detalle.
+- La tarjeta entera no es clickeable: el click va a la foto (abre la ficha), al
+  CTA y al enlace de detalle.
 - La foto no debe usar `object-fit` que recorte caras o edificios de forma
   arbitraria: recorte centrado y proporción fija.
 - Accesible con teclado; el nombre accesible del CTA incluye el albergue

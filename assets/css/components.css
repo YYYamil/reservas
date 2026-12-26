@@ -647,9 +647,10 @@
     box-shadow var(--dur-2) var(--ease-out);
 }
 
-/* La tarjeta responde como unidad, sin prometer un clic en todo el bloque: el
-   cuerpo no navega, las acciones son los dos botones. Con teclado, el foco en
-   cualquiera de ellos marca la tarjeta igual que el puntero. */
+/* La tarjeta responde como unidad, sin prometer un clic en todo el bloque: la
+   foto abre la ficha, el cuerpo no navega y las acciones son los dos botones.
+   Con teclado, el foco en cualquiera de ellos marca la tarjeta igual que el
+   puntero. */
 @media (hover: hover) {
   .card:hover {
     border-color: var(--c-border-strong);
@@ -670,6 +671,12 @@
   background-color: var(--c-surface-sunken);
   border-bottom: var(--bw) solid var(--c-border);
   color: var(--c-neutral-500);
+  text-decoration: none;
+}
+
+.card__media:focus-visible {
+  outline: var(--bw-strong) solid var(--c-focus);
+  outline-offset: calc(var(--bw-strong) * -1);
 }
 
 /* La foto se posiciona dentro del marco: si queda en el flujo, su proporción
@@ -1871,7 +1878,8 @@ input.stepper__value:focus-visible {
 /* --- Visor de la foto ---
    Una capa por ficha con todas las fotos apiladas: se ve la que coincide con el
    hash y las demás quedan ocultas y sin descargar, porque son lazy y no están
-   en pantalla. Cerrar vuelve a #modal-<clave> y deja la ficha abierta. */
+   en pantalla. Cerrar vuelve a #modal-<clave> y deja la ficha abierta; el swipe
+   y las flechas cambian el hash a la foto vecina sin salir de la capa. */
 .visor {
   position: fixed;
   inset: 0;
@@ -1898,6 +1906,7 @@ input.stepper__value:focus-visible {
   max-width: 100%;
   max-height: 100%;
   margin: 0;
+  touch-action: pan-y pinch-zoom;
 }
 
 .visor img {

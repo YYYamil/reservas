@@ -155,6 +155,8 @@
     const fotos = fotosDe(albergue);
     const media = qs('.card__media', nodo);
     if (fotos.length && media) {
+      media.href = `#modal-${clave}`;
+      media.setAttribute('aria-label', `Ver detalle de ${nombre}`);
       const img = qs('img', media);
       if (img) {
         img.src = fotos[0];

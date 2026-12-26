@@ -10,6 +10,7 @@
 
    Qué agrega sobre el comportamiento actual:
    - Cerrar con Escape (primero el visor, después la ficha).
+   - Pasar de foto con swipe táctil o flechas cuando el visor está abierto.
    - Devolver el foco al control que abrió la capa.
    - Bloquear el scroll del fondo sin que el contenido salte.
    - No sumar una entrada al historial por cada cierre.
@@ -23,8 +24,10 @@
   'use strict';
 
   var RED_MS = 320;
+  var SWIPE_MIN = 48;
   var cerrando = new WeakSet();
   var disparador = null;
+  var gesto = null;
 
   /* ------------------------------------------------------------- helpers */
 
@@ -41,6 +44,27 @@
 
   function esVisor(capa) {
     return capa.classList.contains('visor');
+  }
+
+  /* ---------------------------------------------------------- fotos del visor */
+
+  function moverFoto(visor, paso) {
+    if (!visor || visor.classList.contains('is-closing')) return false;
+
+    var imagenes = Array.prototype.slice.call(
+      visor.querySelectorAll('.visor__marco img')
+    );
+    var actual = visor.querySelector('.visor__marco img:target');
+    var indice = imagenes.indexOf(actual);
+    if (indice < 0) return false;
+
+    var siguiente = imagenes[indice + paso];
+    if (!siguiente || !siguiente.id) return false;
+
+    // Mismo patrón que el cierre: replace no suma una entrada al historial y
+    // además reevalúa :target para que el CSS muestre la foto nueva.
+    window.location.replace('#' + siguiente.id);
+    return true;
   }
 
   /* Con movimiento reducido la animación dura 0 y no hay animationend fiable:
@@ -199,6 +223,17 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+      var visor = capaVisible();
+      if (!visor || !esVisor(visor)) return;
+
+      e.preventDefault();
+      moverFoto(visor, e.key === 'ArrowRight' ? 1 : -1);
+      return;
+    }
+
     if (e.key !== 'Escape' && e.key !== 'Esc') return;
 
     var capa = capaVisible();
@@ -209,6 +244,64 @@
       ? capa.querySelector('.visor__close')
       : capa.querySelector('.modal__close');
     if (cierre) cerrar(capa, cierre.getAttribute('href'));
+  });
+
+  // Swipe simple: se mide el desplazamiento horizontal entre pointerdown y
+  // pointerup sobre la foto. Si supera el umbral (y domina sobre el vertical),
+  // cambia a la foto vecina; si se suelta en el borde de la lista, no hace nada.
+  document.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary) {
+      // Un segundo dedo cancela el gesto para no cambiar de foto durante un pinch.
+      if (gesto) gesto = null;
+      return;
+    }
+
+    gesto = null;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    var visor = capaVisible();
+    if (!visor || !esVisor(visor)) return;
+    if (visor.classList.contains('is-closing')) return;
+
+    var objetivo = e.target && e.target.closest ? e.target : null;
+    if (!objetivo || !objetivo.closest('.visor__marco')) return;
+
+    gesto = {
+      id: e.pointerId,
+      visor: visor,
+      x: e.clientX,
+      y: e.clientY,
+    };
+  });
+
+  document.addEventListener('pointerup', function (e) {
+    if (!gesto || e.pointerId !== gesto.id) return;
+
+    var actual = gesto;
+    gesto = null;
+
+    var visor = actual.visor;
+    if (!visor || !document.documentElement.contains(visor)) return;
+    if (visor.classList.contains('is-closing')) return;
+
+    var dx = e.clientX - actual.x;
+    var dy = e.clientY - actual.y;
+
+    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) <= Math.abs(dy)) return;
+
+    moverFoto(visor, dx < 0 ? 1 : -1);
+  });
+
+  document.addEventListener('pointercancel', function (e) {
+    if (gesto && e.pointerId === gesto.id) gesto = null;
+  });
+
+  // En escritorio, arrastrar una imagen dispara el drag nativo del navegador;
+  // se cancela solo dentro del visor para que el gesto llegue a pointerup.
+  document.addEventListener('dragstart', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.visor__marco img')) {
+      e.preventDefault();
+    }
   });
 
   window.addEventListener('hashchange', function () {
