@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Métricas · Reservas Albergues</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/brand/unt-sello.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="metricas.css?v=20261227a">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-b">
+    <img src="../assets/img/brand/logoSoloColor.png" alt="Universidad Nacional de Tucumán">
+    <div>
+      <p class="top-eyebrow">Reservas de Albergues · Administración</p>
+      <h1>Métricas</h1>
+    </div>
+  </div>
+  <div class="top-acciones">
+    <span id="usuarioMetricas" class="top-usuario"></span>
+    <a class="btn-sec" href="index.html">Volver al panel</a>
+  </div>
+</header>
+
+<main class="metricas-main">
+  <p id="estadoCarga" class="aviso" role="status" aria-live="polite">Cargando métricas...</p>
+
+  <section id="accesoDenegado" class="aviso error" hidden>
+    <h2>Acceso restringido</h2>
+    <p id="accesoDenegadoMsg">Esta sección está disponible solo para el rol Super Admin.</p>
+    <p><a class="btn-sec btn-sec-claro" href="index.html">Ir al panel</a></p>
+  </section>
+
+  <div id="metricasContenido" hidden>
+    <section class="card filtros-metricas" aria-label="Filtros de métricas">
+      <label>Período
+        <select id="mPreset">
+          <option value="este-anio">Este año</option>
+          <option value="ultimos-30">Últimos 30 días</option>
+          <option value="ultimos-90">Últimos 90 días</option>
+          <option value="todo">Todo el histórico</option>
+          <option value="personalizado">Personalizado</option>
+        </select>
+      </label>
+      <label>Desde
+        <input type="date" id="mDesde" disabled>
+      </label>
+      <label>Hasta
+        <input type="date" id="mHasta" disabled>
+      </label>
+      <label>Albergue
+        <select id="mAlbergue">
+          <option value="">Todos</option>
+        </select>
+      </label>
+      <label>Modalidad
+        <select id="mModalidad">
+          <option value="">Todas</option>
+          <option value="visita">Visita diaria</option>
+          <option value="alojamiento">Alojamiento</option>
+        </select>
+      </label>
+      <button type="button" id="btnAplicar">Aplicar</button>
+    </section>
+
+    <p id="metaInfo" class="metricas-meta" role="status" aria-live="polite"></p>
+    <p id="errorMetricas" class="aviso error" role="alert" hidden></p>
+
+    <section id="bloqueAlertas" class="card alertas-card" aria-labelledby="tituloAlertas" hidden>
+      <div class="card-encabezado">
+        <h2 id="tituloAlertas">Requiere atención</h2>
+        <span class="ayuda">Situación actual, sin filtro de período</span>
+      </div>
+      <div id="alertasGrid" class="alertas-grid"></div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloResumen">
+      <div class="card-encabezado">
+        <h2 id="tituloResumen">Resumen del período</h2>
+        <span class="ayuda">Reservas cuya estadía inicia dentro del período</span>
+      </div>
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div class="tabla-wrap">
+        <table class="tabla-metricas" id="tablaModalidad">
+          <caption>Comparativo por modalidad</caption>
+          <thead>
+            <tr>
+              <th scope="col">Modalidad</th>
+              <th scope="col" class="num">Creadas</th>
+              <th scope="col" class="num">Confirmadas</th>
+              <th scope="col" class="num">Tasa conf.</th>
+              <th scope="col" class="num">Bruto</th>
+              <th scope="col" class="num">Devoluciones</th>
+              <th scope="col" class="num">Neto confirmado</th>
+              <th scope="col" class="num">Cobrado MP</th>
+              <th scope="col" class="num">Ticket promedio</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloIngresos">
+      <div class="card-encabezado">
+        <h2 id="tituloIngresos">Ingresos</h2>
+        <span class="ayuda">Neto confirmado y cobrado por Mercado Pago como indicadores separados</span>
+      </div>
+      <div id="ingresosResumen" class="mini-grid"></div>
+      <h3>Ingresos por mes</h3>
+      <div class="tabla-wrap">
+        <table class="tabla-metricas" id="tablaIngresosMes">
+          <thead>
+            <tr>
+              <th scope="col">Mes</th>
+              <th scope="col" class="num">Creadas</th>
+              <th scope="col" class="num">Confirmadas</th>
+              <th scope="col" class="num">Bruto confirmado</th>
+              <th scope="col" class="num">Devoluciones</th>
+              <th scope="col" class="num">Neto confirmado</th>
+              <th scope="col" class="num">Cobrado MP</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3>Pendientes del período (no son ingreso todavía)</h3>
+      <div id="ingresosPendientes" class="mini-grid"></div>
+      <p id="mpNota" class="nota"></p>
+    </section>
+
+    <section class="card" aria-labelledby="tituloOcupacion">
+      <div class="card-encabezado">
+        <h2 id="tituloOcupacion">Ocupación y demanda</h2>
+        <span id="ocupacionPeriodo" class="ayuda"></span>
+      </div>
+      <div id="ocupacionResumen" class="mini-grid"></div>
+      <div class="grid-dos">
+        <div>
+          <h3>Evolución mensual</h3>
+          <div class="tabla-wrap">
+            <table class="tabla-metricas" id="tablaOcupacionMes">
+              <thead id="theadOcupacionMes"></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Próximos 7 y 30 días</h3>
+          <div id="proximosGrid" class="mini-grid mini-grid--vertical"></div>
+        </div>
+      </div>
+      <h3>Otros indicadores</h3>
+      <div id="otrosIndicadores" class="mini-grid"></div>
+      <h3>Demanda confirmada por día de la semana</h3>
+      <div class="tabla-wrap">
+        <table class="tabla-metricas" id="tablaDiaSemana">
+          <thead>
+            <tr>
+              <th scope="col">Día</th>
+              <th scope="col" class="num">Reservas confirmadas</th>
+              <th scope="col" class="num">Personas</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota">La ocupación usa la capacidad actual de cada albergue; no existe historial de cambios de capacidad. El porcentaje comprometido incluye Pre-Reservas vigentes y reservas en revisión, además de las confirmadas.</p>
+    </section>
+
+    <section class="card" aria-labelledby="tituloReservas">
+      <div class="card-encabezado">
+        <h2 id="tituloReservas">Reservas y operación</h2>
+        <span class="ayuda">Embudo, tiempos, comprobantes y planillas</span>
+      </div>
+      <div class="grid-dos">
+        <div>
+          <h3>Reservas por estado efectivo</h3>
+          <div class="tabla-wrap">
+            <table class="tabla-metricas" id="tablaEstados">
+              <thead>
+                <tr>
+                  <th scope="col">Estado</th>
+                  <th scope="col" class="num">Cantidad</th>
+                  <th scope="col" class="num">Monto asociado</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Embudo</h3>
+          <div id="embudoGrid" class="mini-grid mini-grid--vertical"></div>
+          <h3>Tiempos</h3>
+          <div id="tiemposGrid" class="mini-grid"></div>
+          <h3>Comprobantes</h3>
+          <div id="comprobantesGrid" class="mini-grid"></div>
+          <h3>Cancelaciones por origen</h3>
+          <ul id="cancelacionesOrigen" class="lista-simple"></ul>
+        </div>
+      </div>
+      <h3>Planillas del contingente (reservas confirmadas)</h3>
+      <div class="tabla-wrap">
+        <table class="tabla-metricas" id="tablaPlanillas">
+          <thead>
+            <tr>
+              <th scope="col">Modalidad</th>
+              <th scope="col" class="num">Total confirmadas</th>
+              <th scope="col" class="num">Completas</th>
+              <th scope="col" class="num">Incompletas</th>
+              <th scope="col" class="num">% completas</th>
+              <th scope="col" class="num">Personas declaradas</th>
+              <th scope="col" class="num">Personas cargadas</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloComparativa">
+      <div class="card-encabezado">
+        <h2 id="tituloComparativa">Comparativa por albergue</h2>
+        <span class="ayuda">Ocupación estimada con la capacidad actual</span>
+      </div>
+      <div class="tabla-wrap">
+        <table class="tabla-metricas tabla-comparativa" id="tablaComparativa">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloCobertura">
+      <div class="card-encabezado">
+        <h2 id="tituloCobertura">Cobertura y definiciones</h2>
+      </div>
+      <ul id="coberturaNotas" class="lista-simple"></ul>
+      <details class="definiciones">
+        <summary>Cómo se calculan los indicadores</summary>
+        <ul>
+          <li><strong>Ingreso neto confirmado:</strong> suma de <code>monto_total</code> de las reservas confirmadas en el período menos las devoluciones registradas sobre esas mismas reservas. Se considera confirmada una reserva con fecha de confirmación o en estado Confirmado.</li>
+          <li><strong>Cobrado por Mercado Pago:</strong> suma de pagos aprobados en <code>pagos_mp</code> vinculados a reservas cuya estadía inicia en el período. Es un indicador separado del neto confirmado: no se suma a él. Los pagos manuales no tienen un medio de pago registrado ni una fecha contable de acreditación.</li>
+          <li><strong>Período:</strong> las reservas, ingresos, comprobantes y planillas se atribuyen al período según la fecha de inicio de la estadía. La ocupación se calcula con las noches comprendidas dentro del período.</li>
+          <li><strong>Ocupación:</strong> camas-noche ocupadas sobre camas disponibles para alojamiento, y personas sobre capacidad de visita para visita diaria. Se usa la capacidad actual del albergue y se separa ocupación confirmada de comprometida.</li>
+          <li><strong>Alertas:</strong> son la situación actual del sistema y no dependen del filtro de período, aunque sí del filtro de albergue y modalidad.</li>
+          <li><strong>Datos no disponibles:</strong> no hay costos, ganancias, tráfico web, origen geográfico, motivo libre de cancelación ni marca de no-show. Los importes de reservas viejas o fechas agregadas por migraciones pueden estar vacíos; se informa en la cobertura.</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script src="metricas.js?v=20261227a"></script>
+</body>
+</html>

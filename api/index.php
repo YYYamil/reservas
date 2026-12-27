@@ -28,6 +28,7 @@ require __DIR__ . '/db.php';
 require __DIR__ . '/notificaciones.php';
 require __DIR__ . '/reservas_estado.php';
 require __DIR__ . '/mercadopago.php';
+require __DIR__ . '/metricas.php';
 
 $config = require __DIR__ . '/config.php';
 date_default_timezone_set($config['timezone']);
@@ -69,7 +70,7 @@ function exigePost(string $action): void
         'consultarPlanillaAlojamiento', 'guardarPlanillaAlojamiento',
         'consultarPlanilla', 'guardarPlanilla',
         'adminLogin', 'adminLogout', 'adminEstado', 'adminObservaciones',
-        'adminPlanillaAlojamiento', 'adminPlanilla',
+        'adminMetricas', 'adminPlanillaAlojamiento', 'adminPlanilla',
         'adminUsuarioCrear', 'adminUsuarioEditar', 'adminAlbergueCrear', 'adminAlbergueEditar',
         'adminAlbergueSubirImagen', 'adminAlbergueSubirArchivo', 'adminConfigGuardar',
         'adminConfiguracionEditar', 'adminMpConfigGuardar', 'adminMpDesconectar', 'adminMpOAuthUrl',
@@ -117,7 +118,7 @@ function validaOrigenMismoSitio(string $action): void
 {
     global $config;
     $adminMutaciones = [
-        'adminLogout', 'adminEstado', 'adminObservaciones', 'adminUsuarioCrear',
+        'adminLogout', 'adminEstado', 'adminObservaciones', 'adminMetricas', 'adminUsuarioCrear',
         'adminUsuarioEditar', 'adminAlbergueCrear', 'adminAlbergueEditar',
         'adminAlbergueSubirImagen', 'adminAlbergueSubirArchivo', 'adminConfigGuardar',
         'adminConfiguracionEditar',
@@ -794,7 +795,7 @@ validaTokenCronAntesDeDB($action);
 
 $actionsAdmin = [
     'adminLogin', 'adminLogout', 'adminSesion', 'adminReservas', 'adminTotales',
-    'adminPlanillaAlojamiento', 'adminPlanilla', 'adminPagosMp',
+    'adminMetricas', 'adminPlanillaAlojamiento', 'adminPlanilla', 'adminPagosMp',
     'adminEstado', 'adminObservaciones',
     'adminUsuarios', 'adminUsuarioCrear', 'adminUsuarioEditar',
     'adminAlbergues', 'adminAlbergueCrear', 'adminAlbergueEditar', 'adminAlbergueSubirImagen',
@@ -1794,6 +1795,48 @@ try {
                 'por_albergue' => $porAlbergue,
                 'estados'      => $estados,
             ]);
+            break;
+
+        // ---------- Métricas agregadas (solo super_admin, solo lectura) ----------
+        case 'adminMetricas':
+            requiereRol(['super_admin']);
+            limitaPublico('adminMetricas', 60, 900);
+
+            $desde      = trim(parametro('desde'));
+            $hasta      = trim(parametro('hasta'));
+            $albergueRaw = trim(parametro('albergue'));
+            $modalidad  = strtolower(trim(parametro('modalidad')));
+
+            if ($desde !== '' && !esFechaISOValida($desde)) {
+                responder(['success' => false, 'message' => 'Fecha desde inválida'], 400);
+            }
+            if ($hasta !== '' && !esFechaISOValida($hasta)) {
+                responder(['success' => false, 'message' => 'Fecha hasta inválida'], 400);
+            }
+            if ($desde !== '' && $hasta !== '' && $desde > $hasta) {
+                responder(['success' => false, 'message' => 'La fecha desde no puede ser posterior a la fecha hasta'], 400);
+            }
+            if ($desde !== '' && $hasta !== '' && strtotime($hasta) - strtotime($desde) > 3660 * 86400) {
+                responder(['success' => false, 'message' => 'El rango máximo de fechas es de 10 años'], 400);
+            }
+            $albergueId = null;
+            if ($albergueRaw !== '') {
+                if (!ctype_digit($albergueRaw) || (int) $albergueRaw <= 0) {
+                    responder(['success' => false, 'message' => 'Albergue inválido'], 400);
+                }
+                $albergueId = (int) $albergueRaw;
+            }
+            if ($modalidad !== '' && !in_array($modalidad, ['visita', 'alojamiento'], true)) {
+                responder(['success' => false, 'message' => 'Modalidad inválida'], 400);
+            }
+
+            $metricas = calcularMetricasAdmin($pdo, $config, [
+                'desde'       => $desde !== '' ? $desde : null,
+                'hasta'       => $hasta !== '' ? $hasta : null,
+                'albergue_id' => $albergueId,
+                'modalidad'   => $modalidad !== '' ? $modalidad : null,
+            ]);
+            responder(array_merge(['success' => true], $metricas));
             break;
 
         // ---------- Pagos de Mercado Pago (panel) ----------
