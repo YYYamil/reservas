@@ -94,8 +94,8 @@ $baseVisita = [
     'Vence el', 'Pre-Reserva', 'Pre-reserva registrada',
 ];
 
-$revisar('creacion', $visita, array_merge($baseVisita, ['pago.html', 'R-000123']));
-$revisar('recordatorio', $visita, array_merge($baseVisita, ['pago.html']));
+$revisar('creacion', $visita, array_merge($baseVisita, ['pago.html', 'R-000123', 'Mercado Pago', 'si transferís', 'subir el comprobante']));
+$revisar('recordatorio', $visita, array_merge($baseVisita, ['pago.html', 'Mercado Pago', 'si transferís', 'subir el comprobante']));
 $revisar('cancelacion_cliente', $visita, array_merge($baseVisita, ['cupo fue liberado']));
 $revisar('cancelacion', $visita, array_merge($baseVisita, ['cupo fue liberado']));
 $revisar('aviso_admin', $visita, $baseVisita);
@@ -133,9 +133,16 @@ $revisar('validacion_admin', $validada, [
 
 $revisar('confirmacion', $alojamiento, [
     'Código de reserva', 'R-000124', 'Alojamiento con estadía',
-    'Fechas de alojamiento', '10/12/2026 / 11/12/2026 / 12/12/2026', 'Noches',
+    'Fechas de alojamiento', 'desde 10/12/2026 al 12/12/2026', 'Noches',
     'Monto total', '$60.000', '>Confirmado<',
 ]);
+
+[, $htmlAlo] = plantillaCorreo('confirmacion', $alojamiento, 'https://reservas.yamy.fun');
+$okNoches = preg_match('/Noches<\/td><td[^>]*>2<\/td>/', $htmlAlo) === 1;
+echo '[' . ($okNoches ? 'PASS' : 'FAIL') . "] alojamiento: 3 días de rango muestran 2 noches\n";
+if (!$okNoches) {
+    $fallos++;
+}
 
 // ---- Eventos nuevos de la máquina de estados -------------------------------
 $vencida = $visita;
@@ -149,6 +156,7 @@ $rechazada['motivo_rechazo'] = 'El importe no coincide con el total';
 $revisar('rechazo', $rechazada, [
     'Código de reserva', 'R-000123', 'Comprobante rechazado',
     'El importe no coincide con el total', 'pago.html', 'Vence el',
+    'Mercado Pago', 'si transferís', 'subir el comprobante',
 ]);
 
 $devuelta = $visita;

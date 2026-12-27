@@ -80,6 +80,16 @@ function fmtFechaHora(?string $fecha): string
 }
 
 /**
+ * Frase común de medios de pago para los correos que piden pagar.
+ * Se comparte entre creación, recordatorio y rechazo para que la leyenda sea
+ * uniforme en todos los avisos de pago.
+ */
+function indicacionPago(): string
+{
+    return 'podés pagar con Mercado Pago desde la página de pago o, si transferís, subir el comprobante';
+}
+
+/**
  * URL pública del sitio (para los enlaces del correo).
  * Prioridad: config 'app_url' -> configuracion_sistema.app_url -> host actual.
  */
@@ -289,9 +299,17 @@ function detalleReserva(array $r): array
     } else {
         $dias = array_values(array_filter(array_map('trim', explode(',', (string) ($r['rango_fechas'] ?? ''))), static fn ($d) => $d !== ''));
         sort($dias);
-        $fechas = implode(' / ', array_map(static fn ($d) => fmtFecha($d), $dias));
+        $cantDias = count($dias);
+        if ($cantDias === 0) {
+            $fechas = '';
+        } elseif ($cantDias === 1) {
+            $fechas = fmtFecha($dias[0]);
+        } else {
+            $fechas = 'desde ' . fmtFecha($dias[0]) . ' al ' . fmtFecha($dias[$cantDias - 1]);
+        }
         $filas[] = ['Fechas de alojamiento', $fechas];
-        $filas[] = ['Noches', (string) count($dias)];
+        // El rango incluye el día de salida: una estadía de N días tiene N-1 noches.
+        $filas[] = ['Noches', (string) max(0, $cantDias - 1)];
     }
 
     $filas[] = ['Monto total', formatoMonto($r['monto_total'] ?? 0)];
@@ -513,15 +531,19 @@ function plantillaCorreo(string $tipoEvento, array $r, string $appUrl = '', ?PDO
             $intro  = 'Recibimos tu pre-reserva. Este es el detalle registrado:';
             $venceTxt = !empty($r['pago_vence_at']) ? fmtFecha((string) $r['pago_vence_at']) : '';
             $nota   = $venceTxt !== ''
-                ? 'Para confirmarla, subí el comprobante de pago antes del ' . $venceTxt . '. Vencido ese plazo la pre-reserva se cancela y el cupo se libera.'
-                : 'Para confirmarla, subí el comprobante de pago dentro del plazo indicado. Vencido ese plazo la pre-reserva se cancela y el cupo se libera.';
+                ? 'Para confirmarla, ' . indicacionPago() . ' antes del ' . $venceTxt . '. Vencido ese plazo la pre-reserva se cancela y el cupo se libera.'
+                : 'Para confirmarla, ' . indicacionPago() . ' dentro del plazo indicado. Vencido ese plazo la pre-reserva se cancela y el cupo se libera.';
             $cta    = $linkPago !== '' ? ['texto' => 'Subir comprobante de pago', 'url' => $linkPago] : null;
             return [$asunto, $base('Detalle de tu pre-reserva', $intro, $nota, $cta)];
 
         case 'recordatorio':
             $asunto = "Recordatorio de pago - Pre-reserva {$codigo}";
             $intro  = 'Tu pre-reserva está por vencer. Este es el detalle:';
-            $nota   = 'Tenés hasta el ' . fmtFecha((string) ($r['pago_vence_at'] ?? '')) . ' para realizar el pago; de lo contrario se cancelará y se liberará el cupo.';
+            $venceTxt = !empty($r['pago_vence_at']) ? fmtFecha((string) $r['pago_vence_at']) : '';
+            $nota   = ($venceTxt !== ''
+                ? 'Tenés hasta el ' . $venceTxt . ' para confirmar tu pre-reserva: '
+                : 'Para confirmar tu pre-reserva: ')
+                . indicacionPago() . '. Vencido ese plazo la pre-reserva se cancela y el cupo se libera.';
             $cta    = $linkPago !== '' ? ['texto' => 'Subir comprobante de pago', 'url' => $linkPago] : null;
             return [$asunto, $base('Recordatorio de pago', $intro, $nota, $cta)];
 
@@ -599,7 +621,7 @@ function plantillaCorreo(string $tipoEvento, array $r, string $appUrl = '', ?PDO
                 : 'El comprobante de pago que subiste no pudo ser validado.';
             $venceTxt = !empty($r['pago_vence_at']) ? fmtFecha((string) $r['pago_vence_at']) : '';
             $nota   = $venceTxt !== ''
-                ? 'Tu pre-reserva volvió a estado Pre-Reserva. Tenés tiempo hasta el ' . $venceTxt . ' para subir un comprobante válido; si no, el cupo se libera.'
+                ? 'Tu pre-reserva volvió a estado Pre-Reserva. Tenés tiempo hasta el ' . $venceTxt . ' para confirmarla: ' . indicacionPago() . '. Vencido ese plazo la pre-reserva se cancela y el cupo se libera.'
                 : 'Tu pre-reserva volvió a estado Pre-Reserva, pero ya no queda tiempo para reintentar. El cupo será liberado.';
             $cta    = $linkPago !== '' ? ['texto' => 'Subir un nuevo comprobante', 'url' => $linkPago] : null;
             return [$asunto, $base('Comprobante rechazado', $intro, $nota, $cta)];

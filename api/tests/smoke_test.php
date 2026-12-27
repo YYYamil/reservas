@@ -488,6 +488,11 @@ check('53. el mail de creación incluye el enlace para subir el comprobante',
 check('53b. el mail enlaza a mi-reserva.html en la raíz y no a /v2/',
     str_contains($cuerpoCre, '/mi-reserva.html') && !str_contains($cuerpoCre, '/v2/'),
     'enlaces de mi-reserva sin prefijo /v2/');
+check('53c. el mail de creación indica Mercado Pago o transferencia con comprobante',
+    str_contains($cuerpoCre, 'Mercado Pago')
+    && str_contains($cuerpoCre, 'si transferís')
+    && str_contains($cuerpoCre, 'subir el comprobante'),
+    'leyenda de medios de pago');
 
 // ---------- 52b/52c/52d/52e. CBU de cobro en los correos que piden pagar ----------
 // adminConfigGuardar solo toca las claves que vienen en el pedido: con
@@ -527,6 +532,11 @@ $cuerpoRec = (string) $db->query("SELECT cuerpo FROM notificaciones_email
 check('52d. el recordatorio de pago también incluye el CBU',
     $cuerpoRec !== '' && str_contains($cuerpoRec, 'CBU para transferir') && str_contains($cuerpoRec, $cbuEjemplo),
     'recordatorio=' . ($cuerpoRec !== '' ? 'ok' : 'sin registro'));
+check('52f. el recordatorio repite la leyenda de pago (Mercado Pago o transferencia)',
+    str_contains($cuerpoRec, 'Mercado Pago')
+    && str_contains($cuerpoRec, 'si transferís')
+    && str_contains($cuerpoRec, 'subir el comprobante'),
+    'leyenda de medios de pago');
 
 $setCbuVacio = apiConCookie('adminConfigGuardar', ['cbu_cobro' => ''], $cookie);
 $rSinCbu = api('crearReserva', [
@@ -553,12 +563,13 @@ $codNA = (string) ($nuevaAlo['codigoPublico'] ?? '');
 $pkNA = (int) $db->query("SELECT id FROM reservas_alojamiento WHERE codigo_publico = " . $db->quote($codNA))->fetchColumn();
 $cuerpoAlo = (string) $db->query("SELECT cuerpo FROM notificaciones_email
     WHERE reserva_modalidad='alojamiento' AND reserva_pk=$pkNA AND tipo_evento='creacion'")->fetchColumn();
-check('54. alojamiento: mail con fechas y noches',
+$rangoAloEsperado = 'desde ' . date('d/m/Y', strtotime($f42)) . ' al ' . date('d/m/Y', strtotime($f44));
+check('54. alojamiento: mail con rango de fechas y noches correctas',
     $pkNA > 0
     && str_contains($cuerpoAlo, 'Fechas de alojamiento')
-    && str_contains($cuerpoAlo, date('d/m/Y', strtotime($f42)) . ' / ' . date('d/m/Y', strtotime($f43)) . ' / ' . date('d/m/Y', strtotime($f44)))
-    && str_contains($cuerpoAlo, 'Noches'),
-    'pk=' . $pkNA);
+    && str_contains($cuerpoAlo, $rangoAloEsperado)
+    && preg_match('/Noches<\/td><td[^>]*>2<\/td>/', $cuerpoAlo) === 1,
+    'pk=' . $pkNA . ' rango=' . $rangoAloEsperado);
 check('55. alojamiento: monto y modalidad correctos en el mail',
     str_contains($cuerpoAlo, 'Alojamiento con estadía') && str_contains($cuerpoAlo, '$60.000'),
     'esperado "$60.000"');
