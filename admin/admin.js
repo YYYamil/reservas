@@ -274,6 +274,16 @@
   }
 
   function estadoSesion(usuario) {
+    ui.sesionInfo.textContent = '';
+    // Acceso a métricas: solo super_admin (el backend valida el rol igual).
+    if (rol === 'super_admin') {
+      var m = document.createElement('a');
+      m.href = 'metricas.html';
+      m.className = 'btn-metricas';
+      m.textContent = 'Métricas';
+      m.title = 'Ver métricas, ingresos y ocupación';
+      ui.sesionInfo.appendChild(m);
+    }
     var n = document.createElement('span');
     n.textContent = usuario || '';
     n.style.fontWeight = '600';
@@ -282,7 +292,6 @@
     b.onclick = function () {
       llamar('adminLogout', new Map()).then(function () { location.reload(); });
     };
-    ui.sesionInfo.textContent = '';
     ui.sesionInfo.appendChild(n);
     ui.sesionInfo.appendChild(b);
   }
